@@ -20,11 +20,12 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { AppDataProvider, useAppData } from "@/lib/app-data";
-import { cn, dayCount, initials } from "@/lib/format";
+import { cn, dayCount } from "@/lib/format";
 import { resolveFichas, resolveStreak } from "@/lib/learning";
 import { AutoReveal } from "./auto-reveal";
 import { Logo } from "./logo";
 import { ProgressBar } from "./progress";
+import { UserAvatar } from "./user-avatar";
 import { Alert, Spinner } from "./ui";
 
 const NAV = [
@@ -182,10 +183,10 @@ function Topbar() {
           </span>
           <Link
             href="/app/perfil"
-            className="grid h-9 w-9 place-items-center rounded-full border border-accent/30 bg-accent/10 text-xs font-extrabold text-accent"
+            className="grid h-9 w-9 place-items-center overflow-hidden rounded-full border border-accent/30 bg-accent/10 text-xs font-extrabold text-accent"
             aria-label="Abrir perfil"
           >
-            {initials(user?.name ?? "IF")}
+            {user ? <UserAvatar user={user} /> : "IF"}
           </Link>
           <button
             type="button"

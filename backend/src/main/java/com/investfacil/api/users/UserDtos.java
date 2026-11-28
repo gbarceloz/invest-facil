@@ -30,13 +30,19 @@ public final class UserDtos {
             boolean emailVerified,
             boolean mfaEnabled,
             String avatarUrl,
+            boolean avatarCustom,
             Instant createdAt,
             String timezone
     ) {
         public static UserView from(User user) {
+            boolean custom = user.getAvatarUpdatedAt() != null;
+            String avatarUrl = custom
+                    ? "/api/v1/users/" + user.getId() + "/avatar?v="
+                      + user.getAvatarUpdatedAt().toEpochMilli()
+                    : user.getAvatarUrl();
             return new UserView(user.getId(), user.getName(), user.getEmail(),
                     user.getRole().name(), user.isVerified(), user.isMfaEnabled(),
-                    user.getAvatarUrl(), user.getCreatedAt(), user.getTimezone());
+                    avatarUrl, custom, user.getCreatedAt(), user.getTimezone());
         }
     }
 

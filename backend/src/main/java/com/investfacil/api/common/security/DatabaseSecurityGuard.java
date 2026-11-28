@@ -44,7 +44,9 @@ public class DatabaseSecurityGuard implements ApplicationRunner {
             "user_streak_days", "user_quiz_lives", "quiz_lives_ledger",
             "lesson_video_progress", "quiz_submissions",
             // V11 — onboarding
-            "onboarding_profiles");
+            "onboarding_profiles",
+            // V13 — avatar próprio
+            "user_avatars");
 
     /**
      * Funções endurecidas pela V7. A presença de search_path fixo em todas é o
@@ -81,7 +83,8 @@ public class DatabaseSecurityGuard implements ApplicationRunner {
             "v8_streak_select", "v8_lives_select", "v8_lives_ledger_select",
             "v8_video_select", "v8_submissions_select",
             "onb_profile_select", "onb_profile_insert", "onb_profile_update",
-            "onb_profile_migration_all");
+            "onb_profile_migration_all",
+            "s24_avatar_select", "s24_avatar_insert", "s24_avatar_update", "s24_avatar_delete");
 
     private static final Map<String, Integer> EXPECTED_APP_POLICY_COUNTS = Map.ofEntries(
             Map.entry("users", 5),
@@ -108,7 +111,8 @@ public class DatabaseSecurityGuard implements ApplicationRunner {
             Map.entry("quiz_lives_ledger", 2),
             Map.entry("lesson_video_progress", 3),
             Map.entry("quiz_submissions", 3),
-            Map.entry("onboarding_profiles", 3));
+            Map.entry("onboarding_profiles", 3),
+            Map.entry("user_avatars", 4));
 
     private final JdbcTemplate jdbc;
     private final Environment environment;
@@ -426,6 +430,11 @@ public class DatabaseSecurityGuard implements ApplicationRunner {
         expectTable(violations, "onboarding_profiles", "INSERT", true);
         expectTable(violations, "onboarding_profiles", "UPDATE", true);
         expectTable(violations, "onboarding_profiles", "DELETE", false);
+
+        expectTable(violations, "user_avatars", "SELECT", true);
+        expectTable(violations, "user_avatars", "INSERT", true);
+        expectTable(violations, "user_avatars", "UPDATE", true);
+        expectTable(violations, "user_avatars", "DELETE", true);
 
         expectTable(violations, "lesson_articles", "SELECT", false);
         expectTable(violations, "lesson_articles", "INSERT", false);

@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Award,
+  Camera,
   CheckCircle2,
   KeyRound,
   Loader2,
@@ -13,15 +14,18 @@ import {
   Save,
   ShieldCheck,
   ShieldOff,
+  Trash2,
   User as UserIcon,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useAppData } from "@/lib/app-data";
 import { api, ApiError } from "@/lib/api";
 import type { SessionInfo, User } from "@/lib/types";
-import { dateShort, initials, relativeTime } from "@/lib/format";
+import { dateShort, relativeTime } from "@/lib/format";
+import { toSquareJpeg } from "@/lib/image";
 import { PageHeader } from "@/components/page";
 import { Alert } from "@/components/ui";
+import { UserAvatar } from "@/components/user-avatar";
 
 export default function ProfilePage() {
   const { user, setUser, refreshUser, logout } = useAuth();
@@ -39,6 +43,8 @@ export default function ProfilePage() {
   const [passwords, setPasswords] = useState({ current: "", next: "", confirm: "" });
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [avatarBusy, setAvatarBusy] = useState(false);
+  const avatarInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (user) setName(user.name);
@@ -181,6 +187,49 @@ export default function ProfilePage() {
     router.push("/");
   }
 
+  function pickAvatar() {
+    if (!avatarBusy) avatarInputRef.current?.click();
+  }
+
+  async function handleAvatarSelected(event: React.ChangeEvent<HTMLInputElement>) {
+    const input = event.currentTarget;
+    const file = input.files?.[0];
+    input.value = "";
+    if (!file) return;
+
+    setError(null);
+    setNotice(null);
+    setAvatarBusy(true);
+    try {
+      const image = await toSquareJpeg(file);
+      const form = new FormData();
+      form.append("file", image, "avatar.jpg");
+      const updated = await api.postForm<User>("/api/v1/users/me/avatar", form);
+      setUser(updated);
+      setNotice("Foto de perfil atualizada.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Não foi possível atualizar a foto de perfil.");
+    } finally {
+      setAvatarBusy(false);
+    }
+  }
+
+  async function removeAvatar() {
+    if (!window.confirm("Remover sua foto de perfil?")) return;
+    setError(null);
+    setNotice(null);
+    setAvatarBusy(true);
+    try {
+      const updated = await api.delete<User>("/api/v1/users/me/avatar");
+      setUser(updated);
+      setNotice("Foto de perfil removida.");
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Não foi possível remover a foto de perfil.");
+    } finally {
+      setAvatarBusy(false);
+    }
+  }
+
   return (
     <div>
       <PageHeader
@@ -206,8 +255,31 @@ export default function ProfilePage() {
       <div className="grid gap-5 lg:grid-cols-[0.8fr_1.2fr]">
         <section data-reveal-auto="up" className="card p-6">
           <div className="flex items-center gap-4">
-            <div className="grid h-16 w-16 place-items-center rounded-2xl border border-accent/30 bg-accent/10 text-xl font-black text-accent">
-              {initials(user.name)}
+            <div className="relative shrink-0">
+              <div className="grid h-16 w-16 place-items-center overflow-hidden rounded-2xl border border-accent/30 bg-accent/10 text-xl font-black text-accent">
+                {avatarBusy ? (
+                  <Loader2 className="h-5 w-5 animate-spin" />
+                ) : (
+                  <UserAvatar user={user} />
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={pickAvatar}
+                disabled={avatarBusy}
+                className="absolute -bottom-1 -right-1 grid h-6 w-6 place-items-center rounded-full border border-[#090909] bg-accent text-ink-950 shadow-lg transition hover:bg-accent-400 disabled:opacity-60"
+                aria-label={user.avatarUrl ? "Trocar foto de perfil" : "Adicionar foto de perfil"}
+              >
+                <Camera className="h-3 w-3" />
+              </button>
+              <input
+                ref={avatarInputRef}
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                className="sr-only"
+                onChange={handleAvatarSelected}
+                data-testid="avatar-input"
+              />
             </div>
             <div>
               <h2 className="text-xl font-extrabold">{user.name}</h2>
@@ -216,6 +288,27 @@ export default function ProfilePage() {
                 Nível {gamification?.level.number ?? 1} · {gamification?.level.name ?? "Curioso"}
               </p>
             </div>
+          </div>
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={pickAvatar}
+              disabled={avatarBusy}
+              className="btn-secondary text-[11px]"
+            >
+              {avatarBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Camera className="h-3.5 w-3.5" />}
+              {avatarBusy ? "Enviando..." : user.avatarUrl ? "Trocar foto" : "Adicionar foto"}
+            </button>
+            {user.avatarCustom && (
+              <button
+                type="button"
+                onClick={removeAvatar}
+                disabled={avatarBusy}
+                className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-[11px] font-medium text-red-300 transition hover:bg-red-500/10 disabled:opacity-60"
+              >
+                <Trash2 className="h-3.5 w-3.5" /> Remover foto
+              </button>
+            )}
           </div>
           <div className="mt-5 space-y-2 border-t border-ink-500/60 pt-4 text-xs text-muted">
             <div className="flex justify-between">

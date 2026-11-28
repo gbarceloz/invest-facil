@@ -751,11 +751,11 @@ class RlsIsolationIntegrationTest {
         assertEquals(0, adminJdbc.queryForObject(
                 "select count(*) from pg_tables where schemaname = 'investfacil'"
                         + " and tableowner = 'investfacil_runtime'", Integer.class));
-        assertEquals(24, adminJdbc.queryForObject(
+        assertEquals(25, adminJdbc.queryForObject(
                 "select count(*) from pg_tables where schemaname = 'investfacil'"
                         + " and tableowner = 'investfacil_migrate'"
                         + " and tablename <> 'flyway_schema_history'", Integer.class));
-        assertEquals(24, adminJdbc.queryForObject(
+        assertEquals(25, adminJdbc.queryForObject(
                 "select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace"
                         + " where n.nspname = 'investfacil' and c.relkind = 'r'"
                         + " and c.relrowsecurity and c.relforcerowsecurity"
@@ -845,7 +845,7 @@ class RlsIsolationIntegrationTest {
                         + " where oid = to_regprocedure("
                         + " 'investfacil.apply_table_security()')::regprocedure",
                 Integer.class), "função legada deve ter sido removida");
-        assertEquals(12, adminJdbc.queryForObject(
+        assertEquals(13, adminJdbc.queryForObject(
                 "select count(*) from investfacil.flyway_schema_history"
                         + " where success = true and type = 'SQL'", Integer.class));
     }
@@ -862,7 +862,7 @@ class RlsIsolationIntegrationTest {
         assertEquals(0, adminJdbc.queryForObject(
                 "select count(*) from pg_policies where schemaname = 'investfacil'"
                         + " and policyname = 'app_rw'", Integer.class));
-        assertEquals(68, adminJdbc.queryForObject(
+        assertEquals(73, adminJdbc.queryForObject(
                 "select count(*) from pg_policies where schemaname = 'investfacil'"
                         + " and policyname like 's24_%'", Integer.class));
         assertEquals(18, adminJdbc.queryForObject(
@@ -871,7 +871,7 @@ class RlsIsolationIntegrationTest {
         assertEquals(4, adminJdbc.queryForObject(
                 "select count(*) from pg_policies where schemaname = 'investfacil'"
                         + " and policyname like 'onb_%'", Integer.class));
-        assertEquals(24, adminJdbc.queryForObject(
+        assertEquals(25, adminJdbc.queryForObject(
                 "select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace"
                         + " where n.nspname = 'investfacil' and c.relkind = 'r'"
                         + " and c.relrowsecurity and c.relforcerowsecurity"

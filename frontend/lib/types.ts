@@ -6,6 +6,7 @@ export interface User {
   emailVerified: boolean;
   mfaEnabled: boolean;
   avatarUrl: string | null;
+  avatarCustom: boolean;
   createdAt: string;
 }
 
