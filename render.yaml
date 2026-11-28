@@ -4,6 +4,9 @@ services:
   - type: web
     name: investfacil-api
     runtime: docker
+    # O plano free hiberna após ~15 min sem tráfego. O workflow
+    # .github/workflows/keepalive.yml pinga o health a cada 5 min para evitar
+    # o cold start no login. Para produção séria, use um plano pago.
     plan: free
     region: oregon
     dockerfilePath: ./backend/Dockerfile

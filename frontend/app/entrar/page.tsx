@@ -21,6 +21,7 @@ function LoginForm() {
   const [error, setError] = useState<string | null>(null);
   const [missingAccount, setMissingAccount] = useState<{ email?: string } | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [slow, setSlow] = useState(false);
 
   const nextParam = params.get("next") ?? "";
   const target =
@@ -34,6 +35,34 @@ function LoginForm() {
   useEffect(() => {
     if (!loading && user) router.replace(target);
   }, [loading, user, router, target]);
+
+  // Aquece o backend assim que a tela abre. No Render Free ele hiberna e a
+  // primeira requisição pode levar mais de um minuto; este ping começa o
+  // despertar enquanto o usuário digita.
+  useEffect(() => {
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 90_000);
+    fetch("/api/v1/content/categories", {
+      signal: controller.signal,
+      cache: "no-store",
+      headers: { Accept: "application/json" },
+    })
+      .catch(() => undefined)
+      .finally(() => window.clearTimeout(timeout));
+    return () => {
+      controller.abort();
+      window.clearTimeout(timeout);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!submitting) {
+      setSlow(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setSlow(true), 5_000);
+    return () => window.clearTimeout(timer);
+  }, [submitting]);
 
   async function handlePassword(event: React.FormEvent) {
     event.preventDefault();
@@ -208,6 +237,15 @@ function LoginForm() {
         {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
         Entrar <ArrowRight className="h-4 w-4" />
       </button>
+      {submitting && slow && (
+        <p
+          className="flex items-center justify-center gap-1.5 text-center text-[11px] leading-4 text-neutral-400"
+          role="status"
+        >
+          <Loader2 className="h-3.5 w-3.5 animate-spin text-accent" />
+          Acordando o servidor. Na primeira vez, isso pode levar até 1 minuto.
+        </p>
+      )}
       <p className="text-center text-xs text-muted">
         Ainda não tem conta?{" "}
         <Link href="/comecar" className="font-bold text-accent hover:underline">
