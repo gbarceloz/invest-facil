@@ -50,6 +50,10 @@ public class User {
     @Column(name = "avatar_url", length = 500)
     private String avatarUrl;
 
+    /** Momento do último upload de avatar próprio; null usa avatar_url externo. */
+    @Column(name = "avatar_updated_at")
+    private Instant avatarUpdatedAt;
+
     /** Timezone IANA usado para calcular datas de streak no servidor. */
     @Column(nullable = false, length = 64)
     private String timezone = "America/Sao_Paulo";

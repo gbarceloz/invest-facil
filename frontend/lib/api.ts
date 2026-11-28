@@ -125,6 +125,8 @@ export const api = {
       body: body === undefined ? undefined : JSON.stringify(body),
     }),
   delete: <T>(path: string) => apiFetch<T>(path, { method: "DELETE" }),
+  postForm: <T>(path: string, form: FormData) =>
+    apiFetch<T>(path, { method: "POST", body: form }),
 };
 
 export async function restoreSession(): Promise<User | null> {

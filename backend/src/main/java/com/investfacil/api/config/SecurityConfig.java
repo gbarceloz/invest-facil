@@ -72,6 +72,7 @@ public class SecurityConfig {
                                 "/api/v1/auth/mfa/verify").permitAll()
                         .requestMatchers("/api/v1/content/**", "/api/v1/market/**",
                                 "/api/v1/bitcoin/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/users/*/avatar").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/simulator/calculate").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/onboarding/estimate").permitAll()
                         .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
