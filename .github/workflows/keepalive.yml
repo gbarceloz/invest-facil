@@ -1,0 +1,40 @@
+name: Keep backend warm
+
+# O Render Free hiberna após ~15 min sem tráfego e a primeira requisição
+# (login) pode levar mais de um minuto. Este ping de 5 em 5 minutos mantém
+# o backend acordado. O plano free permite ~750h/mês; um único serviço
+# acordado 24/7 consome ~720h/mês.
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: keepalive
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    name: Ping Render health endpoint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Wake and verify backend
+        run: |
+          set -euo pipefail
+          url="https://invest-facil.onrender.com/actuator/health"
+          for attempt in 1 2 3; do
+            code="$(curl -sS -o /tmp/health.json -w "%{http_code}" --max-time 75 "$url" || true)"
+            echo "Attempt ${attempt}: HTTP ${code}"
+            if [ "$code" = "200" ]; then
+              cat /tmp/health.json
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Backend did not become healthy." >&2
+          cat /tmp/health.json || true
+          exit 1

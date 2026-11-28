@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowRight, KeyRound, Loader2, Mail, ShieldCheck } from "lucide-react";
 import { GoogleSignIn } from "@/components/google-signin";
 import { Alert } from "@/components/ui";
@@ -30,9 +30,19 @@ export function AuthGate({
   const [accepted, setAccepted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [slow, setSlow] = useState(false);
   const [challenge, setChallenge] = useState<string | null>(null);
   const [code, setCode] = useState("");
   const registerBlocked = mode === "register" && !accepted;
+
+  useEffect(() => {
+    if (!submitting) {
+      setSlow(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setSlow(true), 5_000);
+    return () => window.clearTimeout(timer);
+  }, [submitting]);
 
   async function finishLogin(result: { mfaRequired: boolean; challengeToken?: string }) {
     if (result.mfaRequired && result.challengeToken) {
@@ -307,6 +317,15 @@ export function AuthGate({
           {mode === "register" ? "Criar conta e ver meu resultado" : "Entrar e ver meu resultado"}
           <ArrowRight className="h-4 w-4" />
         </button>
+        {submitting && slow && (
+          <p
+            className="flex items-center justify-center gap-1.5 text-center text-[10px] leading-4 text-neutral-500"
+            role="status"
+          >
+            <Loader2 className="h-3.5 w-3.5 animate-spin text-accent" />
+            Acordando o servidor. Na primeira vez, isso pode levar até 1 minuto.
+          </p>
+        )}
         {registerBlocked && (
           <p className="text-center text-[10px] leading-4 text-neutral-500">
             Aceite os termos acima para criar sua conta.
