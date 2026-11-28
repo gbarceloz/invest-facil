@@ -219,7 +219,17 @@ export function AuthGate({
               >
                 Termos de Uso
               </Link>{" "}
-              e a Política de Privacidade.
+              e a{" "}
+              <Link
+                href="/privacidade"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(event) => event.stopPropagation()}
+                className="text-accent underline decoration-accent/40 underline-offset-2 transition hover:decoration-accent"
+              >
+                Política de Privacidade
+              </Link>
+              .
             </span>
           </label>
           {!accepted && (
