@@ -195,51 +195,6 @@ export function AuthGate({
 
       {error && <Alert>{error}</Alert>}
 
-      {mode === "register" && (
-        <div
-          id="termos-aceite"
-          className="rounded-xl border border-white/[0.08] bg-[#0d0d0d] p-3"
-        >
-          <label className="flex items-start gap-2.5 text-[11px] leading-5 text-neutral-400">
-            <input
-              type="checkbox"
-              className="mt-0.5 h-3.5 w-3.5 accent-[#facc15]"
-              checked={accepted}
-              onChange={(event) => setAccepted(event.target.checked)}
-              aria-required="true"
-            />
-            <span>
-              Aceito os{" "}
-              <Link
-                href="/termos"
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(event) => event.stopPropagation()}
-                className="text-accent underline decoration-accent/40 underline-offset-2 transition hover:decoration-accent"
-              >
-                Termos de Uso
-              </Link>{" "}
-              e a{" "}
-              <Link
-                href="/privacidade"
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(event) => event.stopPropagation()}
-                className="text-accent underline decoration-accent/40 underline-offset-2 transition hover:decoration-accent"
-              >
-                Política de Privacidade
-              </Link>
-              .
-            </span>
-          </label>
-          {!accepted && (
-            <p className="mt-2 pl-6 text-[10px] leading-4 text-neutral-500">
-              Marque esta opção para liberar a inscrição com Google ou e-mail.
-            </p>
-          )}
-        </div>
-      )}
-
       <GoogleSignIn
         onCredential={handleGoogle}
         text={mode === "register" ? "signup_with" : "signin_with"}
@@ -287,6 +242,51 @@ export function AuthGate({
             </p>
           )}
         </div>
+
+        {mode === "register" && (
+          <div
+            id="termos-aceite"
+            className="rounded-xl border border-white/[0.08] bg-[#0d0d0d] p-3"
+          >
+            <label className="flex items-start gap-2.5 text-[11px] leading-5 text-neutral-400">
+              <input
+                type="checkbox"
+                className="mt-0.5 h-3.5 w-3.5 accent-[#facc15]"
+                checked={accepted}
+                onChange={(event) => setAccepted(event.target.checked)}
+                aria-required="true"
+              />
+              <span>
+                Aceito os{" "}
+                <Link
+                  href="/termos"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(event) => event.stopPropagation()}
+                  className="text-accent underline decoration-accent/40 underline-offset-2 transition hover:decoration-accent"
+                >
+                  Termos de Uso
+                </Link>{" "}
+                e a{" "}
+                <Link
+                  href="/privacidade"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(event) => event.stopPropagation()}
+                  className="text-accent underline decoration-accent/40 underline-offset-2 transition hover:decoration-accent"
+                >
+                  Política de Privacidade
+                </Link>
+                .
+              </span>
+            </label>
+            {!accepted && (
+              <p className="mt-2 pl-6 text-[10px] leading-4 text-neutral-500">
+                Marque esta opção para liberar a inscrição com Google ou e-mail.
+              </p>
+            )}
+          </div>
+        )}
 
         <button type="submit" className="btn-primary w-full" disabled={submitting || registerBlocked}>
           {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
