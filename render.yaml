@@ -53,6 +53,18 @@ services:
         sync: false
       - key: SUPABASE_VIDEO_BUCKET
         value: videos
+      - key: SUPABASE_PUBLIC_URL
+        sync: false
+      - key: PUSH_ENABLED
+        value: "true"
+      - key: PUSH_EXPO_ENABLED
+        value: "true"
+      - key: FCM_PROJECT_ID
+        sync: false
+      - key: FCM_SERVICE_ACCOUNT_JSON
+        sync: false
+      - key: PUSH_RETRY_MS
+        value: "60000"
       - key: APP_MFA_KEY
         generateValue: true
       - key: APP_DEMO_ENABLED

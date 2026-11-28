@@ -29,6 +29,7 @@ public class AppProperties {
     private Bitcoin bitcoin = new Bitcoin();
     private RateLimit rateLimit = new RateLimit();
     private Quiz quiz = new Quiz();
+    private Push push = new Push();
 
     @Getter
     @Setter
@@ -152,5 +153,15 @@ public class AppProperties {
         private int passThresholdPercent = 67;
         /** Timezone IANA padrão para cálculo de streak. */
         private String defaultTimezone = "America/Sao_Paulo";
+    }
+
+    @Getter
+    @Setter
+    public static class Push {
+        private boolean enabled = true;
+        private boolean expoEnabled = true;
+        private String fcmProjectId = "";
+        private String fcmServiceAccountJson = "";
+        private long retryMs = 60_000L;
     }
 }

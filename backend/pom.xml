@@ -91,6 +91,13 @@
             <scope>runtime</scope>
         </dependency>
 
+        <!-- OAuth2 service account para FCM HTTP v1 (push Android). -->
+        <dependency>
+            <groupId>com.google.auth</groupId>
+            <artifactId>google-auth-library-oauth2-http</artifactId>
+            <version>1.23.0</version>
+        </dependency>
+
         <!-- Reduz boilerplate de entidades JPA (getters/setters/construtores) -->
         <dependency>
             <groupId>org.projectlombok</groupId>
