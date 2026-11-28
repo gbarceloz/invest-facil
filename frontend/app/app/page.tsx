@@ -94,6 +94,15 @@ export default function DashboardPage() {
   const trailCompleted = timeline.reduce((sum, item) => sum + item.completedLessons, 0);
   const nextAchievement = gamification?.achievements.find((achievement) => !achievement.unlocked) ?? null;
   const recentActivity = progress?.recent?.slice(0, 2) ?? [];
+  const missingMetricsHint = !health
+    ? null
+    : health.monthlySavingsCents == null && health.emergencyFundGoalCents == null
+      ? "Complete seu perfil para calcular economia e reserva."
+      : health.monthlySavingsCents == null
+        ? "Complete seu perfil para calcular a economia mensal."
+        : health.emergencyFundGoalCents == null
+          ? "Complete seu perfil para calcular a meta de reserva."
+          : null;
   const startHref = next ? `/app/aprender/aula/${next.slug}` : "/app/mercado-financeiro";
 
   const revealStyle = (delayMs: number) => ({
@@ -232,9 +241,9 @@ export default function DashboardPage() {
                   </div>
                 </div>
 
-                {(health.monthlySavingsCents == null || health.emergencyFundGoalCents == null) && (
+                {missingMetricsHint && (
                   <p className="mt-3 text-[10px] leading-5 text-neutral-500">
-                    Complete seu perfil para calcular economia e reserva.{" "}
+                    {missingMetricsHint}{" "}
                     <Link href="/comecar" className="font-semibold text-accent hover:underline">
                       Completar agora
                     </Link>
