@@ -29,7 +29,7 @@ export function ProgressBar({
         aria-label={label ?? "Progresso"}
       >
         <div
-          className={cn("h-full rounded-full bg-accent", barClassName)}
+          className={cn("h-full rounded-full bg-accent progress-fill", barClassName)}
           style={{
             width: `${safe}%`,
             transition: "width 700ms cubic-bezier(0.22, 1, 0.36, 1)",

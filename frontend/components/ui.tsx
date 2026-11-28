@@ -56,7 +56,7 @@ export function Spinner({ label = "Carregando" }: { label?: string }) {
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={cn("animate-pulse rounded-xl bg-ink-700", className)} />;
+  return <div className={cn("skeleton-shimmer rounded-xl bg-ink-700", className)} />;
 }
 
 export function Disclaimer({ text, className }: { text?: string; className?: string }) {
