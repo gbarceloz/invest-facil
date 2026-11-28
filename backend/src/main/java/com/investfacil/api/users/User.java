@@ -76,6 +76,14 @@ public class User {
     @Column(name = "last_login_at")
     private Instant lastLoginAt;
 
+    /** Início do pedido de exclusão; mantido para auditoria/retenção. */
+    @Column(name = "deletion_requested_at")
+    private Instant deletionRequestedAt;
+
+    /** Conta anonimizada; bloqueia autenticação e novas operações. */
+    @Column(name = "deleted_at")
+    private Instant deletedAt;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 

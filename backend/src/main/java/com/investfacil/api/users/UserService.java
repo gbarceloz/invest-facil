@@ -50,6 +50,7 @@ public class UserService {
     @Transactional(readOnly = true)
     public User require(UUID id) {
         return repository.findById(id)
+                .filter(user -> user.getDeletedAt() == null)
                 .orElseThrow(() -> BusinessException.notFound("Usuário não encontrado."));
     }
 
