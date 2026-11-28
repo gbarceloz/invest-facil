@@ -308,7 +308,8 @@ class RlsIsolationIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"unknown-" + UUID.randomUUID()
                                 + "@example.com\",\"password\":\"Teste@123\"}"))
-                .andExpect(status().isUnauthorized());
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("ACCOUNT_NOT_FOUND"));
         assertTrue(adminJdbc.queryForObject(
                 "select count(*) from investfacil.auth_event where user_id is null",
                 Integer.class) >= 1);
