@@ -22,6 +22,19 @@ public final class UserDtos {
     ) {
     }
 
+    /**
+     * Exclusão de conta. A confirmação literal evita chamadas acidentais.
+     * Contas Google não têm senha conhecida; nesse caso a confirmação e o
+     * access token são a prova de posse.
+     */
+    public record DeleteAccountRequest(
+            @Size(max = 200, message = "Senha inválida.")
+            String password,
+            @jakarta.validation.constraints.NotBlank(message = "Confirme a exclusão.")
+            String confirmation
+    ) {
+    }
+
     public record UserView(
             UUID id,
             String name,

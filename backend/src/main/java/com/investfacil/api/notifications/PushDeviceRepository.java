@@ -14,5 +14,7 @@ public interface PushDeviceRepository extends JpaRepository<PushDevice, UUID> {
 
     List<PushDevice> findByUserIdAndEnabledTrueAndRevokedAtIsNull(UUID userId);
 
+    List<PushDevice> findByUserId(UUID userId);
+
     long countByUserIdAndEnabledTrueAndRevokedAtIsNull(UUID userId);
 }

@@ -65,7 +65,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     context.setFlow("REQUEST");
 
                     User user = userService.findById(userId).orElse(null);
-                    if (user != null && !isLocked(user)) {
+                    if (user != null && user.getDeletedAt() == null && !isLocked(user)) {
                         context.setUser(user.getId(), user.getRole().name());
                         context.setFlow(user.getRole() == Role.ADMIN ? "ADMIN" : "REQUEST");
                         CurrentUser principal = new CurrentUser(
