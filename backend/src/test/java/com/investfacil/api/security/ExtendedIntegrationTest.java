@@ -89,6 +89,24 @@ class ExtendedIntegrationTest {
     LessonRepository lessons;
 
     @Test
+    void loginDistinguishesUnknownAccountFromWrongPassword() throws Exception {
+        String unknown = "unknown-" + UUID.randomUUID() + "@example.com";
+        mvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"" + unknown + "\",\"password\":\"Teste@123\"}"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("ACCOUNT_NOT_FOUND"));
+
+        TestUser user = register("known-login-user");
+        mvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"" + user.email()
+                                + "\",\"password\":\"SenhaErrada123\"}"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
+    }
+
+    @Test
     void mfaSetupLoginChallengeAndReplayProtection() throws Exception {
         TestUser user = register("mfa-user");
         String password = "Teste@123";

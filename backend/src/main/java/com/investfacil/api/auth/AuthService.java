@@ -96,10 +96,13 @@ public class AuthService {
     public AuthResult login(AuthDtos.LoginRequest request, ClientContext context) {
         User user = users.findByEmail(request.email()).orElse(null);
         if (user == null) {
-            // Tempo de resposta comparável ao de uma senha errada (anti-enumeração).
+            // Mantém custo comparável ao de uma senha errada. O produto orienta
+            // explicitamente o cadastro quando não há conta; o rate limit por IP
+            // e o 409 do cadastro já limitam enumeração massiva.
             encoder.matches(request.password(), dummyHash);
             audit.record(null, "LOGIN_FAIL", context.ip(), context.userAgent(), "unknown-email");
-            throw BusinessException.unauthorized("E-mail ou senha inválidos.");
+            throw BusinessException.accountNotFound(
+                    "Não encontramos uma conta com este e-mail. Crie sua conta para continuar.");
         }
         bindUser(user);
         if (user.isLocked(Instant.now())) {
@@ -125,20 +128,26 @@ public class AuthService {
 
     /**
      * Login e cadastro com Google. O e-mail do ID token já vem verificado pelo
-     * Google; a conta local é criada no mesmo fluxo REGISTER da V6.
+     * Google; a conta local só é criada quando o fluxo é explicitamente de
+     * cadastro ({@code mode=register}). No login, conta inexistente é negada.
      */
     @Transactional
-    public AuthResult googleLogin(GoogleTokenVerifier.GoogleUser google, ClientContext client) {
+    public AuthResult googleLogin(GoogleTokenVerifier.GoogleUser google, ClientContext client,
+                                  boolean registration) {
         String email = UserService.normalize(google.email());
         context.clear();
         context.setAuthEmail(email);
-        context.setFlow("LOGIN");
+        context.setFlow(registration ? "REGISTER" : "LOGIN");
         context.applyToCurrentTransaction();
 
         User user = users.findByEmail(email).orElse(null);
         if (user == null) {
-            context.setFlow("REGISTER");
-            context.applyToCurrentTransaction();
+            if (!registration) {
+                audit.record(null, "LOGIN_FAIL", client.ip(), client.userAgent(),
+                        "unknown-google-email");
+                throw BusinessException.accountNotFound(
+                        "Não encontramos uma conta com este e-mail. Crie sua conta para continuar.");
+            }
             user = users.createGoogle(google.name(), email, google.picture(), google.sub());
             bindUser(user);
             audit.record(user.getId(), "REGISTER", client.ip(), client.userAgent(), "google");

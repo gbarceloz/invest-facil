@@ -35,8 +35,15 @@ public final class AuthDtos {
 
     public record GoogleLoginRequest(
             @NotBlank(message = "Credencial do Google obrigatória.")
-            String credential
+            String credential,
+            @Pattern(regexp = "^(login|register)$",
+                    message = "Modo de autenticação do Google inválido.")
+            String mode
     ) {
+        /** O modo padrão é login: contas inexistentes não são criadas sem intenção explícita. */
+        public boolean registration() {
+            return "register".equalsIgnoreCase(mode);
+        }
     }
 
     public record LoginRequest(

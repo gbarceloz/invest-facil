@@ -53,6 +53,10 @@ public class BusinessException extends RuntimeException {
         return new BusinessException(HttpStatus.NOT_FOUND, "NOT_FOUND", message);
     }
 
+    public static BusinessException accountNotFound(String message) {
+        return new BusinessException(HttpStatus.NOT_FOUND, "ACCOUNT_NOT_FOUND", message);
+    }
+
     public static BusinessException conflict(String message) {
         return new BusinessException(HttpStatus.CONFLICT, "CONFLICT", message);
     }

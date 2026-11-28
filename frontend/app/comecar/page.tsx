@@ -81,11 +81,15 @@ export default function OnboardingPage() {
   const [calcError, setCalcError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [initialEmail, setInitialEmail] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
   const prefillStarted = useRef(false);
 
   useEffect(() => {
-    const reset = new URLSearchParams(window.location.search).get("reset") === "1";
+    const params = new URLSearchParams(window.location.search);
+    const emailParam = params.get("email")?.trim() ?? "";
+    if (emailParam) setInitialEmail(emailParam);
+    const reset = params.get("reset") === "1";
     if (reset) {
       clearDraft();
       setHydrated(true);
@@ -622,6 +626,7 @@ export default function OnboardingPage() {
                 key={user ? "logged" : "anon"}
                 name={draft.name}
                 initialMode={user ? "login" : "register"}
+                initialEmail={initialEmail}
                 onAuthenticated={saveAndOpen}
               />
             </section>
