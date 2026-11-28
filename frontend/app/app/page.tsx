@@ -866,13 +866,15 @@ export default function DashboardPage() {
 
       <Disclaimer className="text-[10px]" />
 
-      <FinancialDataDialog
-        open={financialDialogOpen}
-        initialSavings={onboarding?.answers?.savingsCapacityCents ?? null}
-        initialExpenses={onboarding?.answers?.essentialExpensesCents ?? null}
-        onSave={saveFinancials}
-        onClose={closeFinancialDialog}
-      />
+      {financialDialogOpen && (
+        <FinancialDataDialog
+          open
+          initialSavings={onboarding?.answers?.savingsCapacityCents ?? null}
+          initialExpenses={onboarding?.answers?.essentialExpensesCents ?? null}
+          onSave={saveFinancials}
+          onClose={closeFinancialDialog}
+        />
+      )}
     </div>
   );
 }

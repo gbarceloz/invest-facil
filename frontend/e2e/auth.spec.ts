@@ -88,7 +88,7 @@ test.describe("Jornada A — login, dashboard e logout", () => {
           financialSituation: "CAN_SAVE",
           financialSituations: ["CAN_SAVE"],
           incomeCents: null,
-          savingsCapacityCents: null,
+          savingsCapacityCents: 80000,
           essentialExpensesCents: null,
           emergencyReserve: "NONE",
           highInterestDebt: "CREDIT_CARD",
@@ -103,16 +103,16 @@ test.describe("Jornada A — login, dashboard e logout", () => {
     expect(save.status(), await save.text()).toBe(200);
 
     await loginThroughUi(page, credentials);
-    await page.getByRole("button", { name: "Definir economia mensal no perfil" }).click();
+    await page.getByRole("button", { name: "Definir meta de reserva no perfil" }).click();
 
     await expect(page.getByRole("dialog")).toBeVisible();
     await expect(page.getByRole("heading", { name: "Editar dados financeiros" })).toBeVisible();
-    await page.getByLabel("Quanto sobra para guardar").fill("500");
+    await expect(page.getByLabel("Quanto sobra para guardar")).toHaveValue("800,00");
     await page.getByLabel("Despesas essenciais por mês").fill("1000");
     await page.getByRole("button", { name: "Salvar e atualizar" }).click();
 
     await expect(page.getByRole("dialog")).toHaveCount(0);
-    await expect(page.getByText("R$ 500,00").first()).toBeVisible();
+    await expect(page.getByText("R$ 800,00").first()).toBeVisible();
     await expect(page.getByText("R$ 6.000,00").first()).toBeVisible();
     await expect(page).toHaveURL(/\/app(\?|$)/);
   });
