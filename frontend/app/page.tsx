@@ -451,6 +451,7 @@ export default function LandingPage() {
             <a href="#plataforma" className="hover:text-neutral-100">Plataforma</a>
             <a href="#modulos" className="hover:text-neutral-100">Módulos</a>
             <a href="#como-funciona" className="hover:text-neutral-100">Passo a passo</a>
+            <Link href="/termos" className="hover:text-neutral-100">Termos</Link>
           </div>
         </div>
       </footer>
