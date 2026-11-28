@@ -28,7 +28,7 @@ public class NotificationController {
 
     @PostMapping("/devices")
     @ResponseStatus(HttpStatus.CREATED)
-    public NotificationDtos.DeviceView register(
+    public NotificationDtos.DeviceView registerDevice(
             @AuthenticationPrincipal CurrentUser principal,
             @Valid @RequestBody NotificationDtos.RegisterDeviceRequest request) {
         return push.register(principal.id(), request);
