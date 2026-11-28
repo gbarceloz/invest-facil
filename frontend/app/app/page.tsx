@@ -33,6 +33,7 @@ import type { BitcoinMarketResponse } from "@/lib/types";
 import { Fina } from "@/components/onboarding/fina";
 import { FinancialHealthPanel } from "@/components/onboarding/health-result";
 import { ProgressBar } from "@/components/progress";
+import { FinancialDataDialog } from "@/components/dashboard/financial-data-dialog";
 import { Sparkline } from "@/components/dashboard/sparkline";
 import { Disclaimer, Skeleton } from "@/components/ui";
 
@@ -54,6 +55,7 @@ export default function DashboardPage() {
   const [marketLoading, setMarketLoading] = useState(true);
   const [today, setToday] = useState("");
   const [reveal, setReveal] = useState(false);
+  const [financialDialogOpen, setFinancialDialogOpen] = useState(false);
 
   const loadMarket = useCallback(async () => {
     setMarketLoading(true);
@@ -81,6 +83,28 @@ export default function DashboardPage() {
   useEffect(() => {
     void loadMarket();
   }, [loadMarket]);
+
+  const closeFinancialDialog = useCallback(() => setFinancialDialogOpen(false), []);
+
+  const saveFinancials = useCallback(
+    async (savingsCapacityCents: number | null, essentialExpensesCents: number | null) => {
+      if (!onboarding?.answers) {
+        throw new Error(
+          "Não foi possível carregar suas respostas. Use “Ajustar meu perfil” para atualizar tudo.",
+        );
+      }
+      await api.put("/api/v1/onboarding/me", {
+        name: user?.name?.trim() || onboarding.name || "Investidor",
+        answers: {
+          ...onboarding.answers,
+          savingsCapacityCents,
+          essentialExpensesCents,
+        },
+      });
+      await reload();
+    },
+    [onboarding, user, reload],
+  );
 
   const firstName = user?.name?.split(" ")[0] ?? "investidor";
   const next = progress?.nextLesson;
@@ -203,13 +227,14 @@ export default function DashboardPage() {
                       {health.monthlySavingsCents != null ? (
                         moneyCents(health.monthlySavingsCents)
                       ) : (
-                        <Link
-                          href="/comecar"
+                        <button
+                          type="button"
+                          onClick={() => setFinancialDialogOpen(true)}
                           aria-label="Definir economia mensal no perfil"
                           className="inline-flex items-center gap-1 text-accent transition hover:underline"
                         >
                           Definir <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                        </Link>
+                        </button>
                       )}
                     </div>
                   </div>
@@ -221,13 +246,14 @@ export default function DashboardPage() {
                       {health.emergencyFundGoalCents != null ? (
                         moneyCents(health.emergencyFundGoalCents)
                       ) : (
-                        <Link
-                          href="/comecar"
+                        <button
+                          type="button"
+                          onClick={() => setFinancialDialogOpen(true)}
                           aria-label="Definir meta de reserva no perfil"
                           className="inline-flex items-center gap-1 text-accent transition hover:underline"
                         >
                           Definir <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                        </Link>
+                        </button>
                       )}
                     </div>
                   </div>
@@ -244,9 +270,13 @@ export default function DashboardPage() {
                 {missingMetricsHint && (
                   <p className="mt-3 text-[10px] leading-5 text-neutral-500">
                     {missingMetricsHint}{" "}
-                    <Link href="/comecar" className="font-semibold text-accent hover:underline">
+                    <button
+                      type="button"
+                      onClick={() => setFinancialDialogOpen(true)}
+                      className="font-semibold text-accent hover:underline"
+                    >
                       Completar agora
-                    </Link>
+                    </button>
                   </p>
                 )}
 
@@ -337,12 +367,13 @@ export default function DashboardPage() {
                 Índice educativo · calculado no servidor
               </p>
             </div>
-            <Link
-              href="/comecar"
+            <button
+              type="button"
+              onClick={() => setFinancialDialogOpen(true)}
               className="inline-flex items-center gap-1 text-[10px] font-medium text-neutral-500 transition hover:text-accent"
             >
               Atualizar <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-            </Link>
+            </button>
           </div>
           {loading ? (
             <div className="mt-5 space-y-3" aria-hidden="true">
@@ -834,6 +865,14 @@ export default function DashboardPage() {
       </div>
 
       <Disclaimer className="text-[10px]" />
+
+      <FinancialDataDialog
+        open={financialDialogOpen}
+        initialSavings={onboarding?.answers?.savingsCapacityCents ?? null}
+        initialExpenses={onboarding?.answers?.essentialExpensesCents ?? null}
+        onSave={saveFinancials}
+        onClose={closeFinancialDialog}
+      />
     </div>
   );
 }
