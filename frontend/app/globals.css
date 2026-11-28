@@ -336,7 +336,11 @@ body {
     box-shadow 0.28s ease;
 }
 
-.dashboard-card:hover {
+.dashboard-card[data-visible="true"] {
+  transition-duration: 0.32s !important;
+}
+
+.dashboard-card[data-visible="true"]:hover {
   transform: translateY(-2px);
   border-color: rgba(250, 204, 21, 0.16);
   box-shadow: 0 22px 50px -34px rgba(0, 0, 0, 0.95);
