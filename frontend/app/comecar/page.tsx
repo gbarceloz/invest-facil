@@ -170,7 +170,7 @@ export default function OnboardingPage() {
       { text: "Oi! Eu sou a Fina. Como você quer ser chamado(a)?", pose: "wave" },
       { text: "Qual é o seu objetivo?", pose: "wave" },
       { text: "Como está sua situação hoje?", pose: "book" },
-      { text: "Quanto sobra para guardar por mês?", pose: "coin" },
+      { text: "Quanto sobra por mês e quais são suas despesas essenciais?", pose: "coin" },
       { text: "Como estão sua reserva e suas dívidas?", pose: "coin" },
       { text: "Como você aprende melhor?", pose: "book" },
       { text: "Quando você consegue estudar?", pose: "run" },
@@ -715,10 +715,18 @@ export default function OnboardingPage() {
                     onChange={(value) => update("savingsCapacityCents", value)}
                     autoFocus
                   />
+                  <CurrencyField
+                    id="onb-expenses"
+                    label="Despesas essenciais por mês"
+                    value={draft.essentialExpensesCents}
+                    onChange={(value) => update("essentialExpensesCents", value)}
+                    hint="Moradia, alimentação, transporte, saúde e contas básicas."
+                  />
                   <button
                     type="button"
                     onClick={() => {
                       update("savingsCapacityCents", null);
+                      update("essentialExpensesCents", null);
                       setStep((current) => current + 1);
                     }}
                     className="text-[11px] font-medium text-neutral-500 underline decoration-white/20 underline-offset-4 transition hover:text-neutral-200"
@@ -929,6 +937,13 @@ function ReviewPanel({
       step: 3,
     },
     {
+      label: "Despesas essenciais",
+      value: draft.essentialExpensesCents != null
+        ? moneyCents(draft.essentialExpensesCents)
+        : "Prefiro não informar",
+      step: 3,
+    },
+    {
       label: "Reserva e dívidas",
       value: `${labelOf(RESERVE_OPTIONS, draft.emergencyReserve)} · ${labelOf(
         DEBT_OPTIONS,
@@ -990,7 +1005,7 @@ function questionText(step: number): string {
     "Como você quer ser chamado(a)?",
     "Qual é o seu objetivo?",
     "Como está sua situação?",
-    "Quanto sobra para guardar?",
+    "Quanto sobra e quais as despesas essenciais?",
     "Reserva e dívidas?",
     "Como você aprende?",
     "Quando você estuda?",
@@ -1007,9 +1022,14 @@ function answerText(step: number, draft: OnboardingDraft): string {
     case 2:
       return labelsOf(SITUATION_OPTIONS, draft.financialSituations);
     case 3:
-      return draft.savingsCapacityCents != null
-        ? moneyCents(draft.savingsCapacityCents)
-        : "Prefiro não informar";
+      return [
+        draft.savingsCapacityCents != null
+          ? `Sobra ${moneyCents(draft.savingsCapacityCents)}`
+          : null,
+        draft.essentialExpensesCents != null
+          ? `Despesas ${moneyCents(draft.essentialExpensesCents)}`
+          : null,
+      ].filter(Boolean).join(" · ") || "Prefiro não informar";
     case 4:
       return `${labelOf(RESERVE_OPTIONS, draft.emergencyReserve)} · ${labelOf(
         DEBT_OPTIONS,

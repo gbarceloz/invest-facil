@@ -55,4 +55,18 @@ test.describe("Jornada A — login, dashboard e logout", () => {
 
     await expect(page.getByText(/Acordando o servidor/)).toBeVisible({ timeout: 10_000 });
   });
+
+  test("dashboard carrega o plano antes de decidir se o onboarding existe", async ({ page, request }) => {
+    const credentials = await createVerifiedUser(request, "dashboard-loading");
+    await loginThroughUi(page, credentials);
+
+    await page.route("**/api/v1/onboarding/me", async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 5_000));
+      await route.continue();
+    });
+
+    await page.goto("/app");
+    await expect(page.getByText("Carregando seu plano")).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByText("Vamos montar seu plano")).toHaveCount(0);
+  });
 });
