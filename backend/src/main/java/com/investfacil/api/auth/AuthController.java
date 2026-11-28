@@ -76,6 +76,38 @@ public class AuthController {
         return render(authService.googleLogin(google, context(http)), response);
     }
 
+    /**
+     * Login para clientes nativos: devolve o refresh token no corpo, sem cookie.
+     * O token deve ser guardado no Keystore/Keychain pelo aplicativo.
+     */
+    @PostMapping("/mobile/login")
+    public AuthDtos.AuthResponse mobileLogin(@Valid @RequestBody AuthDtos.LoginRequest request,
+                                             HttpServletRequest http) {
+        beginAuth(request.email(), "LOGIN_MOBILE");
+        return renderMobile(authService.login(request, context(http)));
+    }
+
+    @PostMapping("/mobile/refresh")
+    public AuthDtos.AuthResponse mobileRefresh(HttpServletRequest http) {
+        String raw = http.getHeader("X-Refresh-Token");
+        if (raw == null || raw.isBlank()) {
+            throw BusinessException.unauthorized("Sessão não encontrada. Entre novamente.");
+        }
+        context.clear();
+        context.setFlow("REFRESH_MOBILE");
+        context.setRefreshHash(TokenHasher.sha256Hex(raw));
+        return renderMobile(authService.refresh(raw, context(http)));
+    }
+
+    @PostMapping("/mobile/mfa/verify")
+    public AuthDtos.AuthResponse mobileVerifyMfa(
+            @Valid @RequestBody AuthDtos.MfaVerifyRequest request,
+            HttpServletRequest http) {
+        context.clear();
+        context.setFlow("MFA_MOBILE");
+        return renderMobile(authService.verifyMfa(request, context(http)));
+    }
+
     @PostMapping("/refresh")
     public AuthDtos.AuthResponse refresh(HttpServletRequest http, HttpServletResponse response) {
         String refreshHeader = http.getHeader("X-Refresh-Token");
@@ -212,6 +244,17 @@ public class AuthController {
     public com.investfacil.api.users.UserDtos.UserView me(
             @AuthenticationPrincipal CurrentUser principal) {
         return authService.me(principal.id());
+    }
+
+    private AuthDtos.AuthResponse renderMobile(AuthService.AuthResult result) {
+        return new AuthDtos.AuthResponse(
+                result.accessToken(),
+                result.expiresIn() == 0 ? null : result.expiresIn(),
+                result.user(),
+                result.mfaRequired(),
+                result.challengeToken(),
+                result.refreshToken(),
+                null);
     }
 
     private AuthDtos.AuthResponse render(AuthService.AuthResult result, HttpServletResponse response) {

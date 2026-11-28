@@ -45,8 +45,10 @@ public class DatabaseSecurityGuard implements ApplicationRunner {
             "lesson_video_progress", "quiz_submissions",
             // V11 — onboarding
             "onboarding_profiles",
-            // V13 — avatar próprio
-            "user_avatars");
+            // V13 - avatar próprio
+            "user_avatars",
+            // V14 - push notifications
+            "push_devices", "notification_preferences", "push_deliveries");
 
     /**
      * Funções endurecidas pela V7. A presença de search_path fixo em todas é o

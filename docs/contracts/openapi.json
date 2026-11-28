@@ -48,6 +48,100 @@
         }
       }
     },
+    "/api/v1/notifications/preferences" : {
+      "get" : {
+        "tags" : [ "notification-controller" ],
+        "operationId" : "preferences",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PreferencesView"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "notification-controller" ],
+        "operationId" : "updatePreferences",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdatePreferencesRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PreferencesView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/users/me/avatar" : {
+      "post" : {
+        "tags" : [ "user-avatar-controller" ],
+        "operationId" : "uploadAvatar",
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "file" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  }
+                },
+                "required" : [ "file" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserView"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "user-avatar-controller" ],
+        "operationId" : "deleteAvatar",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/simulator/scenarios" : {
       "get" : {
         "tags" : [ "simulator-controller" ],
@@ -309,6 +403,52 @@
         }
       }
     },
+    "/api/v1/notifications/test" : {
+      "post" : {
+        "tags" : [ "notification-controller" ],
+        "operationId" : "test",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TestPushResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/notifications/devices" : {
+      "post" : {
+        "tags" : [ "notification-controller" ],
+        "operationId" : "registerDevice",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RegisterDeviceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DeviceView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/auth/verify-email" : {
       "post" : {
         "tags" : [ "auth-controller" ],
@@ -425,6 +565,80 @@
       "post" : {
         "tags" : [ "auth-controller" ],
         "operationId" : "refresh",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AuthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/mobile/refresh" : {
+      "post" : {
+        "tags" : [ "auth-controller" ],
+        "operationId" : "mobileRefresh",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AuthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/mobile/mfa/verify" : {
+      "post" : {
+        "tags" : [ "auth-controller" ],
+        "operationId" : "mobileVerifyMfa",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MfaVerifyRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AuthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/mobile/login" : {
+      "post" : {
+        "tags" : [ "auth-controller" ],
+        "operationId" : "mobileLogin",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required" : true
+        },
         "responses" : {
           "200" : {
             "description" : "OK",
@@ -717,84 +931,6 @@
         }
       }
     },
-    "/api/v1/users/me/avatar" : {
-      "post" : {
-        "tags" : [ "user-avatar-controller" ],
-        "operationId" : "uploadAvatar",
-        "requestBody" : {
-          "content" : {
-            "multipart/form-data" : {
-              "schema" : {
-                "type" : "object",
-                "properties" : {
-                  "file" : {
-                    "type" : "string",
-                    "format" : "binary"
-                  }
-                },
-                "required" : [ "file" ]
-              }
-            }
-          }
-        },
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/UserView"
-                }
-              }
-            }
-          }
-        }
-      },
-      "delete" : {
-        "tags" : [ "user-avatar-controller" ],
-        "operationId" : "deleteAvatar",
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/UserView"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/users/{userId}/avatar" : {
-      "get" : {
-        "tags" : [ "user-avatar-controller" ],
-        "operationId" : "getAvatar",
-        "parameters" : [ {
-          "name" : "userId",
-          "in" : "path",
-          "required" : true,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "type" : "string",
-                  "format" : "byte"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v1/users/me" : {
       "get" : {
         "tags" : [ "user-controller" ],
@@ -832,6 +968,34 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/UserView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/users/{userId}/avatar" : {
+      "get" : {
+        "tags" : [ "user-avatar-controller" ],
+        "operationId" : "getAvatar",
+        "parameters" : [ {
+          "name" : "userId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
                 }
               }
             }
@@ -1216,6 +1380,26 @@
         }
       }
     },
+    "/api/v1/notifications/devices/{id}" : {
+      "delete" : {
+        "tags" : [ "notification-controller" ],
+        "operationId" : "revoke",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
     "/api/v1/auth/sessions/{id}" : {
       "delete" : {
         "tags" : [ "auth-controller" ],
@@ -1489,6 +1673,92 @@
             "format" : "int32"
           },
           "detail" : {
+            "type" : "string"
+          }
+        }
+      },
+      "UpdatePreferencesRequest" : {
+        "type" : "object",
+        "properties" : {
+          "achievements" : {
+            "type" : "boolean"
+          },
+          "levelUp" : {
+            "type" : "boolean"
+          },
+          "lessonReminders" : {
+            "type" : "boolean"
+          },
+          "reminderHour" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 23,
+            "minimum" : 0
+          },
+          "timezone" : {
+            "type" : "string",
+            "maxLength" : 64,
+            "minLength" : 0
+          }
+        }
+      },
+      "PreferencesView" : {
+        "type" : "object",
+        "properties" : {
+          "achievements" : {
+            "type" : "boolean"
+          },
+          "levelUp" : {
+            "type" : "boolean"
+          },
+          "lessonReminders" : {
+            "type" : "boolean"
+          },
+          "reminderHour" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "timezone" : {
+            "type" : "string"
+          },
+          "pushConfigured" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "UserView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "role" : {
+            "type" : "string"
+          },
+          "emailVerified" : {
+            "type" : "boolean"
+          },
+          "mfaEnabled" : {
+            "type" : "boolean"
+          },
+          "avatarUrl" : {
+            "type" : "string"
+          },
+          "avatarCustom" : {
+            "type" : "boolean"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "timezone" : {
             "type" : "string"
           }
         }
@@ -1788,6 +2058,79 @@
           }
         }
       },
+      "TestPushResponse" : {
+        "type" : "object",
+        "properties" : {
+          "queued" : {
+            "type" : "boolean"
+          },
+          "message" : {
+            "type" : "string"
+          }
+        }
+      },
+      "RegisterDeviceRequest" : {
+        "type" : "object",
+        "properties" : {
+          "token" : {
+            "type" : "string",
+            "maxLength" : 4096,
+            "minLength" : 0
+          },
+          "provider" : {
+            "type" : "string",
+            "maxLength" : 16,
+            "minLength" : 0
+          },
+          "platform" : {
+            "type" : "string",
+            "maxLength" : 16,
+            "minLength" : 0
+          },
+          "deviceId" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 0
+          },
+          "appVersion" : {
+            "type" : "string",
+            "maxLength" : 32,
+            "minLength" : 0
+          },
+          "locale" : {
+            "type" : "string",
+            "maxLength" : 16,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "provider", "token" ]
+      },
+      "DeviceView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "provider" : {
+            "type" : "string"
+          },
+          "platform" : {
+            "type" : "string"
+          },
+          "enabled" : {
+            "type" : "boolean"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
       "VerifyEmailRequest" : {
         "type" : "object",
         "properties" : {
@@ -1892,43 +2235,6 @@
           }
         }
       },
-      "UserView" : {
-        "type" : "object",
-        "properties" : {
-          "id" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "name" : {
-            "type" : "string"
-          },
-          "email" : {
-            "type" : "string"
-          },
-          "role" : {
-            "type" : "string"
-          },
-          "emailVerified" : {
-            "type" : "boolean"
-          },
-          "mfaEnabled" : {
-            "type" : "boolean"
-          },
-          "avatarUrl" : {
-            "type" : "string"
-          },
-          "avatarCustom" : {
-      "type" : "boolean"
-    },
-    "createdAt" : {
-            "type" : "string",
-            "format" : "date-time"
-          },
-          "timezone" : {
-            "type" : "string"
-          }
-        }
-      },
       "MfaVerifyRequest" : {
         "type" : "object",
         "properties" : {
@@ -1943,6 +2249,20 @@
           }
         },
         "required" : [ "challengeToken", "code" ]
+      },
+      "LoginRequest" : {
+        "type" : "object",
+        "properties" : {
+          "email" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "password" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        },
+        "required" : [ "email", "password" ]
       },
       "MfaSetupRequest" : {
         "type" : "object",
@@ -1990,20 +2310,6 @@
           }
         },
         "required" : [ "code", "password" ]
-      },
-      "LoginRequest" : {
-        "type" : "object",
-        "properties" : {
-          "email" : {
-            "type" : "string",
-            "minLength" : 1
-          },
-          "password" : {
-            "type" : "string",
-            "minLength" : 1
-          }
-        },
-        "required" : [ "email", "password" ]
       },
       "GoogleLoginRequest" : {
         "type" : "object",

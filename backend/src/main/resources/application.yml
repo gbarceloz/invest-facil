@@ -157,6 +157,13 @@ app:
     pass-threshold-percent: ${QUIZ_PASS_THRESHOLD_PERCENT:67}
     default-timezone: ${APP_DEFAULT_TIMEZONE:America/Sao_Paulo}
 
+  push:
+    enabled: ${PUSH_ENABLED:true}
+    expo-enabled: ${PUSH_EXPO_ENABLED:true}
+    fcm-project-id: ${FCM_PROJECT_ID:}
+    fcm-service-account-json: ${FCM_SERVICE_ACCOUNT_JSON:}
+    retry-ms: ${PUSH_RETRY_MS:60000}
+
 logging:
   level:
     root: INFO

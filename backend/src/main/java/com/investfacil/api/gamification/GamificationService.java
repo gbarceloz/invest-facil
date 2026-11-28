@@ -38,16 +38,19 @@ public class GamificationService {
     private final ProgressMetrics metrics;
     private final StreakService streaks;
     private final QuizLivesService lives;
+    private final com.investfacil.api.notifications.PushNotificationService push;
 
     public GamificationService(XpLedgerRepository xp, AchievementRepository achievements,
                                UserAchievementRepository userAchievements, ProgressMetrics metrics,
-                               StreakService streaks, QuizLivesService lives) {
+                               StreakService streaks, QuizLivesService lives,
+                               com.investfacil.api.notifications.PushNotificationService push) {
         this.xp = xp;
         this.achievements = achievements;
         this.userAchievements = userAchievements;
         this.metrics = metrics;
         this.streaks = streaks;
         this.lives = lives;
+        this.push = push;
     }
 
     /**
@@ -56,6 +59,7 @@ public class GamificationService {
      */
     @Transactional
     public int awardXp(UUID userId, int amount, String reason, UUID lessonId) {
+        Level levelBefore = levelFor(xp.totalXp(userId));
         if (amount > 0) {
             boolean already = lessonId != null
                     && (REASON_LESSON.equals(reason) || REASON_QUIZ.equals(reason))
@@ -74,13 +78,23 @@ public class GamificationService {
             }
             evaluateAchievements(userId);
         }
-        return xp.totalXp(userId);
+        int total = xp.totalXp(userId);
+        Level levelAfter = levelFor(total);
+        if (levelAfter.number() > levelBefore.number()) {
+            push.levelUp(userId, levelAfter.name());
+        }
+        return total;
     }
 
     @Transactional
     public void unlockByCode(UUID userId, String code) {
+        Level before = levelFor(xp.totalXp(userId));
         unlock(userId, code);
         evaluateAchievements(userId);
+        Level after = levelFor(xp.totalXp(userId));
+        if (after.number() > before.number()) {
+            push.levelUp(userId, after.name());
+        }
     }
 
     @Transactional(readOnly = true)
@@ -157,6 +171,7 @@ public class GamificationService {
                 xp.save(entry);
                 totalXp += achievement.getXpReward();
             }
+            push.achievement(userId, achievement.getCode(), achievement.getName());
         }
     }
 
