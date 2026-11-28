@@ -64,7 +64,17 @@ test.describe("Jornada B — onboarding conversacional", () => {
 
     await page.getByLabel("E-mail").fill(email);
     await page.getByLabel("Senha", { exact: true }).fill(password);
+    await expect(
+      page.getByRole("button", { name: /Criar conta e ver meu resultado/ }),
+    ).toBeDisabled();
+    await expect(page.getByText("Aceite os termos para continuar")).toBeVisible();
+    await expect(page.getByText("Marque esta opção para liberar a inscrição")).toBeVisible();
+
     await page.getByRole("checkbox").check();
+    await expect(
+      page.getByRole("button", { name: /Criar conta e ver meu resultado/ }),
+    ).toBeEnabled();
+    await expect(page.getByText("Aceite os termos para continuar")).toHaveCount(0);
     await page.getByRole("button", { name: /Criar conta e ver meu resultado/ }).click();
 
     await expect(page).toHaveURL(/\/app(\?|$)/, { timeout: 20_000 });

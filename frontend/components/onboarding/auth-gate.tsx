@@ -30,6 +30,7 @@ export function AuthGate({
   const [submitting, setSubmitting] = useState(false);
   const [challenge, setChallenge] = useState<string | null>(null);
   const [code, setCode] = useState("");
+  const registerBlocked = mode === "register" && !accepted;
 
   async function finishLogin(result: { mfaRequired: boolean; challengeToken?: string }) {
     if (result.mfaRequired && result.challengeToken) {
@@ -194,9 +195,45 @@ export function AuthGate({
 
       {error && <Alert>{error}</Alert>}
 
+      {mode === "register" && (
+        <div
+          id="termos-aceite"
+          className="rounded-xl border border-white/[0.08] bg-[#0d0d0d] p-3"
+        >
+          <label className="flex items-start gap-2.5 text-[11px] leading-5 text-neutral-400">
+            <input
+              type="checkbox"
+              className="mt-0.5 h-3.5 w-3.5 accent-[#facc15]"
+              checked={accepted}
+              onChange={(event) => setAccepted(event.target.checked)}
+              aria-required="true"
+            />
+            <span>
+              Aceito os{" "}
+              <Link
+                href="/termos"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(event) => event.stopPropagation()}
+                className="text-accent underline decoration-accent/40 underline-offset-2 transition hover:decoration-accent"
+              >
+                Termos de Uso
+              </Link>{" "}
+              e a Política de Privacidade.
+            </span>
+          </label>
+          {!accepted && (
+            <p className="mt-2 pl-6 text-[10px] leading-4 text-neutral-500">
+              Marque esta opção para liberar a inscrição com Google ou e-mail.
+            </p>
+          )}
+        </div>
+      )}
+
       <GoogleSignIn
         onCredential={handleGoogle}
         text={mode === "register" ? "signup_with" : "signin_with"}
+        disabled={registerBlocked}
       />
 
       <form onSubmit={handleSubmit} className="space-y-3.5">
@@ -241,35 +278,16 @@ export function AuthGate({
           )}
         </div>
 
-        {mode === "register" && (
-          <label className="flex items-start gap-2.5 text-[11px] leading-5 text-neutral-400">
-            <input
-              type="checkbox"
-              className="mt-0.5 h-3.5 w-3.5 accent-[#facc15]"
-              checked={accepted}
-              onChange={(event) => setAccepted(event.target.checked)}
-            />
-            <span>
-              Aceito os{" "}
-              <Link
-                href="/termos"
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(event) => event.stopPropagation()}
-                className="text-accent underline decoration-accent/40 underline-offset-2 transition hover:decoration-accent"
-              >
-                Termos de Uso
-              </Link>{" "}
-              e a Política de Privacidade.
-            </span>
-          </label>
-        )}
-
-        <button type="submit" className="btn-primary w-full" disabled={submitting}>
+        <button type="submit" className="btn-primary w-full" disabled={submitting || registerBlocked}>
           {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
           {mode === "register" ? "Criar conta e ver meu resultado" : "Entrar e ver meu resultado"}
           <ArrowRight className="h-4 w-4" />
         </button>
+        {registerBlocked && (
+          <p className="text-center text-[10px] leading-4 text-neutral-500">
+            Aceite os termos acima para criar sua conta.
+          </p>
+        )}
       </form>
 
       <p className="flex items-start gap-2 text-[10px] leading-4 text-neutral-600">
