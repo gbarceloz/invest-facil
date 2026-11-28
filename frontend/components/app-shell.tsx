@@ -66,13 +66,24 @@ function Sidebar() {
               href={item.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "group flex items-center gap-3 rounded-lg px-3 py-2 text-[12px] font-medium transition",
+                "group relative flex items-center gap-3 rounded-lg px-3 py-2 text-[12px] font-medium transition-all duration-200",
                 active
-                  ? "bg-white/[0.06] text-neutral-100"
-                  : "text-neutral-500 hover:bg-white/[0.04] hover:text-neutral-200",
+                  ? "bg-accent/[0.08] text-neutral-50"
+                  : "text-neutral-500 hover:translate-x-0.5 hover:bg-white/[0.04] hover:text-neutral-200",
               )}
             >
-              <Icon className={cn("h-[18px] w-[18px]", active ? "text-accent" : "text-neutral-500 group-hover:text-neutral-300")} />
+              {active && (
+                <span
+                  className="absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-accent"
+                  aria-hidden="true"
+                />
+              )}
+              <Icon
+                className={cn(
+                  "h-[18px] w-[18px] transition-transform duration-200 group-hover:scale-110",
+                  active ? "text-accent" : "text-neutral-500 group-hover:text-neutral-300",
+                )}
+              />
               {item.label}
             </Link>
           );
@@ -93,13 +104,18 @@ function Sidebar() {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "group flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-semibold transition",
+                  "group relative flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-semibold transition-all duration-200",
                   active
-                    ? "bg-white/[0.05] text-accent"
-                    : "text-neutral-500 hover:bg-white/[0.04] hover:text-neutral-200",
+                    ? "bg-accent/[0.07] text-accent"
+                    : "text-neutral-500 hover:translate-x-0.5 hover:bg-white/[0.04] hover:text-neutral-200",
                 )}
               >
-                <Icon className="h-4 w-4" />
+                <Icon
+                  className={cn(
+                    "h-4 w-4 transition-transform duration-200 group-hover:scale-110",
+                    active ? "text-accent" : "text-neutral-500 group-hover:text-neutral-300",
+                  )}
+                />
                 {item.label}
               </Link>
             );
@@ -107,7 +123,10 @@ function Sidebar() {
         </div>
       </div>
 
-      <div className="mt-6 space-y-2.5 rounded-xl border border-white/[0.07] bg-[#111111] p-3.5">
+      <Link
+        href="/app/progresso"
+        className="mt-6 block space-y-2.5 rounded-xl border border-white/[0.07] bg-[#111111] p-3.5 transition duration-200 hover:border-accent/20 hover:bg-[#131313]"
+      >
         <div className="flex items-center justify-between">
           <span className="text-[10px] font-bold uppercase tracking-widest text-muted">
             Nível {String(gamification?.level.number ?? 1).padStart(2, "0")}
@@ -123,7 +142,7 @@ function Sidebar() {
             ? `${gamification.xpToNextLevel.toLocaleString("pt-BR")} XP para o próximo nível`
             : "Comece sua primeira aula"}
         </p>
-      </div>
+      </Link>
     </aside>
   );
 }
@@ -149,7 +168,7 @@ function Topbar() {
         </div>
 
         <form
-          className="hidden max-w-md flex-1 items-center gap-2 rounded-lg border border-white/[0.08] bg-[#111111] px-3 py-2 text-[12px] text-neutral-500 focus-within:border-accent/30 sm:flex"
+          className="hidden max-w-md flex-1 items-center gap-2 rounded-lg border border-white/[0.08] bg-[#111111] px-3 py-2 text-[12px] text-neutral-500 transition-colors focus-within:border-accent/30 hover:border-white/15 sm:flex"
           role="search"
           onSubmit={(event) => {
             event.preventDefault();
@@ -183,7 +202,7 @@ function Topbar() {
           </span>
           <Link
             href="/app/perfil"
-            className="grid h-9 w-9 place-items-center overflow-hidden rounded-full border border-accent/30 bg-accent/10 text-xs font-extrabold text-accent"
+            className="grid h-9 w-9 place-items-center overflow-hidden rounded-full border border-accent/30 bg-accent/10 text-xs font-extrabold text-accent transition duration-200 hover:scale-105 hover:border-accent/50"
             aria-label="Abrir perfil"
           >
             {user ? <UserAvatar user={user} /> : "IF"}

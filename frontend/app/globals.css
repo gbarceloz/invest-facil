@@ -293,6 +293,119 @@ body {
 }
 
 /* ---------------------------------------------------------------------------
+   Dashboard
+   --------------------------------------------------------------------------- */
+
+@keyframes aurora-drift {
+  0%,
+  100% {
+    transform: translate3d(-4%, -2%, 0) scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate3d(5%, 3%, 0) scale(1.08);
+    opacity: 0.85;
+  }
+}
+
+.dashboard-hero {
+  background:
+    radial-gradient(42rem 26rem at 88% 8%, rgba(250, 204, 21, 0.14), transparent 66%),
+    radial-gradient(34rem 24rem at 0% 100%, rgba(250, 204, 21, 0.055), transparent 70%),
+    #101010;
+}
+
+.dashboard-aurora {
+  background: radial-gradient(closest-side, rgba(250, 204, 21, 0.18), transparent 72%);
+  animation: aurora-drift 16s ease-in-out infinite;
+}
+
+.dashboard-grid-lines {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 42px 42px;
+  mask-image: radial-gradient(60% 70% at 70% 30%, #000 20%, transparent 75%);
+}
+
+.dashboard-card {
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.28s ease,
+    background-color 0.28s ease,
+    box-shadow 0.28s ease;
+}
+
+.dashboard-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(250, 204, 21, 0.16);
+  box-shadow: 0 22px 50px -34px rgba(0, 0, 0, 0.95);
+}
+
+@keyframes progress-in {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.progress-fill {
+  transform-origin: left center;
+  animation: progress-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.skeleton-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.skeleton-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.055),
+    transparent
+  );
+  animation: shimmer 1.8s ease-in-out infinite;
+}
+
+.sparkline-path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw-line 1.3s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards;
+}
+
+@keyframes draw-line {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-aurora,
+  .progress-fill,
+  .skeleton-shimmer::after,
+  .sparkline-path {
+    animation: none !important;
+  }
+  .dashboard-card {
+    transition: none !important;
+  }
+}
+
+/* ---------------------------------------------------------------------------
    Landing motion (home)
    --------------------------------------------------------------------------- */
 
