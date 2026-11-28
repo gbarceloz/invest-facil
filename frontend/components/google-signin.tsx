@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Lock } from "lucide-react";
+import { cn } from "@/lib/format";
 
 type CredentialResponse = { credential?: string };
 
@@ -44,9 +46,11 @@ const CLIENT_ID =
 export function GoogleSignIn({
   onCredential,
   text = "continue_with",
+  disabled = false,
 }: {
   onCredential: (credential: string) => void;
   text?: "continue_with" | "signin_with" | "signup_with";
+  disabled?: boolean;
 }) {
   const container = useRef<HTMLDivElement>(null);
   const callback = useRef(onCredential);
@@ -115,6 +119,7 @@ export function GoogleSignIn({
   if (!CLIENT_ID) return null;
 
   function handleFallback() {
+    if (disabled) return;
     setNotice(null);
     if (window.google?.accounts?.id?.prompt) {
       window.google.accounts.id.prompt();
@@ -126,9 +131,31 @@ export function GoogleSignIn({
 
   return (
     <div className="space-y-4">
-      <div ref={container} className="flex min-h-[40px] justify-center" />
+      <div className="relative">
+        <div
+          ref={container}
+          inert={disabled ? true : undefined}
+          className={cn(
+            "flex min-h-[40px] justify-center",
+            disabled && "pointer-events-none opacity-40 grayscale",
+          )}
+        />
+        {disabled && (
+          <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center rounded-full bg-[#090909]/60">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#0d0d0d] px-3 py-1 text-[10px] font-medium text-neutral-400">
+              <Lock className="h-3 w-3" aria-hidden="true" />
+              Aceite os termos para continuar
+            </span>
+          </div>
+        )}
+      </div>
       {unavailable && (
-        <button type="button" onClick={handleFallback} className="btn-secondary w-full text-[12px]">
+        <button
+          type="button"
+          onClick={handleFallback}
+          disabled={disabled}
+          className="btn-secondary w-full text-[12px] disabled:cursor-not-allowed disabled:opacity-50"
+        >
           Continuar com Google
         </button>
       )}
