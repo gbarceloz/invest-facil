@@ -139,13 +139,17 @@ export function FinancialHealthPanel({
         <div>
           <p className="text-[9px] uppercase tracking-[0.12em] text-neutral-500">Economia mensal</p>
           <p className="mt-1 text-[15px] font-medium text-neutral-100">
-            {moneyCents(health.monthlySavingsCents)}
+            {health.monthlySavingsCents != null
+              ? moneyCents(health.monthlySavingsCents)
+              : "Não informado"}
           </p>
         </div>
         <div>
           <p className="text-[9px] uppercase tracking-[0.12em] text-neutral-500">Meta de reserva</p>
           <p className="mt-1 text-[15px] font-medium text-neutral-100">
-            {moneyCents(health.emergencyFundGoalCents)}
+            {health.emergencyFundGoalCents != null
+              ? moneyCents(health.emergencyFundGoalCents)
+              : "Não informado"}
           </p>
           {health.emergencyFundGoalCents != null && (
             <p className="mt-0.5 text-[9px] text-neutral-600">6× despesas essenciais</p>

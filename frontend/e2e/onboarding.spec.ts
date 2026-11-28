@@ -26,8 +26,9 @@ test.describe("Jornada B — onboarding conversacional", () => {
     await page.getByRole("button", { name: /Consigo guardar um pouco/ }).click();
     await page.getByRole("button", { name: /^Continuar/ }).click();
 
-    // O fluxo curto pergunta apenas quanto sobra para guardar.
+    // O fluxo curto pergunta a sobra mensal e as despesas essenciais.
     await page.getByLabel("Quanto sobra para guardar").fill("800");
+    await page.getByLabel("Despesas essenciais por mês").fill("2000");
     await page.getByRole("button", { name: /^Continuar/ }).click();
 
     await page.getByRole("button", { name: "De 1 a 3 meses", exact: true }).click();
@@ -46,6 +47,7 @@ test.describe("Jornada B — onboarding conversacional", () => {
       timeout: 15_000,
     });
     await expect(page.getByText(/Seu próximo passo:/)).toBeVisible();
+    await expect(page.getByText(/12\.000/)).toBeVisible();
     const resultScore = await page
       .getByRole("img", { name: /Índice de saúde financeira/ })
       .getAttribute("aria-label");

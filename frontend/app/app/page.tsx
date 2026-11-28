@@ -29,7 +29,7 @@ import { Disclaimer, Skeleton } from "@/components/ui";
 
 export default function DashboardPage() {
   const { user } = useAuth();
-  const { gamification, progress, onboarding, loading } = useAppData();
+  const { gamification, progress, onboarding, onboardingError, loading, reload } = useAppData();
   const [market, setMarket] = useState<BitcoinMarketResponse | null>(null);
   const [today, setToday] = useState("");
   const [reveal, setReveal] = useState(false);
@@ -75,7 +75,14 @@ export default function DashboardPage() {
             {today || "—"}
           </p>
           <h1 className="mt-2 text-[26px] font-medium tracking-[-0.035em] text-neutral-100 sm:text-[30px]">
-            Olá, {firstName}. {health ? "Seu plano está pronto." : "Vamos montar seu plano."}
+            Olá, {firstName}.{" "}
+            {loading
+              ? "Carregando seu plano…"
+              : health
+                ? "Seu plano está pronto."
+                : onboardingError
+                  ? "Não conseguimos carregar seu plano."
+                  : "Vamos montar seu plano."}
           </h1>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-[11px] text-neutral-500">
@@ -103,7 +110,18 @@ export default function DashboardPage() {
             <span className="inline-flex items-center gap-1.5 rounded-md border border-accent/25 bg-accent/[0.06] px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.14em] text-accent">
               <Sparkles className="h-3 w-3" /> Seu ponto de partida
             </span>
-            {health ? (
+            {loading ? (
+              <div className="mt-4 space-y-3" aria-hidden="true">
+                <Skeleton className="h-3 w-36" />
+                <Skeleton className="h-8 w-4/5" />
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-5/6" />
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <Skeleton className="h-10 w-44" />
+                  <Skeleton className="h-10 w-36" />
+                </div>
+              </div>
+            ) : health ? (
               <>
                 <p className="mt-4 text-[10px] font-semibold uppercase tracking-[0.14em] text-neutral-500">
                   Plano personalizado · {health.bandLabel}
@@ -118,13 +136,17 @@ export default function DashboardPage() {
                   <div>
                     <p className="text-[9px] uppercase tracking-[0.12em] text-neutral-500">economia mensal</p>
                     <p className="mt-1 text-[14px] font-medium text-neutral-100">
-                      {moneyCents(health.monthlySavingsCents)}
+                      {health.monthlySavingsCents != null
+                        ? moneyCents(health.monthlySavingsCents)
+                        : "Não informado"}
                     </p>
                   </div>
                   <div>
                     <p className="text-[9px] uppercase tracking-[0.12em] text-neutral-500">meta de reserva</p>
                     <p className="mt-1 text-[14px] font-medium text-neutral-100">
-                      {moneyCents(health.emergencyFundGoalCents)}
+                      {health.emergencyFundGoalCents != null
+                        ? moneyCents(health.emergencyFundGoalCents)
+                        : "Não informado"}
                     </p>
                   </div>
                   <div className="col-span-2 sm:col-span-1">
@@ -134,6 +156,12 @@ export default function DashboardPage() {
                     </p>
                   </div>
                 </div>
+                {(health.monthlySavingsCents == null || health.emergencyFundGoalCents == null) && (
+                  <p className="mt-2 max-w-md text-[10px] leading-5 text-neutral-500">
+                    Informe quanto sobra por mês e suas despesas essenciais no perfil para calcular
+                    a economia mensal e a meta de reserva.
+                  </p>
+                )}
                 <div className="mt-5 flex flex-wrap gap-2">
                   <Link href={startHref} className="btn-primary uppercase tracking-[0.06em]">
                     COMEÇAR A ESTUDAR <ArrowRight className="h-4 w-4" />
@@ -142,6 +170,22 @@ export default function DashboardPage() {
                     Ajustar meu perfil
                   </Link>
                 </div>
+              </>
+            ) : onboardingError ? (
+              <>
+                <h2 className="mt-4 text-[26px] font-medium tracking-[-0.04em] text-neutral-100 sm:text-[30px]">
+                  Não foi possível carregar seu plano.
+                </h2>
+                <p className="mt-2 max-w-lg text-[12px] leading-6 text-neutral-400">
+                  Seus dados continuam salvos. Tente novamente em instantes.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => void reload()}
+                  className="btn-primary mt-5"
+                >
+                  Tentar novamente <ArrowRight className="h-4 w-4" />
+                </button>
               </>
             ) : (
               <>
@@ -194,8 +238,26 @@ export default function DashboardPage() {
               Atualizar
             </Link>
           </div>
-          {health ? (
+          {loading ? (
+            <div className="mt-5 space-y-3" aria-hidden="true">
+              <Skeleton className="h-6 w-28" />
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-5/6" />
+              <Skeleton className="h-4 w-2/3" />
+            </div>
+          ) : health ? (
             <FinancialHealthPanel health={health} className="mt-5" />
+          ) : onboardingError ? (
+            <div className="mt-5 rounded-lg border border-amber-400/20 bg-amber-400/[0.06] px-4 py-5 text-[11px] leading-5 text-neutral-300">
+              Não foi possível carregar seu índice agora. Seus dados continuam salvos.
+              <button
+                type="button"
+                onClick={() => void reload()}
+                className="mt-2 block font-semibold text-accent hover:underline"
+              >
+                Tentar novamente
+              </button>
+            </div>
           ) : (
             <div className="mt-5 rounded-lg border border-white/[0.07] bg-white/[0.02] px-4 py-5 text-[11px] leading-5 text-neutral-400">
               Seu índice aparece aqui depois do onboarding. Ele usa reserva, dívidas, capacidade de
@@ -218,47 +280,67 @@ export default function DashboardPage() {
               Ver detalhes
             </Link>
           </div>
-          <div className="mt-5 flex items-center gap-4">
-            <div className="grid h-14 w-14 place-items-center rounded-xl border border-accent/20 bg-accent/[0.08]">
-              <span className="text-[11px] font-semibold text-accent">
-                {String(gamification?.level.number ?? 1).padStart(2, "0")}
-              </span>
+          {loading ? (
+            <div className="mt-5 space-y-4" aria-hidden="true">
+              <div className="flex items-center gap-4">
+                <Skeleton className="h-14 w-14 rounded-xl" />
+                <div className="flex-1 space-y-2">
+                  <Skeleton className="h-4 w-24" />
+                  <Skeleton className="h-3 w-36" />
+                  <Skeleton className="h-2 w-full" />
+                </div>
+              </div>
+              <div className="grid grid-cols-3 gap-3 border-t border-white/[0.07] pt-4">
+                <Skeleton className="h-8 w-full" />
+                <Skeleton className="h-8 w-full" />
+                <Skeleton className="h-8 w-full" />
+              </div>
             </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-[12px] font-medium text-neutral-200">
-                {gamification?.level.name ?? "Curioso"}
-              </p>
-              <p className="mt-0.5 text-[10px] text-neutral-500">
-                {gamification
-                  ? `${gamification.xp.toLocaleString("pt-BR")} / ${gamification.xpToNextLevel.toLocaleString("pt-BR")} XP`
-                  : "0 XP"}
-              </p>
-              <ProgressBar value={gamification?.progressPercent ?? 0} className="mt-2" />
-            </div>
-          </div>
-          <div className="mt-6 grid grid-cols-3 divide-x divide-white/[0.07] border-t border-white/[0.07] pt-4 text-center">
-            <div>
-              <p className="text-[16px] font-medium text-neutral-100">{progress?.completedLessons ?? 0}</p>
-              <p className="mt-0.5 text-[9px] uppercase tracking-[0.12em] text-neutral-500">missões</p>
-            </div>
-            <div>
-              <p className="text-[16px] font-medium text-neutral-100">{progress?.quizAverage ?? 0}%</p>
-              <p className="mt-0.5 text-[9px] uppercase tracking-[0.12em] text-neutral-500">quiz médio</p>
-            </div>
-            <div>
-              <p className="text-[16px] font-medium text-neutral-100">{gamification?.achievementsUnlocked ?? 0}</p>
-              <p className="mt-0.5 text-[9px] uppercase tracking-[0.12em] text-neutral-500">conquistas</p>
-            </div>
-          </div>
-          <div className="mt-4 flex items-center justify-between border-t border-white/[0.07] pt-3 text-[10px]">
-            <span className="inline-flex items-center gap-1.5 text-neutral-500">
-              <Ticket className="h-3 w-3 text-accent" aria-hidden="true" /> fichas de quiz
-            </span>
-            <span className="font-semibold text-neutral-200">
-              {fichas !== null ? fichas : "—"}
-              {fichasMax !== null ? ` de ${fichasMax}` : ""}
-            </span>
-          </div>
+          ) : (
+            <>
+              <div className="mt-5 flex items-center gap-4">
+                <div className="grid h-14 w-14 place-items-center rounded-xl border border-accent/20 bg-accent/[0.08]">
+                  <span className="text-[11px] font-semibold text-accent">
+                    {String(gamification?.level.number ?? 1).padStart(2, "0")}
+                  </span>
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[12px] font-medium text-neutral-200">
+                    {gamification?.level.name ?? "Curioso"}
+                  </p>
+                  <p className="mt-0.5 text-[10px] text-neutral-500">
+                    {gamification
+                      ? `${gamification.xp.toLocaleString("pt-BR")} / ${gamification.xpToNextLevel.toLocaleString("pt-BR")} XP`
+                      : "0 XP"}
+                  </p>
+                  <ProgressBar value={gamification?.progressPercent ?? 0} className="mt-2" />
+                </div>
+              </div>
+              <div className="mt-6 grid grid-cols-3 divide-x divide-white/[0.07] border-t border-white/[0.07] pt-4 text-center">
+                <div>
+                  <p className="text-[16px] font-medium text-neutral-100">{progress?.completedLessons ?? 0}</p>
+                  <p className="mt-0.5 text-[9px] uppercase tracking-[0.12em] text-neutral-500">missões</p>
+                </div>
+                <div>
+                  <p className="text-[16px] font-medium text-neutral-100">{progress?.quizAverage ?? 0}%</p>
+                  <p className="mt-0.5 text-[9px] uppercase tracking-[0.12em] text-neutral-500">quiz médio</p>
+                </div>
+                <div>
+                  <p className="text-[16px] font-medium text-neutral-100">{gamification?.achievementsUnlocked ?? 0}</p>
+                  <p className="mt-0.5 text-[9px] uppercase tracking-[0.12em] text-neutral-500">conquistas</p>
+                </div>
+              </div>
+              <div className="mt-4 flex items-center justify-between border-t border-white/[0.07] pt-3 text-[10px]">
+                <span className="inline-flex items-center gap-1.5 text-neutral-500">
+                  <Ticket className="h-3 w-3 text-accent" aria-hidden="true" /> fichas de quiz
+                </span>
+                <span className="font-semibold text-neutral-200">
+                  {fichas !== null ? fichas : "—"}
+                  {fichasMax !== null ? ` de ${fichasMax}` : ""}
+                </span>
+              </div>
+            </>
+          )}
         </section>
       </div>
 
@@ -375,7 +457,13 @@ export default function DashboardPage() {
             <Target className="h-3.5 w-3.5" /> Ver progresso
           </Link>
         </div>
-        {timeline.length === 0 ? (
+        {loading ? (
+          <div className="mt-5 space-y-4" aria-hidden="true">
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-10 w-full" />
+          </div>
+        ) : timeline.length === 0 ? (
           <p className="mt-4 text-[11px] text-neutral-500">
             O catálogo aparece aqui assim que a primeira trilha for carregada.
           </p>
