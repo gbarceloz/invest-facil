@@ -72,8 +72,8 @@ public class AuthController {
         GoogleTokenVerifier.GoogleUser google = googleVerifier.verify(request.credential());
         context.clear();
         context.setAuthEmail(google.email());
-        context.setFlow("LOGIN");
-        return render(authService.googleLogin(google, context(http)), response);
+        context.setFlow(request.registration() ? "REGISTER" : "LOGIN");
+        return render(authService.googleLogin(google, context(http), request.registration()), response);
     }
 
     /**

@@ -8,7 +8,7 @@ interface AuthContextValue {
   user: User | null;
   loading: boolean;
   login: (email: string, password: string) => Promise<{ mfaRequired: boolean; challengeToken?: string }>;
-  googleLogin: (credential: string) => Promise<void>;
+  googleLogin: (credential: string, mode?: "login" | "register") => Promise<void>;
   verifyMfa: (challengeToken: string, code: string) => Promise<void>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
@@ -48,8 +48,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return { mfaRequired: false };
   }, []);
 
-  const googleLogin = useCallback(async (credential: string) => {
-    const data = await googleLoginRequest(credential);
+  const googleLogin = useCallback(async (credential: string, mode: "login" | "register" = "login") => {
+    const data = await googleLoginRequest(credential, mode);
     setUser(data.user);
   }, []);
 

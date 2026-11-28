@@ -163,12 +163,15 @@ export async function loginRequest(email: string, password: string): Promise<Log
   return data;
 }
 
-export async function googleLoginRequest(credential: string): Promise<LoginResponse> {
+export async function googleLoginRequest(
+  credential: string,
+  mode: "login" | "register" = "login",
+): Promise<LoginResponse> {
   const data = await apiFetch<LoginResponse>(
     "/api/v1/auth/google",
     {
       method: "POST",
-      body: JSON.stringify({ credential }),
+      body: JSON.stringify({ credential, mode }),
     },
     { skipRefresh: true },
   );

@@ -19,6 +19,7 @@ function LoginForm() {
   const [challenge, setChallenge] = useState<string | null>(null);
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [missingAccount, setMissingAccount] = useState<{ email?: string } | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   const nextParam = params.get("next") ?? "";
@@ -26,6 +27,9 @@ function LoginForm() {
     nextParam.startsWith("/") && !nextParam.startsWith("//") && !nextParam.includes("\\")
       ? nextParam
       : "/app";
+  const signupHref = missingAccount?.email
+    ? `/comecar?email=${encodeURIComponent(missingAccount.email)}`
+    : "/comecar";
 
   useEffect(() => {
     if (!loading && user) router.replace(target);
@@ -34,6 +38,7 @@ function LoginForm() {
   async function handlePassword(event: React.FormEvent) {
     event.preventDefault();
     setError(null);
+    setMissingAccount(null);
     setSubmitting(true);
     try {
       const result = await login(email.trim(), password);
@@ -43,7 +48,11 @@ function LoginForm() {
         router.replace(target);
       }
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Não foi possível entrar. Tente novamente.");
+      if (err instanceof ApiError && err.code === "ACCOUNT_NOT_FOUND") {
+        setMissingAccount({ email: email.trim() });
+      } else {
+        setError(err instanceof ApiError ? err.message : "Não foi possível entrar. Tente novamente.");
+      }
     } finally {
       setSubmitting(false);
     }
@@ -51,14 +60,19 @@ function LoginForm() {
 
   async function handleGoogle(credential: string) {
     setError(null);
+    setMissingAccount(null);
     setSubmitting(true);
     try {
-      await googleLogin(credential);
+      await googleLogin(credential, "login");
       router.replace(target);
     } catch (err) {
-      setError(
-        err instanceof ApiError ? err.message : "Não foi possível entrar com o Google.",
-      );
+      if (err instanceof ApiError && err.code === "ACCOUNT_NOT_FOUND") {
+        setMissingAccount({});
+      } else {
+        setError(
+          err instanceof ApiError ? err.message : "Não foi possível entrar com o Google.",
+        );
+      }
     } finally {
       setSubmitting(false);
     }
@@ -129,6 +143,28 @@ function LoginForm() {
   return (
     <form onSubmit={handlePassword} className="space-y-4">
       {error && <Alert>{error}</Alert>}
+      {missingAccount && (
+        <Alert tone="warning">
+          <p className="font-semibold">Conta não encontrada</p>
+          <p className="mt-1 text-xs leading-5 text-neutral-300">
+            {missingAccount.email ? (
+              <>
+                Não encontramos uma conta para{" "}
+                <strong className="font-semibold text-neutral-100">{missingAccount.email}</strong>.
+                Crie sua conta para continuar.
+              </>
+            ) : (
+              "Não encontramos uma conta vinculada a este Google. Crie sua conta para continuar."
+            )}
+          </p>
+          <Link
+            href={signupHref}
+            className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-accent hover:underline"
+          >
+            Criar minha conta <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </Alert>
+      )}
       <GoogleSignIn onCredential={handleGoogle} text="signin_with" />
       <div>
         <label htmlFor="email" className="label">

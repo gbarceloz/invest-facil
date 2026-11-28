@@ -2336,6 +2336,10 @@
           "credential" : {
             "type" : "string",
             "minLength" : 1
+          },
+          "mode" : {
+            "type" : "string",
+            "pattern" : "^(login|register)$"
           }
         },
         "required" : [ "credential" ]

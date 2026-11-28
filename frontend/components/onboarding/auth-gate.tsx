@@ -16,14 +16,16 @@ export function AuthGate({
   name,
   onAuthenticated,
   initialMode = "register",
+  initialEmail = "",
 }: {
   name: string;
   onAuthenticated: () => Promise<void>;
   initialMode?: Mode;
+  initialEmail?: string;
 }) {
   const { login, googleLogin, verifyMfa } = useAuth();
   const [mode, setMode] = useState<Mode>(initialMode);
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState("");
   const [accepted, setAccepted] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -48,10 +50,17 @@ export function AuthGate({
     }
     setSubmitting(true);
     try {
-      await googleLogin(credential);
+      await googleLogin(credential, mode === "register" ? "register" : "login");
       await onAuthenticated();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Não foi possível entrar com o Google.");
+      if (mode === "login" && err instanceof ApiError && err.code === "ACCOUNT_NOT_FOUND") {
+        setMode("register");
+        setError(
+          "Não encontramos uma conta vinculada a este Google. Aceite os termos e continue com o Google para criar sua conta.",
+        );
+      } else {
+        setError(err instanceof ApiError ? err.message : "Não foi possível entrar com o Google.");
+      }
     } finally {
       setSubmitting(false);
     }
@@ -86,7 +95,12 @@ export function AuthGate({
       }
       await finishLogin(result);
     } catch (err) {
-      if (mode === "register" && err instanceof ApiError && err.status === 409) {
+      if (mode === "login" && err instanceof ApiError && err.code === "ACCOUNT_NOT_FOUND") {
+        setMode("register");
+        setError(
+          "Não encontramos uma conta com este e-mail. Confira os dados e conclua a criação da conta abaixo.",
+        );
+      } else if (mode === "register" && err instanceof ApiError && err.status === 409) {
         setMode("login");
         setError("Já existe uma conta com este e-mail. Entre com sua senha para continuar.");
       } else {
