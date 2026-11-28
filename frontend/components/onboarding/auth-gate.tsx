@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight, KeyRound, Loader2, Mail, ShieldCheck } from "lucide-react";
 import { GoogleSignIn } from "@/components/google-signin";
@@ -248,7 +249,19 @@ export function AuthGate({
               checked={accepted}
               onChange={(event) => setAccepted(event.target.checked)}
             />
-            <span>Aceito os Termos de Uso e a Política de Privacidade.</span>
+            <span>
+              Aceito os{" "}
+              <Link
+                href="/termos"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(event) => event.stopPropagation()}
+                className="text-accent underline decoration-accent/40 underline-offset-2 transition hover:decoration-accent"
+              >
+                Termos de Uso
+              </Link>{" "}
+              e a Política de Privacidade.
+            </span>
           </label>
         )}
 
