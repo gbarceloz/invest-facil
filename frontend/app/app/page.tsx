@@ -92,6 +92,8 @@ export default function DashboardPage() {
   const timeline = progress?.categories ?? [];
   const trailLessons = timeline.reduce((sum, item) => sum + item.totalLessons, 0);
   const trailCompleted = timeline.reduce((sum, item) => sum + item.completedLessons, 0);
+  const nextAchievement = gamification?.achievements.find((achievement) => !achievement.unlocked) ?? null;
+  const recentActivity = progress?.recent?.slice(0, 2) ?? [];
   const startHref = next ? `/app/aprender/aula/${next.slug}` : "/app/mercado-financeiro";
 
   const revealStyle = (delayMs: number) => ({
@@ -448,6 +450,74 @@ export default function DashboardPage() {
                 </div>
               </div>
 
+              {gamification && (
+                <div className="mt-4 rounded-lg border border-white/[0.06] bg-white/[0.02] p-3">
+                  <div className="flex items-center gap-1.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-neutral-500">
+                    <Trophy className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+                    Próxima conquista
+                  </div>
+                  {nextAchievement ? (
+                    <div className="mt-1.5 flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="truncate text-[11px] font-medium text-neutral-200">
+                          {nextAchievement.name}
+                        </p>
+                        <p className="mt-0.5 line-clamp-2 text-[10px] leading-4 text-neutral-500">
+                          {nextAchievement.description}
+                        </p>
+                      </div>
+                      {nextAchievement.xpReward > 0 && (
+                        <span className="shrink-0 rounded border border-accent/20 bg-accent/[0.06] px-1.5 py-0.5 text-[9px] font-semibold text-accent">
+                          +{nextAchievement.xpReward} XP
+                        </span>
+                      )}
+                    </div>
+                  ) : (
+                    <p className="mt-1.5 text-[10px] text-neutral-500">
+                      Todas as conquistas desbloqueadas.
+                    </p>
+                  )}
+                  <div className="mt-2 flex items-center justify-between text-[9px] text-neutral-600">
+                    <span>
+                      {gamification.achievementsUnlocked}/{gamification.achievementsTotal} desbloqueadas
+                    </span>
+                    <Link href="/app/progresso" className="font-semibold text-accent hover:underline">
+                      Ver todas
+                    </Link>
+                  </div>
+                </div>
+              )}
+
+              <div className="mt-3 rounded-lg border border-white/[0.06] bg-white/[0.02] p-3">
+                <div className="flex items-center gap-1.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-neutral-500">
+                  <Flame className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+                  Últimas atividades
+                </div>
+                {recentActivity.length > 0 ? (
+                  <ul className="mt-2 space-y-1.5">
+                    {recentActivity.map((activity) => (
+                      <li key={activity.lessonId}>
+                        <Link
+                          href={`/app/aprender/aula/${activity.lessonSlug}`}
+                          className="group flex items-center justify-between gap-2 text-[10px]"
+                        >
+                          <span className="truncate text-neutral-300 transition group-hover:text-accent">
+                            {activity.lessonTitle}
+                          </span>
+                          <span className="shrink-0 text-[9px] text-neutral-600">
+                            {relativeTime(activity.completedAt)}
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="mt-2 text-[10px] leading-4 text-neutral-500">
+                    Sua primeira aula concluída aparece aqui. Comece pela missão abaixo.
+                  </p>
+                )}
+              </div>
+
               <div className="mt-auto grid grid-cols-2 gap-2 border-t border-white/[0.07] pt-3 text-[10px]">
                 <span className="inline-flex items-center gap-1.5 text-neutral-500">
                   <Flame className="h-3 w-3 text-accent" aria-hidden="true" />
@@ -589,7 +659,8 @@ export default function DashboardPage() {
               <button
                 type="button"
                 onClick={() => void loadMarket()}
-                className="inline-flex items-center gap-1.5 self-start text-[10px] font-semibold text-accent transition hover:underline"
+                disabled={marketLoading}
+                className="inline-flex items-center gap-1.5 self-start text-[10px] font-semibold text-accent transition hover:underline disabled:cursor-wait disabled:opacity-60"
               >
                 <RefreshCw className="h-3 w-3" aria-hidden="true" /> Tentar novamente
               </button>

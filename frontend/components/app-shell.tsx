@@ -29,10 +29,15 @@ import { UserAvatar } from "./user-avatar";
 import { Alert, Spinner } from "./ui";
 
 const NAV = [
-  { href: "/app", label: "Início", icon: Home, exact: true },
-  { href: "/app/mercado-financeiro", label: "Mercado financeiro", icon: LineChart },
-  { href: "/app/bitcoin", label: "Cripto", icon: Bitcoin },
-  { href: "/app/progresso", label: "Meu progresso", icon: Trophy },
+  { href: "/app", label: "Início", shortLabel: "Início", icon: Home, exact: true },
+  {
+    href: "/app/mercado-financeiro",
+    label: "Mercado financeiro",
+    shortLabel: "Mercado",
+    icon: LineChart,
+  },
+  { href: "/app/bitcoin", label: "Cripto", shortLabel: "Cripto", icon: Bitcoin },
+  { href: "/app/progresso", label: "Meu progresso", shortLabel: "Progresso", icon: Trophy },
 ];
 
 const SECONDARY = [
@@ -259,7 +264,7 @@ function MobileNav() {
               )}
             >
               <Icon className="h-5 w-5" />
-              {item.label}
+              {item.shortLabel}
             </Link>
           );
         })}
