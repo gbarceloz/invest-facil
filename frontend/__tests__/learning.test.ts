@@ -175,12 +175,12 @@ describe("vídeos do Módulo 01 (local e externo)", () => {
       "NEXT_PUBLIC_VIDEO_BASE_URL",
       "https://projeto.supabase.co/storage/v1/object/public/lessons/module-01/",
     );
-    expect(module01VideoAssets("o-que-e-poder-de-compra")).toEqual({
-      mp4: "https://projeto.supabase.co/storage/v1/object/public/lessons/module-01/o-que-e-poder-de-compra.mp4",
+    expect(module01VideoAssets("o-que-sao-juros")).toEqual({
+      mp4: "https://projeto.supabase.co/storage/v1/object/public/lessons/module-01/o-que-sao-juros.mp4",
       poster:
-        "https://projeto.supabase.co/storage/v1/object/public/lessons/module-01/o-que-e-poder-de-compra.jpg",
+        "https://projeto.supabase.co/storage/v1/object/public/lessons/module-01/o-que-sao-juros.jpg",
       captions:
-        "https://projeto.supabase.co/storage/v1/object/public/lessons/module-01/o-que-e-poder-de-compra.vtt",
+        "https://projeto.supabase.co/storage/v1/object/public/lessons/module-01/o-que-sao-juros.vtt",
     });
   });
 
@@ -251,6 +251,20 @@ describe("vídeos do Módulo 01 (local e externo)", () => {
         "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/por-que-100-hoje-nao-vale-o-mesmo-no-futuro-v3.jpg",
       captions:
         "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/por-que-100-hoje-nao-vale-o-mesmo-no-futuro-v3.vtt",
+    });
+  });
+
+  it("usa a revisão v1 da aula 06 somente no storage externo", () => {
+    vi.stubEnv(
+      "NEXT_PUBLIC_VIDEO_BASE_URL",
+      "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01",
+    );
+    expect(module01VideoAssets("o-que-e-poder-de-compra")).toEqual({
+      mp4: "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/o-que-e-poder-de-compra-v1.mp4",
+      poster:
+        "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/o-que-e-poder-de-compra-v1.jpg",
+      captions:
+        "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/o-que-e-poder-de-compra-v1.vtt",
     });
   });
 
