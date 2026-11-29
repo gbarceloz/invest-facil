@@ -240,6 +240,20 @@ describe("vídeos do Módulo 01 (local e externo)", () => {
     });
   });
 
+  it("usa a revisão v1 da aula 05 somente no storage externo", () => {
+    vi.stubEnv(
+      "NEXT_PUBLIC_VIDEO_BASE_URL",
+      "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01",
+    );
+    expect(module01VideoAssets("por-que-100-hoje-nao-vale-o-mesmo-no-futuro")).toEqual({
+      mp4: "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/por-que-100-hoje-nao-vale-o-mesmo-no-futuro-v1.mp4",
+      poster:
+        "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/por-que-100-hoje-nao-vale-o-mesmo-no-futuro-v1.jpg",
+      captions:
+        "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/por-que-100-hoje-nao-vale-o-mesmo-no-futuro-v1.vtt",
+    });
+  });
+
   it("aceita base externa sem barra final e com espaços", () => {
     vi.stubEnv("NEXT_PUBLIC_VIDEO_BASE_URL", "  https://cdn.exemplo.com/module-01  ");
     expect(module01VideoAssets("o-que-sao-juros")).toEqual({
