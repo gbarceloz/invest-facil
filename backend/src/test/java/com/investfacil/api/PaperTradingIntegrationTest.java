@@ -137,6 +137,18 @@ class PaperTradingIntegrationTest {
                         .header("Authorization", "Bearer " + access)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
+                                {"symbol":"BTC","side":"SELL","quantity":0.05,
+                                 "fees":0,"idempotencyKey":"sell-3"}
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.cashBalance").value(100000.00))
+                .andExpect(jsonPath("$.positions.length()").value(0))
+                .andExpect(jsonPath("$.recentOrders[0].realizedPnl").value(0.0));
+
+        mvc.perform(post("/api/v1/paper/portfolios/" + id + "/orders")
+                        .header("Authorization", "Bearer " + access)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
                                 {"symbol":"BTC","side":"BUY","quantity":10,
                                  "fees":0,"idempotencyKey":"buy-2"}
                                 """))
