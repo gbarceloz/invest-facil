@@ -41,11 +41,11 @@ function module01VideoBaseUrl(): string | null {
  * arquivos locais e para as demais aulas; só a aula refeita ganha sufixo.
  */
 const EXTERNAL_VIDEO_REVISION: Record<string, string> = {
-  "o-que-e-dinheiro": "v11",
+  "o-que-e-dinheiro": "v12",
   "por-que-o-dinheiro-tem-valor": "v3",
   "como-o-dinheiro-surgiu": "v1",
   "o-que-e-inflacao": "v4",
-  "por-que-100-hoje-nao-vale-o-mesmo-no-futuro": "v2",
+  "por-que-100-hoje-nao-vale-o-mesmo-no-futuro": "v3",
 };
 
 /**
