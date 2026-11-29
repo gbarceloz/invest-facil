@@ -198,45 +198,45 @@ describe("vídeos do Módulo 01 (local e externo)", () => {
     });
   });
 
-  it("usa a revisão v3 da aula 02 somente no storage externo", () => {
+  it("usa a revisão v4 da aula 02 somente no storage externo", () => {
     vi.stubEnv(
       "NEXT_PUBLIC_VIDEO_BASE_URL",
       "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01",
     );
     expect(module01VideoAssets("por-que-o-dinheiro-tem-valor")).toEqual({
-      mp4: "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/por-que-o-dinheiro-tem-valor-v3.mp4",
+      mp4: "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/por-que-o-dinheiro-tem-valor-v4.mp4",
       poster:
-        "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/por-que-o-dinheiro-tem-valor-v3.jpg",
+        "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/por-que-o-dinheiro-tem-valor-v4.jpg",
       captions:
-        "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/por-que-o-dinheiro-tem-valor-v3.vtt",
+        "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/por-que-o-dinheiro-tem-valor-v4.vtt",
     });
   });
 
-  it("usa a revisão v1 da aula 03 somente no storage externo", () => {
+  it("usa a revisão v2 da aula 03 somente no storage externo", () => {
     vi.stubEnv(
       "NEXT_PUBLIC_VIDEO_BASE_URL",
       "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01",
     );
     expect(module01VideoAssets("como-o-dinheiro-surgiu")).toEqual({
-      mp4: "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/como-o-dinheiro-surgiu-v1.mp4",
+      mp4: "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/como-o-dinheiro-surgiu-v2.mp4",
       poster:
-        "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/como-o-dinheiro-surgiu-v1.jpg",
+        "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/como-o-dinheiro-surgiu-v2.jpg",
       captions:
-        "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/como-o-dinheiro-surgiu-v1.vtt",
+        "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/como-o-dinheiro-surgiu-v2.vtt",
     });
   });
 
-  it("usa a revisão v4 da aula 04 somente no storage externo", () => {
+  it("usa a revisão v5 da aula 04 somente no storage externo", () => {
     vi.stubEnv(
       "NEXT_PUBLIC_VIDEO_BASE_URL",
       "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01",
     );
     expect(module01VideoAssets("o-que-e-inflacao")).toEqual({
-      mp4: "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/o-que-e-inflacao-v4.mp4",
+      mp4: "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/o-que-e-inflacao-v5.mp4",
       poster:
-        "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/o-que-e-inflacao-v4.jpg",
+        "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/o-que-e-inflacao-v5.jpg",
       captions:
-        "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/o-que-e-inflacao-v4.vtt",
+        "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/o-que-e-inflacao-v5.vtt",
     });
   });
 
