@@ -1,4 +1,4 @@
-﻿M11 — mobile no repositório, vídeos reais e paridade (29/11/2026)
+M11 — mobile no repositório, vídeos reais e paridade (29/11/2026)
 
 REPOSITÓRIO
 mobile_versionado=sim (mobile/ em main)
@@ -26,7 +26,7 @@ video_privado=BLOCKED (Supabase service role)
 TESTES
 backend=111/111
 mobile=36/36
-frontend=44/44
+frontend=47/47
 
 ARTEFATOS 0.9.0
 arm64=34729200|362B129E59D6F908BC63B64EBC1D3DAFF21D845C9B6BF5445B3439650C9913B7

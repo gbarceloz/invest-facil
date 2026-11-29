@@ -77,7 +77,7 @@ Remoção de avatar usa `DELETE /api/v1/users/me/avatar`.
 
 - Backend: **111/111** (inclui `PublicVideoCatalogTest` e RLS/Flyway V18).
 - Mobile: **36/36** + TypeScript sem erros.
-- Frontend: **45/45** + build Next.js.
+- Frontend: **47/47** + build Next.js.
 - AVD: vídeo real, pausa/seek nativos, conclusão, quiz 3/3, +80 XP,
   retomada em 00:03, avatar multipart e cold start.
 
