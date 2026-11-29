@@ -67,3 +67,8 @@ A retomada foi validada no APK 0.9.0: após assistir 3 s da aula de inflação
 e sair, o backend registrou `videoPositionSeconds=3`; ao reabrir, o player
 começou em **00:03 / 01:14**. O AVD não substitui aparelho físico.
 
+
+Avatar: upload nativo multipart (`UploadTask` do expo-file-system) confirmado
+no AVD com a mensagem "Foto de perfil atualizada". A URL relativa retornada
+pela API passou a ser resolvida contra `EXPO_PUBLIC_API_URL` no build final.
+Remoção de avatar usa `DELETE /api/v1/users/me/avatar`.

@@ -9,16 +9,16 @@ quizzes, simulador com dinheiro fictício e gamificação honesta. Projeto do
 
 ---
 
-## Estado atual (22/11/2026)
+## Estado atual (29/11/2026)
 
 | Camada | Estado |
 |---|---|
-| Backend Spring Boot + PostgreSQL | **funcional e testado localmente** (28 testes) |
+| Backend Spring Boot + PostgreSQL | **publicado no Render** (111 testes) |
 | Autenticação completa | **implementada e testada** (JWT, refresh, MFA, e-mail, reset, sessões) |
 | Frontend Next.js | **funcional** (19 rotas de aplicação + not-found; 6 testes; build verde) |
 | Integração frontend ↔ backend | **validada manualmente** em sessão local (login, aula, quiz, simulador, perfil); sem E2E automatizado |
 | CI e governança de agentes | CI em todas as branches/PRs; execução remota **não verificada**; 8 agentes locais com default-deny; riscos globais abertos (P0.3) |
-| Banco remoto (Supabase) | **pendente de credenciais** |
+| Aplicativo Android/Expo | **integrado ao reposit��rio**, 0.9.0, 36 testes, v��deos reais no AVD |
 | Upload/playback real de vídeo | **pendente de credenciais** (código pronto) |
 | E-mail transacional (Resend) | **pendente de credenciais** (fallback de log em dev) |
 | Deploy (Render/Vercel) | **não executado** (Docker/CI/runbook prontos) |
@@ -59,10 +59,11 @@ mercado.
 | Backend | Spring Boot 3.5.6 (Web MVC, Security, Data JPA, Validation, Actuator) |
 | Build | Maven |
 | Banco | PostgreSQL 17 (schema `investfacil`) |
-| Schema | Flyway V1–V5 (fonte única; `ddl-auto=validate`) |
+| Schema | Flyway V1–V18 (fonte única; `ddl-auto=validate`) |
 | Auth | JWT HS256 + refresh opaco + TOTP + BCrypt |
 | Docs de API | springdoc-openapi (Swagger UI) |
 | Frontend | Next.js 16 + React 19 + TypeScript + Tailwind + Recharts |
+| Mobile | Expo 58 / React Native 0.88 / expo-router / expo-video |
 | Testes | JUnit 5, Testcontainers (PostgreSQL real), Vitest/Testing Library |
 | Infra | Docker, Render (backend), Vercel (frontend), Supabase (DB + Storage) |
 
