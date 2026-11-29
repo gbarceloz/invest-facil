@@ -107,6 +107,8 @@ AVD `InvestFacil_Android` (Android 17, x86_64), APK universal 0.8.0:
   preço/fonte/timestamp visíveis;
 - posição, resultado não realizado, histórico e evolução renderizados;
 - capturas em `screens/`.
+- App Link HTTPS `/app/aprender/aula/o-que-e-dinheiro` abriu a aula correta
+  no app (vídeo ainda em preparação por falta do ativo privado).
 
 **Ressalva:** o AVD não substitui aparelho físico. Push real continua sem
 prova. O APK 0.8.0 final já inclui o rótulo de fonte corrigido, as fontes
