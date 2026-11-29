@@ -473,7 +473,7 @@ Executado neste ambiente:
   website ↔ Android documentada em `docs/mobile/FEATURE_PARITY.md`, 8 vídeos
   públicos reais do Módulo 01 reproduzindo via `video_assets.external_url`,
   retomada de posição, avatar nativo e links legais. 111/111 backend, 36/36
-  mobile, 44/44 frontend. APK/AAB `0.9.0` (versionCode 9). Google login e push
+  mobile, 45/45 frontend. APK/AAB `0.9.0` (versionCode 9). Google login e push
   seguem bloqueados por credenciais externas.
 
 Não executado:

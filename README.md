@@ -15,7 +15,7 @@ quizzes, simulador com dinheiro fictício e gamificação honesta. Projeto do
 |---|---|
 | Backend Spring Boot + PostgreSQL | **publicado no Render** (111 testes) |
 | Autenticação completa | **implementada e testada** (JWT, refresh, MFA, e-mail, reset, sessões) |
-| Frontend Next.js | **funcional** (19 rotas de aplicação + not-found; 6 testes; build verde) |
+| Frontend Next.js | **publicado na Vercel**; paper trading, renda fixa e vídeo via API; 45 testes |
 | Integração frontend ↔ backend | **validada manualmente** em sessão local (login, aula, quiz, simulador, perfil); sem E2E automatizado |
 | CI e governança de agentes | CI em todas as branches/PRs; execução remota **não verificada**; 8 agentes locais com default-deny; riscos globais abertos (P0.3) |
 | Aplicativo Android/Expo | **integrado ao reposit��rio**, 0.9.0, 36 testes, v��deos reais no AVD |
