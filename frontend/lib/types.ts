@@ -480,3 +480,31 @@ export interface GoalSummary {
   nextGoalId: string | null;
   nextGoalTitle: string | null;
 }
+
+export type FixedIncomeProduct = "CDI" | "SELIC" | "SAVINGS" | "CDB" | "TREASURY_SELIC";
+
+export interface FixedIncomePoint {
+  month: number;
+  invested: number;
+  grossBalance: number;
+  netBalance: number;
+}
+
+export interface FixedIncomeResult {
+  product: FixedIncomeProduct;
+  effectiveAnnualRate: number;
+  monthlyRate: number;
+  investedAmount: number;
+  grossAmount: number;
+  grossYield: number;
+  taxRatePercent: number;
+  taxAmount: number;
+  costsAmount: number;
+  netAmount: number;
+  netYield: number;
+  realNetAmount: number;
+  series: FixedIncomePoint[];
+  assumptions: string[];
+  rateSource: string;
+  disclaimer: string;
+}

@@ -21,15 +21,23 @@ import java.util.UUID;
 public class SimulatorController {
 
     private final SimulatorService simulator;
+    private final FixedIncomeService fixedIncome;
 
-    public SimulatorController(SimulatorService simulator) {
+    public SimulatorController(SimulatorService simulator, FixedIncomeService fixedIncome) {
         this.simulator = simulator;
+        this.fixedIncome = fixedIncome;
     }
 
     @PostMapping("/calculate")
     public SimulatorDtos.ScenarioResult calculate(
             @Valid @RequestBody SimulatorDtos.ScenarioRequest request) {
         return simulator.calculate(request);
+    }
+
+    @PostMapping("/fixed-income/calculate")
+    public FixedIncomeDtos.FixedIncomeResult calculateFixedIncome(
+            @Valid @RequestBody FixedIncomeDtos.FixedIncomeRequest request) {
+        return fixedIncome.calculate(request);
     }
 
     @PostMapping("/scenarios")

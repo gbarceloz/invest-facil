@@ -9,6 +9,7 @@ import {
   ChevronRight,
   Flame,
   Home,
+  Landmark,
   Library,
   LineChart,
   LogOut,
@@ -44,6 +45,7 @@ const NAV = [
 
 const SECONDARY = [
   { href: "/app/biblioteca", label: "Biblioteca", icon: Library },
+  { href: "/app/renda-fixa", label: "Renda fixa", icon: Landmark },
   { href: "/app/simulador", label: "Simulador", icon: Calculator },
   { href: "/app/perfil", label: "Perfil", icon: UserIcon },
 ];

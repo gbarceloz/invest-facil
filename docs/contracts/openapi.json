@@ -189,6 +189,34 @@
         }
       }
     },
+    "/api/v1/simulator/fixed-income/calculate" : {
+      "post" : {
+        "tags" : [ "simulator-controller" ],
+        "operationId" : "calculateFixedIncome",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FixedIncomeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FixedIncomeResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/simulator/calculate" : {
       "post" : {
         "tags" : [ "simulator-controller" ],
@@ -2061,6 +2089,127 @@
           }
         }
       },
+      "FixedIncomeRequest" : {
+        "type" : "object",
+        "properties" : {
+          "product" : {
+            "type" : "string",
+            "enum" : [ "CDI", "SELIC", "SAVINGS", "CDB", "TREASURY_SELIC" ]
+          },
+          "initialAmount" : {
+            "type" : "number",
+            "minimum" : 0
+          },
+          "monthlyContribution" : {
+            "type" : "number",
+            "minimum" : 0
+          },
+          "months" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 600,
+            "minimum" : 1
+          },
+          "annualRatePercent" : {
+            "type" : "number",
+            "maximum" : 100,
+            "minimum" : 0.01
+          },
+          "percentOfRate" : {
+            "type" : "number",
+            "maximum" : 300,
+            "minimum" : 0
+          },
+          "inflationPercent" : {
+            "type" : "number",
+            "maximum" : 100,
+            "minimum" : 0
+          },
+          "costsAmount" : {
+            "type" : "number",
+            "minimum" : 0
+          }
+        },
+        "required" : [ "annualRatePercent", "initialAmount", "monthlyContribution", "product" ]
+      },
+      "FixedIncomeResult" : {
+        "type" : "object",
+        "properties" : {
+          "product" : {
+            "type" : "string",
+            "enum" : [ "CDI", "SELIC", "SAVINGS", "CDB", "TREASURY_SELIC" ]
+          },
+          "effectiveAnnualRate" : {
+            "type" : "number"
+          },
+          "monthlyRate" : {
+            "type" : "number"
+          },
+          "investedAmount" : {
+            "type" : "number"
+          },
+          "grossAmount" : {
+            "type" : "number"
+          },
+          "grossYield" : {
+            "type" : "number"
+          },
+          "taxRatePercent" : {
+            "type" : "number"
+          },
+          "taxAmount" : {
+            "type" : "number"
+          },
+          "costsAmount" : {
+            "type" : "number"
+          },
+          "netAmount" : {
+            "type" : "number"
+          },
+          "netYield" : {
+            "type" : "number"
+          },
+          "realNetAmount" : {
+            "type" : "number"
+          },
+          "series" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Point"
+            }
+          },
+          "assumptions" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "rateSource" : {
+            "type" : "string"
+          },
+          "disclaimer" : {
+            "type" : "string"
+          }
+        }
+      },
+      "Point" : {
+        "type" : "object",
+        "properties" : {
+          "month" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "invested" : {
+            "type" : "number"
+          },
+          "grossBalance" : {
+            "type" : "number"
+          },
+          "netBalance" : {
+            "type" : "number"
+          }
+        }
+      },
       "ScenarioPoint" : {
         "type" : "object",
         "properties" : {
@@ -3601,18 +3750,6 @@
           },
           "disclaimer" : {
             "type" : "string"
-          }
-        }
-      },
-      "Point" : {
-        "type" : "object",
-        "properties" : {
-          "timestamp" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "price" : {
-            "type" : "number"
           }
         }
       },
