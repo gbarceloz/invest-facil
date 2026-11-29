@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -60,14 +60,16 @@ function LessonVideo({
   slug,
   local,
   checked,
+  remoteUrl,
   onEnded,
 }: {
   slug: string;
   local: Module01VideoAssets | null;
   checked: boolean;
+  remoteUrl: string | null;
   onEnded: (positionSeconds: number, durationSeconds: number) => void;
 }) {
-  const source = local?.mp4 ?? null;
+  const source = remoteUrl ?? local?.mp4 ?? null;
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -156,6 +158,7 @@ export default function LessonPage() {
   const [lesson, setLesson] = useState<LessonDetail | null>(null);
   const [status, setStatus] = useState<LessonStatus | null>(null);
   const [videoChecked, setVideoChecked] = useState(false);
+  const [remoteVideoUrl, setRemoteVideoUrl] = useState<string | null>(null);
   const [watchedLocally, setWatchedLocally] = useState(false);
   const [registering, setRegistering] = useState(false);
   const [videoWarning, setVideoWarning] = useState<string | null>(null);
@@ -227,6 +230,22 @@ export default function LessonPage() {
         if (active) setError(err instanceof ApiError ? err.message : "Aula não encontrada.");
       });
 
+    return () => {
+      active = false;
+    };
+  }, [slug]);
+
+  useEffect(() => {
+    let active = true;
+    setRemoteVideoUrl(null);
+    api
+      .get<{ url: string }>(`/api/v1/content/lessons/${slug}/video`)
+      .then((data) => {
+        if (active) setRemoteVideoUrl(data.url);
+      })
+      .catch(() => {
+        // O fallback local (NEXT_PUBLIC_VIDEO_BASE_URL) continua valendo.
+      });
     return () => {
       active = false;
     };
@@ -374,6 +393,7 @@ export default function LessonPage() {
       <LessonVideo
         slug={slug}
         local={localVideo}
+        remoteUrl={remoteVideoUrl}
         checked={videoChecked || localVideo !== null}
         onEnded={(position, duration) => void registerVideo(position, duration)}
       />

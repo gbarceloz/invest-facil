@@ -92,3 +92,8 @@ Remoção de avatar usa `DELETE /api/v1/users/me/avatar`.
 - `versionName=0.9.0`, `versionCode=9`, label `Invest Fácil`.
 - `zipalign -P 16` e assinatura de upload verificados no APK e no AAB.
 - Instalado e validado no AVD; o AAB não foi publicado na Play Store.
+
+O website passou a preferir a URL retornada por
+`GET /api/v1/content/lessons/{slug}/video` e usa o mapa local apenas como
+fallback. Assim, uma revisão publicada no backend chega aos dois clientes sem
+duplicar URLs no Android.
