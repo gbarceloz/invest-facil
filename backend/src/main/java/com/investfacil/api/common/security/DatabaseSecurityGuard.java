@@ -48,7 +48,9 @@ public class DatabaseSecurityGuard implements ApplicationRunner {
             // V13 - avatar próprio
             "user_avatars",
             // V14 - push notifications
-            "push_devices", "notification_preferences", "push_deliveries");
+            "push_devices", "notification_preferences", "push_deliveries",
+            // V16 - metas financeiras
+            "financial_goals", "financial_goal_entries");
 
     /**
      * Funções endurecidas pela V7. A presença de search_path fixo em todas é o

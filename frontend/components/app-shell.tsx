@@ -13,6 +13,7 @@ import {
   LineChart,
   LogOut,
   Search,
+  Target,
   Ticket,
   Trophy,
   User as UserIcon,
@@ -37,6 +38,7 @@ const NAV = [
     icon: LineChart,
   },
   { href: "/app/bitcoin", label: "Cripto", shortLabel: "Cripto", icon: Bitcoin },
+  { href: "/app/metas", label: "Metas financeiras", shortLabel: "Metas", icon: Target },
   { href: "/app/progresso", label: "Meu progresso", shortLabel: "Progresso", icon: Trophy },
 ];
 

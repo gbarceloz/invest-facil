@@ -29,7 +29,7 @@ import { api } from "@/lib/api";
 import { cn, compactUsd, dateLong, dayCount, money, relativeTime, signedPercent, usd } from "@/lib/format";
 import { moneyCents } from "@/lib/onboarding";
 import { resolveFichas, resolveFichasMax, resolveStreak } from "@/lib/learning";
-import type { BitcoinMarketResponse } from "@/lib/types";
+import type { BitcoinMarketResponse, GoalSummary } from "@/lib/types";
 import { Fina } from "@/components/onboarding/fina";
 import { FinancialHealthPanel } from "@/components/onboarding/health-result";
 import { ProgressBar } from "@/components/progress";
@@ -53,6 +53,7 @@ export default function DashboardPage() {
   const { gamification, progress, onboarding, onboardingError, loading, reload } = useAppData();
   const [market, setMarket] = useState<BitcoinMarketResponse | null>(null);
   const [marketLoading, setMarketLoading] = useState(true);
+  const [goals, setGoals] = useState<GoalSummary | null>(null);
   const [today, setToday] = useState("");
   const [reveal, setReveal] = useState(false);
   const [financialDialogOpen, setFinancialDialogOpen] = useState(false);
@@ -78,6 +79,12 @@ export default function DashboardPage() {
       }
     }, 2200);
     return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    void api.get<GoalSummary>("/api/v1/goals/summary")
+      .then(setGoals)
+      .catch(() => setGoals(null));
   }, []);
 
   useEffect(() => {
@@ -406,6 +413,23 @@ export default function DashboardPage() {
               poupança e despesas essenciais — e só considera o que você respondeu.
             </div>
           )}
+
+          {goals && goals.total > 0 ? (
+            <div className="mt-5 border-t border-white/[0.07] pt-4">
+              <div className="flex items-center justify-between gap-3">
+                <p className="flex items-center gap-1.5 text-[11px] font-semibold text-neutral-100">
+                  <Target className="h-3.5 w-3.5 text-accent" /> Metas financeiras
+                </p>
+                <Link href="/app/metas" className="text-[10px] font-medium text-accent hover:underline">
+                  Ver metas
+                </Link>
+              </div>
+              <p className="mt-1 text-[10px] text-neutral-500">
+                {money(goals.currentAmount)} de {money(goals.targetAmount)} · {goals.completed} concluídas
+              </p>
+              <ProgressBar value={goals.progressPercent} className="mt-2" />
+            </div>
+          ) : null}
         </section>
 
         <section

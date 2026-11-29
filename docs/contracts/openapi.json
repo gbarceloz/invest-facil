@@ -449,6 +449,118 @@
         }
       }
     },
+    "/api/v1/goals" : {
+      "get" : {
+        "tags" : [ "goal-controller" ],
+        "operationId" : "list_1",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/GoalView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "goal-controller" ],
+        "operationId" : "create",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateGoalRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GoalView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/goals/{id}/entries" : {
+      "get" : {
+        "tags" : [ "goal-controller" ],
+        "operationId" : "entries",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/GoalEntryView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "goal-controller" ],
+        "operationId" : "addEntry",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EntryRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GoalView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/auth/verify-email" : {
       "post" : {
         "tags" : [ "auth-controller" ],
@@ -994,6 +1106,86 @@
         }
       }
     },
+    "/api/v1/goals/{id}" : {
+      "get" : {
+        "tags" : [ "goal-controller" ],
+        "operationId" : "get",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GoalDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "goal-controller" ],
+        "operationId" : "delete_1",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
+      },
+      "patch" : {
+        "tags" : [ "goal-controller" ],
+        "operationId" : "update_1",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateGoalRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GoalView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/users/{userId}/avatar" : {
       "get" : {
         "tags" : [ "user-avatar-controller" ],
@@ -1058,6 +1250,24 @@
         }
       }
     },
+    "/api/v1/goals/summary" : {
+      "get" : {
+        "tags" : [ "goal-controller" ],
+        "operationId" : "summary_1",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GoalSummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/gamification/xp" : {
       "get" : {
         "tags" : [ "gamification-controller" ],
@@ -1082,7 +1292,7 @@
     "/api/v1/gamification/summary" : {
       "get" : {
         "tags" : [ "gamification-controller" ],
-        "operationId" : "summary_1",
+        "operationId" : "summary_2",
         "responses" : {
           "200" : {
             "description" : "OK",
@@ -1361,7 +1571,7 @@
     "/api/v1/admin/videos" : {
       "get" : {
         "tags" : [ "video-controller" ],
-        "operationId" : "list_1",
+        "operationId" : "list_2",
         "responses" : {
           "200" : {
             "description" : "OK",
@@ -1382,7 +1592,7 @@
     "/api/v1/simulator/scenarios/{id}" : {
       "delete" : {
         "tags" : [ "simulator-controller" ],
-        "operationId" : "delete_1",
+        "operationId" : "delete_2",
         "parameters" : [ {
           "name" : "id",
           "in" : "path",
@@ -2150,6 +2360,134 @@
           }
         }
       },
+      "CreateGoalRequest" : {
+        "type" : "object",
+        "properties" : {
+          "title" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "category" : {
+            "type" : "string",
+            "enum" : [ "EMERGENCY", "SAVINGS", "PURCHASE", "EDUCATION", "TRAVEL", "DEBT", "INVESTMENT", "CUSTOM" ]
+          },
+          "targetAmount" : {
+            "type" : "number",
+            "minimum" : 0.01
+          },
+          "initialAmount" : {
+            "type" : "number",
+            "minimum" : 0
+          },
+          "targetDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "priority" : {
+            "type" : "string",
+            "enum" : [ "LOW", "MEDIUM", "HIGH" ]
+          },
+          "notes" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "category", "targetAmount", "title" ]
+      },
+      "GoalView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "category" : {
+            "type" : "string",
+            "enum" : [ "EMERGENCY", "SAVINGS", "PURCHASE", "EDUCATION", "TRAVEL", "DEBT", "INVESTMENT", "CUSTOM" ]
+          },
+          "targetAmount" : {
+            "type" : "number"
+          },
+          "initialAmount" : {
+            "type" : "number"
+          },
+          "currentAmount" : {
+            "type" : "number"
+          },
+          "remainingAmount" : {
+            "type" : "number"
+          },
+          "progressPercent" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "targetDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "priority" : {
+            "type" : "string",
+            "enum" : [ "LOW", "MEDIUM", "HIGH" ]
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "ACTIVE", "PAUSED", "COMPLETED" ]
+          },
+          "notes" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "completedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "projectedCompletionDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "projectionBasis" : {
+            "type" : "string"
+          },
+          "disclaimer" : {
+            "type" : "string"
+          }
+        }
+      },
+      "EntryRequest" : {
+        "type" : "object",
+        "properties" : {
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "CONTRIBUTION", "WITHDRAWAL" ]
+          },
+          "amount" : {
+            "type" : "number",
+            "minimum" : 0.01
+          },
+          "occurredAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "note" : {
+            "type" : "string",
+            "maxLength" : 300,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "amount", "kind" ]
+      },
       "VerifyEmailRequest" : {
         "type" : "object",
         "properties" : {
@@ -2422,6 +2760,45 @@
           }
         }
       },
+      "UpdateGoalRequest" : {
+        "type" : "object",
+        "properties" : {
+          "title" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 2
+          },
+          "category" : {
+            "type" : "string",
+            "enum" : [ "EMERGENCY", "SAVINGS", "PURCHASE", "EDUCATION", "TRAVEL", "DEBT", "INVESTMENT", "CUSTOM" ]
+          },
+          "targetAmount" : {
+            "type" : "number",
+            "minimum" : 0.01
+          },
+          "initialAmount" : {
+            "type" : "number",
+            "minimum" : 0
+          },
+          "targetDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "priority" : {
+            "type" : "string",
+            "enum" : [ "LOW", "MEDIUM", "HIGH" ]
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "ACTIVE", "PAUSED", "COMPLETED" ]
+          },
+          "notes" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          }
+        }
+      },
       "CategoryProgress" : {
         "type" : "object",
         "properties" : {
@@ -2673,6 +3050,85 @@
             "format" : "date-time"
           },
           "disclaimer" : {
+            "type" : "string"
+          }
+        }
+      },
+      "GoalDetail" : {
+        "type" : "object",
+        "properties" : {
+          "goal" : {
+            "$ref" : "#/components/schemas/GoalView"
+          },
+          "entries" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/GoalEntryView"
+            }
+          }
+        }
+      },
+      "GoalEntryView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "CONTRIBUTION", "WITHDRAWAL" ]
+          },
+          "amount" : {
+            "type" : "number"
+          },
+          "occurredAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "note" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "GoalSummary" : {
+        "type" : "object",
+        "properties" : {
+          "total" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "active" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "paused" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "completed" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "targetAmount" : {
+            "type" : "number"
+          },
+          "currentAmount" : {
+            "type" : "number"
+          },
+          "progressPercent" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "nextGoalId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nextGoalTitle" : {
             "type" : "string"
           }
         }

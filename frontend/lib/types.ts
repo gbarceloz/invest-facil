@@ -426,3 +426,57 @@ export interface OnboardingProfile {
   health?: FinancialHealth;
   completedAt?: string;
 }
+
+export type GoalCategory =
+  | "EMERGENCY" | "SAVINGS" | "PURCHASE" | "EDUCATION"
+  | "TRAVEL" | "DEBT" | "INVESTMENT" | "CUSTOM";
+export type GoalPriority = "LOW" | "MEDIUM" | "HIGH";
+export type GoalStatus = "ACTIVE" | "PAUSED" | "COMPLETED";
+export type GoalEntryKind = "CONTRIBUTION" | "WITHDRAWAL";
+
+export interface FinancialGoal {
+  id: string;
+  title: string;
+  category: GoalCategory;
+  targetAmount: number;
+  initialAmount: number;
+  currentAmount: number;
+  remainingAmount: number;
+  progressPercent: number;
+  targetDate: string | null;
+  priority: GoalPriority;
+  status: GoalStatus;
+  notes: string | null;
+  createdAt: string;
+  updatedAt: string;
+  completedAt: string | null;
+  projectedCompletionDate: string | null;
+  projectionBasis: string;
+  disclaimer: string;
+}
+
+export interface GoalEntry {
+  id: string;
+  kind: GoalEntryKind;
+  amount: number;
+  occurredAt: string;
+  note: string | null;
+  createdAt: string;
+}
+
+export interface GoalDetail {
+  goal: FinancialGoal;
+  entries: GoalEntry[];
+}
+
+export interface GoalSummary {
+  total: number;
+  active: number;
+  paused: number;
+  completed: number;
+  targetAmount: number;
+  currentAmount: number;
+  progressPercent: number;
+  nextGoalId: string | null;
+  nextGoalTitle: string | null;
+}
