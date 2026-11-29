@@ -175,12 +175,12 @@ describe("vídeos do Módulo 01 (local e externo)", () => {
       "NEXT_PUBLIC_VIDEO_BASE_URL",
       "https://projeto.supabase.co/storage/v1/object/public/lessons/module-01/",
     );
-    expect(module01VideoAssets("o-que-e-inflacao")).toEqual({
-      mp4: "https://projeto.supabase.co/storage/v1/object/public/lessons/module-01/o-que-e-inflacao.mp4",
+    expect(module01VideoAssets("o-que-e-poder-de-compra")).toEqual({
+      mp4: "https://projeto.supabase.co/storage/v1/object/public/lessons/module-01/o-que-e-poder-de-compra.mp4",
       poster:
-        "https://projeto.supabase.co/storage/v1/object/public/lessons/module-01/o-que-e-inflacao.jpg",
+        "https://projeto.supabase.co/storage/v1/object/public/lessons/module-01/o-que-e-poder-de-compra.jpg",
       captions:
-        "https://projeto.supabase.co/storage/v1/object/public/lessons/module-01/o-que-e-inflacao.vtt",
+        "https://projeto.supabase.co/storage/v1/object/public/lessons/module-01/o-que-e-poder-de-compra.vtt",
     });
   });
 
@@ -223,6 +223,20 @@ describe("vídeos do Módulo 01 (local e externo)", () => {
         "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/como-o-dinheiro-surgiu-v1.jpg",
       captions:
         "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/como-o-dinheiro-surgiu-v1.vtt",
+    });
+  });
+
+  it("usa a revisão v1 da aula 04 somente no storage externo", () => {
+    vi.stubEnv(
+      "NEXT_PUBLIC_VIDEO_BASE_URL",
+      "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01",
+    );
+    expect(module01VideoAssets("o-que-e-inflacao")).toEqual({
+      mp4: "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/o-que-e-inflacao-v1.mp4",
+      poster:
+        "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/o-que-e-inflacao-v1.jpg",
+      captions:
+        "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/o-que-e-inflacao-v1.vtt",
     });
   });
 
