@@ -14,6 +14,7 @@ const PRODUCTS: { value: FixedIncomeProduct; label: string; hint: string }[] = [
   { value: "SAVINGS", label: "Poupança", hint: "Taxa anual informada" },
   { value: "CDB", label: "CDB", hint: "Tributação regressiva estimada" },
   { value: "TREASURY_SELIC", label: "Tesouro Selic", hint: "Tributação regressiva estimada" },
+  { value: "PREFIXED", label: "Prefixado", hint: "Taxa fixa informada; marcação a mercado não incluída" },
 ];
 
 export default function FixedIncomePage() {
@@ -129,7 +130,7 @@ export default function FixedIncomePage() {
               <div className="grid gap-3 sm:grid-cols-2">
                 <Stat label="Total aportado" value={money(result.investedAmount)} icon={<Landmark className="h-4 w-4" />} />
                 <Stat label="Valor bruto" value={money(result.grossAmount)} hint={`${result.effectiveAnnualRate.toFixed(2)}% a.a. efetiva`} icon={<TrendingUp className="h-4 w-4" />} />
-                <Stat label="Impostos estimados" value={money(result.taxAmount)} hint={`${result.taxRatePercent.toFixed(1)}% sobre o rendimento`} />
+                <Stat label="Impostos estimados" value={money(result.taxAmount)} hint={`IR ${result.taxRatePercent.toFixed(1)}% + IOF ${money(result.iofAmount)}`} />
                 <Stat label="Valor líquido" value={money(result.netAmount)} tone="accent" hint={`Poder de compra: ${money(result.realNetAmount)}`} icon={<Percent className="h-4 w-4" />} />
               </div>
               <div className="rounded-xl border border-white/[0.07] bg-[#111111] p-5">
@@ -137,8 +138,23 @@ export default function FixedIncomePage() {
                 <ul className="mt-2 space-y-1 text-[10px] leading-5 text-neutral-400">
                   {result.assumptions.map((item) => <li key={item}>• {item}</li>)}
                 </ul>
-                <p className="mt-3 text-[10px] text-neutral-500">{result.rateSource}</p>
+                <p className="mt-3 text-[10px] text-neutral-300">{result.productTreatment}</p>
+                <p className="mt-1 text-[10px] text-neutral-500">
+                  Prazo efetivo: {result.termDays} dias corridos · IOF {money(result.iofAmount)}
+                  {" "}({result.iofRatePercent.toFixed(2)}% do rendimento)
+                </p>
+                <p className="mt-1 text-[10px] text-neutral-500">{result.rateSource}</p>
                 <p className="mt-1 text-[10px] text-neutral-500">{result.disclaimer}</p>
+                {result.taxBrackets.length > 0 && (
+                  <div className="mt-3 space-y-1 border-t border-white/[0.06] pt-2">
+                    <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-neutral-500">Tributos por faixa</p>
+                    {result.taxBrackets.map((bracket) => (
+                      <p key={bracket.label} className="text-[9px] text-neutral-500">
+                        {bracket.label}: {bracket.ratePercent.toFixed(2)}% sobre {money(bracket.yieldAmount)} = {money(bracket.taxAmount)}
+                      </p>
+                    ))}
+                  </div>
+                )}
               </div>
               <div className="overflow-hidden rounded-xl border border-white/[0.07] bg-[#111111]">
                 <table className="w-full text-left text-[10px]">

@@ -1,0 +1,14 @@
+{
+  "bucket": "course-videos-private",
+  "videos": [
+    {
+      "lessonSlug": "o-que-e-dinheiro",
+      "file": "C:\\Users\\gabri\\InvestFacil\\video\\delivery\\module-01\\o-que-e-dinheiro-v10.mp4",
+      "objectPath": "module-01/o-que-e-dinheiro-v10.mp4",
+      "mime": "video/mp4",
+      "durationSeconds": 0,
+      "authorized": false,
+      "note": "MP4 real confirmado no bucket público em 29/11/2026. Preencher authorized=true somente após confirmação de uso."
+    }
+  ]
+}

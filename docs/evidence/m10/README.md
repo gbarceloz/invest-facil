@@ -1,0 +1,77 @@
+# Evidências M10 — paper trading, renda fixa revisada e 0.8.0
+
+**Data:** 29/11/2026
+**Backend:** `https://invest-facil.onrender.com`
+**Frontend:** `https://invest-facil-beige.vercel.app`
+
+## 1. Renda fixa — revisão de precisão
+
+Implementado:
+
+- prazo efetivo em dias corridos (365,25/12 por mês; datas explícitas quando
+  informadas);
+- IR regressivo por aporte, com o prazo de cada aporte até o resgate;
+- faixas por dias: até 180 (22,5%), 181–360 (20%), 361–720 (17,5%),
+  acima de 720 (15%);
+- IOF regressivo sobre o rendimento em resgates com menos de 30 dias;
+- poupança com regra própria (0,5% a.m. + TR acima de 8,5% de Selic;
+  70% da Selic + TR caso contrário);
+- CDI/Selic identificados como índices de referência, não produtos;
+- Tesouro Selic e prefixado com aviso de custódia/marcação a mercado;
+- série mensal, premissas, faixas de tributos e tratamento por produto.
+
+Testes: **10/10** em `FixedIncomeServiceTest` (faixas 180/181/360/361/720/721,
+IOF, aportes, renda negativa, datas inválidas, arredondamento).
+
+Mudança documentada: a M09 usava a contagem de meses (12 meses → 20% de IR).
+Com dias corridos, 12 meses = 365 dias caem em 361–720 → **17,5%**. O resultado
+publicado muda de R$ 1.086 para R$ 1.089 no cenário CDB de R$ 1.000, 12% a.a.
+e custos de R$ 10.
+
+## 2. Paper trading — PASS local
+
+Backend:
+
+- migration aditiva V17 (`paper_portfolios`, `paper_positions`, `paper_orders`);
+- RLS por usuário, FK para `users`, índices e constraint de idempotência;
+- `GET/POST /api/v1/paper/portfolios`, `GET /{id}`, `POST /{id}/orders`,
+  `POST /{id}/reset`;
+- compra/venda com preço de referência, fonte, timestamp, custos e saldo;
+- preço médio, realizado e não realizado, patrimônio e rentabilidade;
+- ledger imutável (sem update/delete de ordens), idempotência única por
+  carteira e lock pessimista na carteira;
+- bloqueio de operação quando a cotação não está `FRESH`;
+- série de evolução reconstruída pelos preços registrados nas operações
+  (premissa explícita, não é série histórica de mercado);
+- reset zera posições e preserva o histórico.
+
+Testes: integração compra 0,1 BTC, venda parcial 0,05, duplicidade 409,
+venda acima da posição 400, saldo insuficiente 400 e isolamento entre
+usuários 404.
+
+Website: `/app/paper` com resumo, gráfico, posições, ordens, formulário,
+reset confirmado, avisos de cotação e educação integrada.
+
+Mobile: `/paper` com o mesmo contrato, seleção de ativos, formulário,
+histórico, reset com confirmação e estados vazios.
+
+## 3. Observabilidade
+
+- métricas Micrometer `investfacil.http.server.requests` por rota/status;
+- `/actuator/health` e grupos liveness/readiness;
+- `/actuator/metrics` protegido por `X-Ops-Token` (`OPS_TOKEN`); sem token
+  configurado responde 404;
+- nenhum corpo, query string, token ou dado financeiro é registrado nas
+  métricas.
+
+## 4. Vídeo privado e push — preparados, ainda BLOCKED
+
+- runbook `docs/runbooks/m10-private-video.md`;
+- script idempotente `scripts/media/import-private-videos.ps1` + manifesto;
+- runbook `docs/runbooks/m10-push.md`;
+- `mobile/eas.json` preparado; `scripts/push/check-push-readiness.ps1`.
+- Sem Supabase/EAS/Firebase autenticados, nenhum PASS de entrega real.
+
+## 5. Produção e artefatos
+
+Preencher após deploy com OpenAPI, respostas reais e hashes 0.8.0.

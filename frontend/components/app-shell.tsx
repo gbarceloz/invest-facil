@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   Bitcoin,
+  Briefcase,
   Calculator,
   ChevronRight,
   Flame,
@@ -46,6 +47,7 @@ const NAV = [
 const SECONDARY = [
   { href: "/app/biblioteca", label: "Biblioteca", icon: Library },
   { href: "/app/renda-fixa", label: "Renda fixa", icon: Landmark },
+  { href: "/app/paper", label: "Paper trading", icon: Briefcase },
   { href: "/app/simulador", label: "Simulador", icon: Calculator },
   { href: "/app/perfil", label: "Perfil", icon: UserIcon },
 ];

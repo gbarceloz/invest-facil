@@ -481,7 +481,16 @@ export interface GoalSummary {
   nextGoalTitle: string | null;
 }
 
-export type FixedIncomeProduct = "CDI" | "SELIC" | "SAVINGS" | "CDB" | "TREASURY_SELIC";
+export type FixedIncomeProduct = "CDI" | "SELIC" | "SAVINGS" | "CDB" | "TREASURY_SELIC" | "PREFIXED";
+
+export interface FixedIncomeTaxBracket {
+  label: string;
+  fromDays: number;
+  toDays: number;
+  ratePercent: number;
+  yieldAmount: number;
+  taxAmount: number;
+}
 
 export interface FixedIncomePoint {
   month: number;
@@ -507,4 +516,67 @@ export interface FixedIncomeResult {
   assumptions: string[];
   rateSource: string;
   disclaimer: string;
+  termDays: number;
+  dayCountConvention: string;
+  iofAmount: number;
+  iofRatePercent: number;
+  effectiveTaxRatePercent: number;
+  taxBrackets: FixedIncomeTaxBracket[];
+  productTreatment: string;
+}
+
+export interface PaperPosition {
+  symbol: string;
+  name: string;
+  quantity: number;
+  avgPrice: number;
+  currentPrice: number | null;
+  marketValue: number;
+  unrealizedPnl: number | null;
+  realizedPnl: number;
+  changePercent: number | null;
+}
+
+export interface PaperOrder {
+  id: string;
+  symbol: string;
+  assetName: string;
+  side: "BUY" | "SELL";
+  quantity: number;
+  price: number;
+  currency: string;
+  priceSource: string;
+  priceAt: string;
+  fees: number;
+  realizedPnl: number | null;
+  cashAfter: number;
+  createdAt: string;
+}
+
+export interface PaperPortfolio {
+  id: string;
+  name: string;
+  initialBalance: number;
+  cashBalance: number;
+  investedValue: number;
+  marketValue: number;
+  totalEquity: number;
+  totalPnl: number;
+  totalPnlPercent: number;
+  positions: PaperPosition[];
+  recentOrders: PaperOrder[];
+  equitySeries: PaperEquityPoint[];
+  equityBasis: string;
+  priceStatus: "FRESH" | "STALE" | "UNAVAILABLE";
+  priceUpdatedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  resetAt: string | null;
+  disclaimer: string;
+}
+
+export interface PaperEquityPoint {
+  at: string;
+  equity: number;
+  cash: number;
 }

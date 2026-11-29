@@ -403,6 +403,117 @@
         }
       }
     },
+    "/api/v1/paper/portfolios" : {
+      "get" : {
+        "tags" : [ "paper-trading-controller" ],
+        "operationId" : "list_1",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/PortfolioView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "paper-trading-controller" ],
+        "operationId" : "create",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreatePortfolioRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PortfolioView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/paper/portfolios/{id}/reset" : {
+      "post" : {
+        "tags" : [ "paper-trading-controller" ],
+        "operationId" : "reset",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PortfolioView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/paper/portfolios/{id}/orders" : {
+      "post" : {
+        "tags" : [ "paper-trading-controller" ],
+        "operationId" : "trade",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TradeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PortfolioView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/onboarding/estimate" : {
       "post" : {
         "tags" : [ "onboarding-controller" ],
@@ -480,7 +591,7 @@
     "/api/v1/goals" : {
       "get" : {
         "tags" : [ "goal-controller" ],
-        "operationId" : "list_1",
+        "operationId" : "list_2",
         "responses" : {
           "200" : {
             "description" : "OK",
@@ -499,7 +610,7 @@
       },
       "post" : {
         "tags" : [ "goal-controller" ],
-        "operationId" : "create",
+        "operationId" : "create_1",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -1260,6 +1371,33 @@
         }
       }
     },
+    "/api/v1/paper/portfolios/{id}" : {
+      "get" : {
+        "tags" : [ "paper-trading-controller" ],
+        "operationId" : "get_1",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PortfolioView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/market/assets" : {
       "get" : {
         "tags" : [ "market-controller" ],
@@ -1599,7 +1737,7 @@
     "/api/v1/admin/videos" : {
       "get" : {
         "tags" : [ "video-controller" ],
-        "operationId" : "list_2",
+        "operationId" : "list_3",
         "responses" : {
           "200" : {
             "description" : "OK",
@@ -2094,7 +2232,7 @@
         "properties" : {
           "product" : {
             "type" : "string",
-            "enum" : [ "CDI", "SELIC", "SAVINGS", "CDB", "TREASURY_SELIC" ]
+            "enum" : [ "CDI", "SELIC", "SAVINGS", "CDB", "TREASURY_SELIC", "PREFIXED" ]
           },
           "initialAmount" : {
             "type" : "number",
@@ -2113,7 +2251,7 @@
           "annualRatePercent" : {
             "type" : "number",
             "maximum" : 100,
-            "minimum" : 0.01
+            "minimum" : -50
           },
           "percentOfRate" : {
             "type" : "number",
@@ -2128,6 +2266,19 @@
           "costsAmount" : {
             "type" : "number",
             "minimum" : 0
+          },
+          "startDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "endDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "trPercent" : {
+            "type" : "number",
+            "maximum" : 100,
+            "minimum" : 0
           }
         },
         "required" : [ "annualRatePercent", "initialAmount", "monthlyContribution", "product" ]
@@ -2137,7 +2288,7 @@
         "properties" : {
           "product" : {
             "type" : "string",
-            "enum" : [ "CDI", "SELIC", "SAVINGS", "CDB", "TREASURY_SELIC" ]
+            "enum" : [ "CDI", "SELIC", "SAVINGS", "CDB", "TREASURY_SELIC", "PREFIXED" ]
           },
           "effectiveAnnualRate" : {
             "type" : "number"
@@ -2189,6 +2340,31 @@
           },
           "disclaimer" : {
             "type" : "string"
+          },
+          "termDays" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "dayCountConvention" : {
+            "type" : "string"
+          },
+          "iofAmount" : {
+            "type" : "number"
+          },
+          "iofRatePercent" : {
+            "type" : "number"
+          },
+          "effectiveTaxRatePercent" : {
+            "type" : "number"
+          },
+          "taxBrackets" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TaxBracket"
+            }
+          },
+          "productTreatment" : {
+            "type" : "string"
           }
         }
       },
@@ -2206,6 +2382,31 @@
             "type" : "number"
           },
           "netBalance" : {
+            "type" : "number"
+          }
+        }
+      },
+      "TaxBracket" : {
+        "type" : "object",
+        "properties" : {
+          "label" : {
+            "type" : "string"
+          },
+          "fromDays" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "toDays" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "ratePercent" : {
+            "type" : "number"
+          },
+          "yieldAmount" : {
+            "type" : "number"
+          },
+          "taxAmount" : {
             "type" : "number"
           }
         }
@@ -2435,6 +2636,219 @@
             "type" : "boolean"
           }
         }
+      },
+      "CreatePortfolioRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "initialBalance" : {
+            "type" : "number",
+            "minimum" : 100.0
+          }
+        },
+        "required" : [ "initialBalance", "name" ]
+      },
+      "EquityPoint" : {
+        "type" : "object",
+        "properties" : {
+          "at" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "equity" : {
+            "type" : "number"
+          },
+          "cash" : {
+            "type" : "number"
+          }
+        }
+      },
+      "OrderView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "symbol" : {
+            "type" : "string"
+          },
+          "assetName" : {
+            "type" : "string"
+          },
+          "side" : {
+            "type" : "string"
+          },
+          "quantity" : {
+            "type" : "number"
+          },
+          "price" : {
+            "type" : "number"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "priceSource" : {
+            "type" : "string"
+          },
+          "priceAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "fees" : {
+            "type" : "number"
+          },
+          "realizedPnl" : {
+            "type" : "number"
+          },
+          "cashAfter" : {
+            "type" : "number"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "PortfolioView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "initialBalance" : {
+            "type" : "number"
+          },
+          "cashBalance" : {
+            "type" : "number"
+          },
+          "investedValue" : {
+            "type" : "number"
+          },
+          "marketValue" : {
+            "type" : "number"
+          },
+          "totalEquity" : {
+            "type" : "number"
+          },
+          "totalPnl" : {
+            "type" : "number"
+          },
+          "totalPnlPercent" : {
+            "type" : "number"
+          },
+          "positions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PositionView"
+            }
+          },
+          "recentOrders" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OrderView"
+            }
+          },
+          "equitySeries" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/EquityPoint"
+            }
+          },
+          "equityBasis" : {
+            "type" : "string"
+          },
+          "priceStatus" : {
+            "type" : "string"
+          },
+          "priceUpdatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "resetAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "disclaimer" : {
+            "type" : "string"
+          }
+        }
+      },
+      "PositionView" : {
+        "type" : "object",
+        "properties" : {
+          "symbol" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "quantity" : {
+            "type" : "number"
+          },
+          "avgPrice" : {
+            "type" : "number"
+          },
+          "currentPrice" : {
+            "type" : "number"
+          },
+          "marketValue" : {
+            "type" : "number"
+          },
+          "unrealizedPnl" : {
+            "type" : "number"
+          },
+          "realizedPnl" : {
+            "type" : "number"
+          },
+          "changePercent" : {
+            "type" : "number"
+          }
+        }
+      },
+      "TradeRequest" : {
+        "type" : "object",
+        "properties" : {
+          "symbol" : {
+            "type" : "string",
+            "maxLength" : 16,
+            "minLength" : 0
+          },
+          "side" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "quantity" : {
+            "type" : "number",
+            "minimum" : 1.0E-8
+          },
+          "fees" : {
+            "type" : "number",
+            "minimum" : 0
+          },
+          "idempotencyKey" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "idempotencyKey", "quantity", "side", "symbol" ]
       },
       "TestPushResponse" : {
         "type" : "object",

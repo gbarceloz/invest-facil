@@ -91,3 +91,5 @@ docker-compose.override.yml
 # Midia local do Modulo 01 (servida pelo Supabase Storage na Vercel)
 frontend/public/videos/
 frontend/.local/
+
+scripts/media/out/
