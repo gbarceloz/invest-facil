@@ -69,7 +69,7 @@ function LessonVideo({
   remoteUrl: string | null;
   onEnded: (positionSeconds: number, durationSeconds: number) => void;
 }) {
-  const source = remoteUrl ?? local?.mp4 ?? null;
+  const source = local?.mp4 ?? remoteUrl ?? null;
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {

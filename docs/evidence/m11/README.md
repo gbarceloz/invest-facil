@@ -93,7 +93,8 @@ Remoção de avatar usa `DELETE /api/v1/users/me/avatar`.
 - `zipalign -P 16` e assinatura de upload verificados no APK e no AAB.
 - Instalado e validado no AVD; o AAB não foi publicado na Play Store.
 
-O website passou a preferir a URL retornada por
-`GET /api/v1/content/lessons/{slug}/video` e usa o mapa local apenas como
-fallback. Assim, uma revisão publicada no backend chega aos dois clientes sem
-duplicar URLs no Android.
+O website mantém o mapa de revisões como fonte de publicação do Módulo 01 e
+consulta `GET /api/v1/content/lessons/{slug}/video` como fallback. Um teste de
+contrato compara as revisões do website com `PublicVideoCatalog` e falha o CI
+quando o backend não espelha a mesma mídia. Assim o Android recebe a mesma
+referência sem duplicar URLs no cliente.
