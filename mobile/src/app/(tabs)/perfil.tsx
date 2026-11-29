@@ -262,7 +262,7 @@ export default function ProfileScreen() {
             <View style={styles.profileHeader}>
               <View style={styles.avatar}>
                 {profile.avatarUrl ? (
-                  <Image source={{ uri: profile.avatarUrl }} style={styles.avatarImage} />
+                  <Image source={{ uri: absoluteAvatarUrl(profile.avatarUrl) }} style={styles.avatarImage} />
                 ) : (
                   <AppText variant="h2" color={palette.accent}>
                     {initials(profile.name)}
@@ -586,6 +586,10 @@ export default function ProfileScreen() {
       )}
     </Screen>
   );
+}
+
+function absoluteAvatarUrl(value: string): string {
+  return /^https?:\/\//i.test(value) ? value : buildApiUrl(value);
 }
 
 async function uploadAvatarFile(uri: string, mimeType: string): Promise<User> {
