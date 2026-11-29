@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Alert as NativeAlert, Image, Linking, Pressable, StyleSheet, View } from "react-native";
 import Constants from "expo-constants";
 import * as ImagePicker from "expo-image-picker";
+import { File, UploadTask, UploadType } from "expo-file-system";
 import { useRouter } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -34,6 +35,8 @@ import {
   useSessions,
 } from "@/features/profile/queries";
 import { api, ApiError } from "@/services/api/client";
+import { getAccessToken } from "@/services/auth/session-tokens";
+import { apiUrl as buildApiUrl } from "@/utils/env";
 import { useAuthStore } from "@/stores/auth-store";
 import { palette, radii, spacing } from "@/theme";
 import { dateShort, dateTime, initials } from "@/utils/format";
@@ -132,15 +135,9 @@ export default function ProfileScreen() {
     });
     if (result.canceled || !result.assets[0]) return;
     const asset = result.assets[0];
-    const form = new FormData();
-    form.append("file", {
-      uri: asset.uri,
-      name: "avatar.jpg",
-      type: asset.mimeType ?? "image/jpeg",
-    } as unknown as Blob);
     setAvatarBusy(true);
     try {
-      const updated = await api.postForm<User>("/api/v1/users/me/avatar", form);
+      const updated = await uploadAvatarFile(asset.uri, asset.mimeType ?? "image/jpeg");
       setUser(updated);
       queryClient.setQueryData(queryKeys.profile, updated);
       setNotice("Foto de perfil atualizada.");
@@ -589,6 +586,34 @@ export default function ProfileScreen() {
       )}
     </Screen>
   );
+}
+
+async function uploadAvatarFile(uri: string, mimeType: string): Promise<User> {
+  const token = getAccessToken();
+  if (!token) {
+    throw new ApiError(401, "UNAUTHENTICATED", "Sua sessão expirou. Entre novamente.");
+  }
+  const task = new UploadTask(new File(uri), buildApiUrl("/api/v1/users/me/avatar"), {
+    httpMethod: "POST",
+    uploadType: UploadType.MULTIPART,
+    fieldName: "file",
+    mimeType,
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const result = await task.uploadAsync();
+  if (result.status < 200 || result.status >= 300) {
+    let code = "AVATAR_UPLOAD_FAILED";
+    let message = "Não foi possível atualizar a foto.";
+    try {
+      const body = JSON.parse(result.body) as { code?: string; message?: string };
+      code = body.code ?? code;
+      message = body.message ?? message;
+    } catch {
+      // Resposta não JSON: mantém a mensagem padrão.
+    }
+    throw new ApiError(result.status, code, message);
+  }
+  return JSON.parse(result.body) as User;
 }
 
 function Badge({

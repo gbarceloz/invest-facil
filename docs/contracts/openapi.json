@@ -3529,6 +3529,14 @@
           "passPercent" : {
             "type" : "integer",
             "format" : "int32"
+          },
+          "videoPositionSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "videoDurationSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },

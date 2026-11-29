@@ -65,6 +65,11 @@
   cotação BRL (Mercado Bitcoin) com fonte/timestamp. Correções de abertura a
   frio (Stack montado antes do splash, fontes embutidas) e nome do app.
   0.8.0.
+- M11 (29/11): `mobile/` versionado no repositório principal; catálogo dos 8
+  vídeos públicos do Módulo 01 registrado em `video_assets.external_url`
+  (`PublicVideoSeeder`), player `expo-video` reproduzindo com retomada de
+  posição; avatar nativo via `expo-image-picker`; links de termos/privacidade.
+  Paridade em `docs/mobile/FEATURE_PARITY.md`. 0.9.0.
 - Vídeo privado segue bloqueado: o MP4 real existe no bucket público, mas
   `video_assets`/service role privada não estão disponíveis.
 - M06 (28/11): `assetlinks.json` publicado em produção e App Links `verified`;

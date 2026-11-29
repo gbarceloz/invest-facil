@@ -120,7 +120,7 @@ O projeto nativo é gerado por `expo prebuild` e fica em `mobile/android/`
 | Gradle | 9.4.1 |
 | compileSdk / targetSdk / minSdk | 37 / 36 / 24 (Expo SDK 58, RN 0.88) |
 | ABIs de release | `arm64-v8a` + `x86_64` (universal) |
-| Versão | `0.8.0` / versionCode `8` |
+| Versão | `0.9.0` / versionCode `9` |
 | AVD | `InvestFacil_Android`, Pixel 7, Android 16 (API 36), x86_64, 4 GB RAM |
 | Aceleração | WHPX instalado e utilizável |
 
@@ -214,6 +214,7 @@ Evidências M07: [`docs/evidence/m07/README.md`](docs/evidence/m07/README.md).
 Evidências M08: [`docs/evidence/m08/README.md`](docs/evidence/m08/README.md).
 Evidências M09: [`docs/evidence/m09/README.md`](docs/evidence/m09/README.md).
 Evidências M10: [`docs/evidence/m10/README.md`](docs/evidence/m10/README.md).
+Evidências M11: [`docs/evidence/m11/README.md`](docs/evidence/m11/README.md).
 
 ## M04 — Distribuição e produção
 
@@ -464,6 +465,12 @@ Executado neste ambiente:
   fonte/timestamp. 108/108 backend, 36/36 mobile, 44/44 frontend. APK/AAB
   `0.8.0` (versionCode 8), fontes embutidas e cold start corrigido. Evidências
   em `docs/evidence/m10/`.
+- **M11:** mobile integrado ao repositório principal (`mobile/`), paridade
+  website ↔ Android documentada em `docs/mobile/FEATURE_PARITY.md`, 8 vídeos
+  públicos reais do Módulo 01 reproduzindo via `video_assets.external_url`,
+  retomada de posição, avatar nativo e links legais. 111/111 backend, 36/36
+  mobile, 44/44 frontend. APK/AAB `0.9.0` (versionCode 9). Google login e push
+  seguem bloqueados por credenciais externas.
 
 Não executado:
 
