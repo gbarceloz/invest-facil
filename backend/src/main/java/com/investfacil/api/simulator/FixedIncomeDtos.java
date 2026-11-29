@@ -1,5 +1,6 @@
 package com.investfacil.api.simulator;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
@@ -69,6 +70,7 @@ public final class FixedIncomeDtos {
     ) {
     }
 
+    @Schema(name = "FixedIncomePoint")
     public record Point(int month, BigDecimal invested, BigDecimal grossBalance,
                         BigDecimal netBalance) {
     }

@@ -2283,6 +2283,24 @@
         },
         "required" : [ "annualRatePercent", "initialAmount", "monthlyContribution", "product" ]
       },
+      "FixedIncomePoint" : {
+        "type" : "object",
+        "properties" : {
+          "month" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "invested" : {
+            "type" : "number"
+          },
+          "grossBalance" : {
+            "type" : "number"
+          },
+          "netBalance" : {
+            "type" : "number"
+          }
+        }
+      },
       "FixedIncomeResult" : {
         "type" : "object",
         "properties" : {
@@ -2326,7 +2344,7 @@
           "series" : {
             "type" : "array",
             "items" : {
-              "$ref" : "#/components/schemas/Point"
+              "$ref" : "#/components/schemas/FixedIncomePoint"
             }
           },
           "assumptions" : {
@@ -2365,24 +2383,6 @@
           },
           "productTreatment" : {
             "type" : "string"
-          }
-        }
-      },
-      "Point" : {
-        "type" : "object",
-        "properties" : {
-          "month" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "invested" : {
-            "type" : "number"
-          },
-          "grossBalance" : {
-            "type" : "number"
-          },
-          "netBalance" : {
-            "type" : "number"
           }
         }
       },
@@ -4179,6 +4179,18 @@
           },
           "disclaimer" : {
             "type" : "string"
+          }
+        }
+      },
+      "Point" : {
+        "type" : "object",
+        "properties" : {
+          "timestamp" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "price" : {
+            "type" : "number"
           }
         }
       },
