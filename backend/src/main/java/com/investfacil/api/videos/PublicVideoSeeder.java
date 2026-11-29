@@ -68,7 +68,6 @@ public class PublicVideoSeeder implements ApplicationRunner {
             if (asset == null) {
                 asset = new VideoAsset();
                 asset.setLessonId(lesson.getId());
-                asset.setStoragePath(EXTERNAL_PREFIX + entry.fileName() + ".mp4");
                 created++;
             } else if (!asset.getStoragePath().startsWith(EXTERNAL_PREFIX)) {
                 // Ativo privado/upload do admin: preservar.
@@ -76,6 +75,7 @@ public class PublicVideoSeeder implements ApplicationRunner {
             } else {
                 updated++;
             }
+            asset.setStoragePath(EXTERNAL_PREFIX + entry.fileName() + ".mp4");
             asset.setExternalUrl(entry.url());
             asset.setStatus("PUBLISHED");
             asset.setMime("video/mp4");

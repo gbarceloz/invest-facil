@@ -36,8 +36,8 @@ public final class PublicVideoCatalog {
                 new Entry("por-que-100-hoje-nao-vale-o-mesmo-no-futuro",
                         "por-que-100-hoje-nao-vale-o-mesmo-no-futuro-v3",
                         12_806_468, 65),
-                new Entry("o-que-e-poder-de-compra", "o-que-e-poder-de-compra",
-                        14_885_100, 72),
+                new Entry("o-que-e-poder-de-compra", "o-que-e-poder-de-compra-v1",
+                        19_163_353, 67),
                 new Entry("o-que-sao-juros", "o-que-sao-juros", 15_076_450, 74),
                 new Entry("juros-simples-vs-compostos",
                         "juros-simples-vs-compostos", 17_824_724, 87));

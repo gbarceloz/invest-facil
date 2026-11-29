@@ -27,7 +27,7 @@ confirmadas no bundle de produção.
 | como-o-dinheiro-surgiu | `como-o-dinheiro-surgiu-v2.mp4` | 17.121.233 | 80,100 s |
 | o-que-e-inflacao | `o-que-e-inflacao-v5.mp4` | 13.214.825 | 73,600 s |
 | por-que-100-hoje-nao-vale-o-mesmo-no-futuro | `por-que-100-hoje-nao-vale-o-mesmo-no-futuro-v3.mp4` | 12.806.468 | 64,633 s |
-| o-que-e-poder-de-compra | `o-que-e-poder-de-compra.mp4` | 14.885.100 | 72,300 s |
+| o-que-e-poder-de-compra | `o-que-e-poder-de-compra-v1.mp4` | 19.163.353 | 67,333 s |
 | o-que-sao-juros | `o-que-sao-juros.mp4` | 15.076.450 | 74,200 s |
 | juros-simples-vs-compostos | `juros-simples-vs-compostos.mp4` | 17.824.724 | 86,800 s |
 
