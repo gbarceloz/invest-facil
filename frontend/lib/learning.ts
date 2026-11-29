@@ -44,7 +44,7 @@ const EXTERNAL_VIDEO_REVISION: Record<string, string> = {
   "o-que-e-dinheiro": "v11",
   "por-que-o-dinheiro-tem-valor": "v3",
   "como-o-dinheiro-surgiu": "v1",
-  "o-que-e-inflacao": "v2",
+  "o-que-e-inflacao": "v3",
   "por-que-100-hoje-nao-vale-o-mesmo-no-futuro": "v1",
 };
 
