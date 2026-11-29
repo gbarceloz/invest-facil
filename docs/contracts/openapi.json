@@ -3593,6 +3593,13 @@
           },
           "volume24hBrl" : {
             "type" : "number"
+          },
+          "source" : {
+            "type" : "string"
+          },
+          "quotedAt" : {
+            "type" : "string",
+            "format" : "date-time"
           }
         }
       },

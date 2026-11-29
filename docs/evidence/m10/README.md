@@ -72,6 +72,46 @@ histórico, reset com confirmação e estados vazios.
 - `mobile/eas.json` preparado; `scripts/push/check-push-readiness.ps1`.
 - Sem Supabase/EAS/Firebase autenticados, nenhum PASS de entrega real.
 
-## 5. Produção e artefatos
+## 5. Produção e AVD — PASS
 
-Preencher após deploy com OpenAPI, respostas reais e hashes 0.8.0.
+Deploy: commit `1ac019e` em `main`; backend reimplantado no Render e website
+na Vercel.
+
+Produção validada com contas descartáveis (removidas ao final):
+
+- OpenAPI: **59 paths**; `/api/v1/paper/portfolios` presente.
+- `/app/paper` no website: **HTTP 200**.
+- paper trading sem token: **401**.
+- cotação BTC FRESH via **MERCADO_BITCOIN** (fallback BRL), R$ 335.393,00.
+- carteira R$ 10.000 → compra 0,01 BTC com custo R$ 1 → saldo R$ 6.645,07.
+- venda parcial 0,005 BTC com custo R$ 1 → saldo R$ 8.321,04,
+  realizado **-R$ 1,00** (custos), posição 0,005.
+- idempotência duplicada: **409**.
+- venda acima da posição: **400**.
+- acesso de outro usuário à carteira: **404**.
+- reset: saldo **R$ 10.000,00**, posições 0, histórico de 2 ordens preservado.
+- CDI 100% / 12 meses / 12% a.a.: bruto **R$ 1.120,00**, IR 0,
+  prazo **365 dias**, convenção 30,4375 dias/mês.
+- CDB com aportes mensais: bruto R$ 2.384,65; IR **R$ 34,30** (18,58%
+  efetivo, 3 faixas); líquido **R$ 2.340,35**.
+- CDB resgate em 10 dias: IOF **R$ 2,05** (65,92% do rendimento).
+- `/actuator/health` e `/actuator/health/readiness`: **200**.
+- `/actuator/metrics` sem `OPS_TOKEN`: **404** (protegido por padrão).
+
+AVD `InvestFacil_Android` (Android 17, x86_64), APK universal 0.8.0:
+
+- login, onboarding e dashboard funcionando;
+- Perfil → Paper trading abre a tela nativa;
+- carteira criada, compra de 0,001 BTC e venda de 0,0005 executadas com
+  preço/fonte/timestamp visíveis;
+- posição, resultado não realizado, histórico e evolução renderizados;
+- capturas em `screens/`.
+
+**Ressalva:** o AVD não substitui aparelho físico. Push real continua sem
+prova. O APK usado no AVD foi gerado antes do ajuste final do rótulo de fonte;
+o artefato 0.8.0 final é regerado e revalidado após esse ajuste.
+
+## 6. Artefatos 0.8.0
+
+Preencher com tamanhos/hashes finais após o rebuild.
+
