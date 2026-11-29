@@ -5,14 +5,10 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   ArrowRight,
-  BookOpen,
   CheckCircle2,
-  Clock,
-  Flame,
+  ChevronDown,
   Loader2,
   Lock,
-  Sparkles,
-  Ticket,
   VideoOff,
 } from "lucide-react";
 import { useAppData } from "@/lib/app-data";
@@ -27,14 +23,12 @@ import {
   canContinueLesson,
   module01VideoAssets,
   oneLineSummary,
-  resolveFichas,
-  resolveStreak,
   videoRegisterMessage,
   type Module01VideoAssets,
 } from "@/lib/learning";
-import { dayCount } from "@/lib/format";
+import { cn } from "@/lib/format";
 import { Badge } from "@/components/page";
-import { Alert, Disclaimer, Spinner } from "@/components/ui";
+import { Alert, Spinner } from "@/components/ui";
 
 /** Aulas com composição própria: legenda disponível, mas sem cobrir o desenho. */
 const CAPTIONS_OPT_IN = new Set(["o-que-e-dinheiro"]);
@@ -154,13 +148,14 @@ export default function LessonPage() {
   const params = useParams<{ slug: string }>();
   const router = useRouter();
   const slug = params.slug;
-  const { progress, gamification, reload } = useAppData();
+  const { progress, reload } = useAppData();
   const [lesson, setLesson] = useState<LessonDetail | null>(null);
   const [status, setStatus] = useState<LessonStatus | null>(null);
   const [videoChecked, setVideoChecked] = useState(false);
   const [remoteVideoUrl, setRemoteVideoUrl] = useState<string | null>(null);
   const [watchedLocally, setWatchedLocally] = useState(false);
   const [registering, setRegistering] = useState(false);
+  const [summaryOpen, setSummaryOpen] = useState(false);
   const [videoWarning, setVideoWarning] = useState<string | null>(null);
   const [pendingVideo, setPendingVideo] = useState<{
     positionSeconds: number;
@@ -176,6 +171,7 @@ export default function LessonPage() {
     setStatus(null);
     setVideoChecked(false);
     setWatchedLocally(false);
+    setSummaryOpen(false);
     setVideoWarning(null);
     setPendingVideo(null);
     setLocked(null);
@@ -257,8 +253,6 @@ export default function LessonPage() {
   const completed = status?.completed ?? completedFromProgress;
   const videoWatched = watchedLocally || status?.videoWatched === true || completed;
   const canContinue = canContinueLesson({ videoWatched, completed });
-  const fichas = resolveFichas(gamification, status?.fichas ?? null);
-  const streak = resolveStreak(gamification, progress);
   const localVideo = module01VideoAssets(slug);
 
   async function registerVideo(positionSeconds: number, durationSeconds: number) {
@@ -336,55 +330,29 @@ export default function LessonPage() {
     );
   }
 
-  const hasVideo = localVideo !== null;
-  const panelTitle = completed
-    ? "Aula concluída. O quiz está liberado."
-    : canContinue
-      ? "Vídeo concluído. O quiz está liberado."
-      : hasVideo
-        ? "Assista ao vídeo até o fim."
-        : "Vídeo em preparação.";
-  const panelHint = completed
-    ? "Você pode revisar o quiz e as aulas concluídas quando quiser."
-    : canContinue
-      ? "CONTINUAR abre as 3 perguntas da aula. Cada tentativa reprovada consome 1 ficha."
-      : hasVideo
-        ? "O botão CONTINUAR é liberado pelo evento de fim do vídeo — não existe atalho para marcar a aula como concluída antes disso."
-        : "O botão CONTINUAR será liberado quando o vídeo for publicado e você assistir até o fim.";
-
   return (
     <div className="space-y-6">
       <header data-reveal-auto="up">
         <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-accent">
           {lesson.categoryName} · Aula {lesson.order}
         </p>
-        <h1 className="mt-3 max-w-2xl text-[30px] font-medium leading-[1.15] tracking-[-0.04em] text-neutral-100 sm:text-[36px]">
-          {lesson.title}
-        </h1>
-        <div className="mt-4 flex flex-wrap items-center gap-2 text-[10px] text-neutral-500">
-          <span className="inline-flex items-center gap-1">
-            <Clock className="h-3.5 w-3.5" /> {lesson.estimatedMin} min
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <BookOpen className="h-3.5 w-3.5" /> {lesson.moduleTitle}
-          </span>
+        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+          <h1 className="max-w-2xl text-[30px] font-medium leading-[1.15] tracking-[-0.04em] text-neutral-100 sm:text-[36px]">
+            {lesson.title}
+          </h1>
           {completed ? (
-            <Badge tone="success">
-              <CheckCircle2 className="h-3 w-3" /> Concluída
-            </Badge>
+            <span key="completed" className="animate-badge-in motion-reduce:animate-none">
+              <Badge tone="success">
+                <CheckCircle2 className="h-3 w-3" /> Concluída
+              </Badge>
+            </span>
           ) : canContinue ? (
-            <Badge tone="accent">
-              <CheckCircle2 className="h-3 w-3" /> Vídeo assistido
-            </Badge>
+            <span key="watched" className="animate-badge-in motion-reduce:animate-none">
+              <Badge tone="accent">
+                <CheckCircle2 className="h-3 w-3" /> Vídeo assistido
+              </Badge>
+            </span>
           ) : null}
-          <span className="pill" title="Fichas de quiz · saldo do servidor">
-            <Ticket className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-            {fichas !== null ? `${fichas} fichas` : "fichas indisponíveis"}
-          </span>
-          <span className="pill" title="Sequência de estudos · dados do servidor">
-            <Flame className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-            {dayCount(streak.current)}
-          </span>
         </div>
       </header>
 
@@ -398,11 +366,6 @@ export default function LessonPage() {
         onEnded={(position, duration) => void registerVideo(position, duration)}
       />
 
-      {registering && (
-        <p className="flex items-center gap-2 text-[11px] text-neutral-400" role="status">
-          <Loader2 className="h-3.5 w-3.5 animate-spin text-accent" /> Registrando vídeo assistido…
-        </p>
-      )}
       {videoWarning && (
         <Alert tone="warning">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -421,43 +384,51 @@ export default function LessonPage() {
           </div>
         </Alert>
       )}
-      {videoWatched && !registering && (
-        <p className="inline-flex items-center gap-1.5 text-[11px] text-emerald-300">
-          <CheckCircle2 className="h-3.5 w-3.5" /> Vídeo assistido
-          {status?.videoWatched === false ? " (registro local)" : ""}
-        </p>
-      )}
-
-      <div data-reveal-auto="up" className="flex flex-col gap-4 rounded-xl border border-white/[0.07] bg-[#111111] p-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <p className="text-[12px] font-medium text-neutral-200">{panelTitle}</p>
-          <p id="continuar-ajuda" className="mt-1 max-w-xl text-[10px] leading-5 text-neutral-500">
-            {panelHint}
-          </p>
-        </div>
+      <div className="flex justify-end">
         <button
           type="button"
           onClick={() => {
             if (canContinue) router.push(`/app/aprender/quiz/${slug}`);
           }}
-          className="btn-primary shrink-0 text-[11px]"
+          className={cn(
+            "w-full text-[11px] sm:w-auto",
+            canContinue ? "btn-primary" : "btn-secondary",
+          )}
           disabled={!canContinue || registering}
-          aria-describedby="continuar-ajuda"
+          title={canContinue ? undefined : "Assista ao vídeo até o fim para continuar."}
         >
-          {completed ? "Ir para o quiz" : "Continuar"} <ArrowRight className="h-3.5 w-3.5" />
+          {registering ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
+          Continuar <ArrowRight className="h-3.5 w-3.5" />
         </button>
       </div>
 
-      <div data-reveal-auto="fade" className="rounded-xl border border-accent/20 bg-accent/[0.04] px-4 py-3.5">
-        <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-accent">Em uma frase</p>
-        <p className="mt-1 text-[12px] leading-6 text-neutral-300">{oneLineSummary(lesson.contentMd)}</p>
+      <div data-reveal-auto="fade" className="overflow-hidden rounded-xl border border-accent/20 bg-accent/[0.04]">
+        <button
+          type="button"
+          onClick={() => setSummaryOpen((open) => !open)}
+          aria-expanded={summaryOpen}
+          aria-controls="lesson-summary"
+          className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition hover:bg-accent/[0.03]"
+        >
+          <span className="text-[9px] font-semibold uppercase tracking-[0.16em] text-accent">
+            Em uma frase
+          </span>
+          <ChevronDown
+            className={cn(
+              "h-3.5 w-3.5 shrink-0 text-accent/70 transition-transform duration-300",
+              summaryOpen && "rotate-180",
+            )}
+          />
+        </button>
+        {summaryOpen && (
+          <p
+            id="lesson-summary"
+            className="animate-fade-up px-4 pb-3.5 text-[12px] leading-6 text-neutral-300 motion-reduce:animate-none"
+          >
+            {oneLineSummary(lesson.contentMd)}
+          </p>
+        )}
       </div>
-
-      <div className="flex items-center gap-2 text-[10px] text-neutral-500">
-        <Sparkles className="h-3.5 w-3.5 text-accent" />
-        O quiz é uma etapa separada, liberada após o vídeo. Fichas não regeneram sozinhas.
-      </div>
-      <Disclaimer className="text-[10px]" />
     </div>
   );
 }

@@ -35,9 +35,15 @@ module.exports = {
           "0%": { opacity: "0", transform: "translateY(12px)" },
           "100%": { opacity: "1", transform: "translateY(0)" },
         },
+        "badge-in": {
+          "0%": { opacity: "0", transform: "translateY(4px) scale(0.85)" },
+          "60%": { opacity: "1", transform: "translateY(0) scale(1.04)" },
+          "100%": { opacity: "1", transform: "translateY(0) scale(1)" },
+        },
       },
       animation: {
         "fade-up": "fade-up .5s ease-out both",
+        "badge-in": "badge-in .45s cubic-bezier(0.16, 1, 0.3, 1) both",
       },
     },
   },
