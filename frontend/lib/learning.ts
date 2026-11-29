@@ -42,6 +42,7 @@ function module01VideoBaseUrl(): string | null {
  */
 const EXTERNAL_VIDEO_REVISION: Record<string, string> = {
   "o-que-e-dinheiro": "v11",
+  "por-que-o-dinheiro-tem-valor": "v1",
 };
 
 /**
