@@ -43,7 +43,7 @@ function module01VideoBaseUrl(): string | null {
 const EXTERNAL_VIDEO_REVISION: Record<string, string> = {
   "o-que-e-dinheiro": "v12",
   "por-que-o-dinheiro-tem-valor": "v4",
-  "como-o-dinheiro-surgiu": "v2",
+  "como-o-dinheiro-surgiu": "v3",
   "o-que-e-inflacao": "v5",
   "por-que-100-hoje-nao-vale-o-mesmo-no-futuro": "v3",
   "o-que-e-poder-de-compra": "v3",
