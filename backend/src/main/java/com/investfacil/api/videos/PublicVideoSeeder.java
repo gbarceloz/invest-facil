@@ -1,6 +1,7 @@
 package com.investfacil.api.videos;
 
 import com.investfacil.api.config.AppProperties;
+import com.investfacil.api.common.context.UserContext;
 import com.investfacil.api.content.Lesson;
 import com.investfacil.api.content.LessonRepository;
 import org.slf4j.Logger;
@@ -26,12 +27,14 @@ public class PublicVideoSeeder implements ApplicationRunner {
     private final AppProperties properties;
     private final LessonRepository lessons;
     private final VideoAssetRepository assets;
+    private final UserContext context;
 
     public PublicVideoSeeder(AppProperties properties, LessonRepository lessons,
-                             VideoAssetRepository assets) {
+                             VideoAssetRepository assets, UserContext context) {
         this.properties = properties;
         this.lessons = lessons;
         this.assets = assets;
+        this.context = context;
     }
 
     @Override
@@ -40,6 +43,18 @@ public class PublicVideoSeeder implements ApplicationRunner {
         if (!properties.getVideos().isPublicCatalogEnabled()) {
             return;
         }
+        context.clear();
+        context.setSeed(true);
+        context.setFlow("SEED");
+        context.applyToCurrentTransaction();
+        try {
+            seed();
+        } finally {
+            context.clear();
+        }
+    }
+
+    private void seed() {
         int created = 0;
         int updated = 0;
         for (PublicVideoCatalog.Entry entry : PublicVideoCatalog.entries()) {

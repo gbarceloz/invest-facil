@@ -116,6 +116,7 @@ class RlsIsolationIntegrationTest {
         registry.add("app.auth.cookie-secure", () -> "false");
         registry.add("app.rate-limit.enabled", () -> "false");
         registry.add("app.seed.content", () -> "true");
+        registry.add("app.videos.public-catalog-enabled", () -> "false");
         registry.add("app.demo.enabled", () -> "true");
         registry.add("app.demo.email", () -> "demo-s24@example.com");
         registry.add("app.demo.password", () -> "Demo@1234");
@@ -846,7 +847,7 @@ class RlsIsolationIntegrationTest {
                         + " where oid = to_regprocedure("
                         + " 'investfacil.apply_table_security()')::regprocedure",
                 Integer.class), "função legada deve ter sido removida");
-        assertEquals(17, adminJdbc.queryForObject(
+        assertEquals(18, adminJdbc.queryForObject(
                 "select count(*) from investfacil.flyway_schema_history"
                         + " where success = true and type = 'SQL'", Integer.class));
     }
@@ -863,7 +864,7 @@ class RlsIsolationIntegrationTest {
         assertEquals(0, adminJdbc.queryForObject(
                 "select count(*) from pg_policies where schemaname = 'investfacil'"
                         + " and policyname = 'app_rw'", Integer.class));
-        assertEquals(91, adminJdbc.queryForObject(
+        assertEquals(93, adminJdbc.queryForObject(
                 "select count(*) from pg_policies where schemaname = 'investfacil'"
                         + " and policyname like 's24_%'", Integer.class));
         assertEquals(18, adminJdbc.queryForObject(

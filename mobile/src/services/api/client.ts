@@ -142,6 +142,8 @@ export const api = {
       },
       options,
     ),
+  postForm: <T>(path: string, form: FormData, options?: ApiRequestOptions) =>
+    apiFetch<T>(path, { method: "POST", body: form }, options),
   patch: <T>(path: string, body?: unknown, options?: ApiRequestOptions) =>
     apiFetch<T>(
       path,

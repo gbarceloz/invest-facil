@@ -37,6 +37,12 @@
       "expo-router",
       "expo-secure-store",
       [
+        "expo-image-picker",
+        {
+          "photosPermission": "A Invest Fácil usa sua foto para personalizar o perfil."
+        }
+      ],
+      [
         "expo-font",
         {
           "fonts": [

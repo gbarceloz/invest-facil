@@ -1,5 +1,6 @@
 package com.investfacil.api.videos;
 
+import com.investfacil.api.common.context.UserContext;
 import com.investfacil.api.config.AppProperties;
 import com.investfacil.api.content.Lesson;
 import com.investfacil.api.content.LessonRepository;
@@ -36,7 +37,7 @@ class PublicVideoCatalogTest {
                 .thenReturn(Optional.of(lesson));
         when(assets.findByLessonId(lessonId)).thenReturn(Optional.empty());
 
-        new PublicVideoSeeder(properties, lessons, assets).run(null);
+        new PublicVideoSeeder(properties, lessons, assets, mock(UserContext.class)).run(null);
 
         ArgumentCaptor<VideoAsset> saved = ArgumentCaptor.forClass(VideoAsset.class);
         verify(assets).save(saved.capture());
@@ -68,7 +69,7 @@ class PublicVideoCatalogTest {
                 .thenReturn(Optional.of(lesson));
         when(assets.findByLessonId(lessonId)).thenReturn(Optional.of(privateAsset));
 
-        new PublicVideoSeeder(properties, lessons, assets).run(null);
+        new PublicVideoSeeder(properties, lessons, assets, mock(UserContext.class)).run(null);
 
         verify(assets, never()).save(any());
         assertEquals("videos/private/upload.mp4", privateAsset.getStoragePath());

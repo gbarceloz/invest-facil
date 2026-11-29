@@ -100,7 +100,7 @@ public class DatabaseSecurityGuard implements ApplicationRunner {
             Map.entry("categories", 3),
             Map.entry("modules", 3),
             Map.entry("lessons", 3),
-            Map.entry("video_assets", 3),
+            Map.entry("video_assets", 5),
             Map.entry("articles", 3),
             Map.entry("lesson_articles", 0),
             Map.entry("user_progress", 2),

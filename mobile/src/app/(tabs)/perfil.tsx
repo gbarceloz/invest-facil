@@ -1,6 +1,7 @@
-﻿import { useEffect, useState } from "react";
-import { Alert as NativeAlert, Pressable, StyleSheet, View } from "react-native";
+import { useEffect, useState } from "react";
+import { Alert as NativeAlert, Image, Linking, Pressable, StyleSheet, View } from "react-native";
 import Constants from "expo-constants";
+import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -60,6 +61,7 @@ export default function ProfileScreen() {
   const [nameDraft, setNameDraft] = useState(profile?.name ?? "");
   const [savingName, setSavingName] = useState(false);
   const [resending, setResending] = useState(false);
+  const [avatarBusy, setAvatarBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [profileError, setProfileError] = useState<string | null>(null);
 
@@ -110,6 +112,73 @@ export default function ProfileScreen() {
       );
     } finally {
       setResending(false);
+    }
+  }
+
+  async function pickAvatar() {
+    if (avatarBusy) return;
+    setProfileError(null);
+    setNotice(null);
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) {
+      setProfileError("Permita o acesso às fotos para alterar o avatar.");
+      return;
+    }
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ["images"],
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.8,
+    });
+    if (result.canceled || !result.assets[0]) return;
+    const asset = result.assets[0];
+    const form = new FormData();
+    form.append("file", {
+      uri: asset.uri,
+      name: "avatar.jpg",
+      type: asset.mimeType ?? "image/jpeg",
+    } as unknown as Blob);
+    setAvatarBusy(true);
+    try {
+      const updated = await api.postForm<User>("/api/v1/users/me/avatar", form);
+      setUser(updated);
+      queryClient.setQueryData(queryKeys.profile, updated);
+      setNotice("Foto de perfil atualizada.");
+    } catch (err) {
+      setProfileError(
+        err instanceof ApiError ? err.message : "Não foi possível atualizar a foto.",
+      );
+    } finally {
+      setAvatarBusy(false);
+    }
+  }
+
+  function confirmRemoveAvatar() {
+    NativeAlert.alert("Remover foto de perfil?", "O avatar volta a usar suas iniciais.", [
+      { text: "Cancelar", style: "cancel" },
+      {
+        text: "Remover",
+        style: "destructive",
+        onPress: () => void removeAvatar(),
+      },
+    ]);
+  }
+
+  async function removeAvatar() {
+    setAvatarBusy(true);
+    setProfileError(null);
+    setNotice(null);
+    try {
+      const updated = await api.delete<User>("/api/v1/users/me/avatar");
+      setUser(updated);
+      queryClient.setQueryData(queryKeys.profile, updated);
+      setNotice("Foto de perfil removida.");
+    } catch (err) {
+      setProfileError(
+        err instanceof ApiError ? err.message : "Não foi possível remover a foto.",
+      );
+    } finally {
+      setAvatarBusy(false);
     }
   }
 
@@ -195,9 +264,13 @@ export default function ProfileScreen() {
           <Card>
             <View style={styles.profileHeader}>
               <View style={styles.avatar}>
-                <AppText variant="h2" color={palette.accent}>
-                  {initials(profile.name)}
-                </AppText>
+                {profile.avatarUrl ? (
+                  <Image source={{ uri: profile.avatarUrl }} style={styles.avatarImage} />
+                ) : (
+                  <AppText variant="h2" color={palette.accent}>
+                    {initials(profile.name)}
+                  </AppText>
+                )}
               </View>
               <View style={styles.identity}>
                 {editing ? (
@@ -272,6 +345,25 @@ export default function ProfileScreen() {
               <AppText variant="small" color={palette.textSecondary}>
                 {dateShort(profile.createdAt)}
               </AppText>
+            </View>
+
+            <View style={styles.avatarActions}>
+              <Button
+                label={avatarBusy ? "Enviando..." : "Alterar foto"}
+                variant="secondary"
+                size="sm"
+                onPress={() => void pickAvatar()}
+                loading={avatarBusy}
+              />
+              {profile.avatarUrl ? (
+                <Button
+                  label="Remover foto"
+                  variant="ghost"
+                  size="sm"
+                  onPress={confirmRemoveAvatar}
+                  disabled={avatarBusy}
+                />
+              ) : null}
             </View>
 
             {!profile.emailVerified ? (
@@ -449,6 +541,26 @@ export default function ProfileScreen() {
             </Card>
           </View>
 
+          <View>
+            <SectionTitle title="Legal" />
+            <Button
+              label="Termos de uso"
+              variant="secondary"
+              size="sm"
+              onPress={() => void Linking.openURL("https://invest-facil-beige.vercel.app/termos")}
+              fullWidth
+              style={styles.securityButton}
+            />
+            <Button
+              label="Política de privacidade"
+              variant="secondary"
+              size="sm"
+              onPress={() => void Linking.openURL("https://invest-facil-beige.vercel.app/privacidade")}
+              fullWidth
+              style={styles.securityButton}
+            />
+          </View>
+
           <Button
             label="Sair da conta"
             variant="danger"
@@ -583,6 +695,17 @@ const styles = StyleSheet.create({
     backgroundColor: palette.accentWash,
     alignItems: "center",
     justifyContent: "center",
+    overflow: "hidden",
+  },
+  avatarImage: {
+    width: "100%",
+    height: "100%",
+  },
+  avatarActions: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: spacing.xs,
+    marginTop: spacing.sm,
   },
   identity: {
     flex: 1,
