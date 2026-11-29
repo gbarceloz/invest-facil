@@ -276,7 +276,7 @@ public class PaperTradingService {
                 .orElseThrow(() -> BusinessException.badRequest("PAPER_UNKNOWN_ASSET",
                         "Ativo sem cotação confiável disponível."));
         return new Quote(asset.symbol(), asset.name(), asset.priceBrl(),
-                "BINANCE", response.updatedAt());
+                asset.source(), asset.quotedAt());
     }
 
     private record Quote(String symbol, String name, BigDecimal price,

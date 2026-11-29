@@ -342,7 +342,7 @@ export default function PaperTradingPage() {
                 </select>
                 {quote && (
                   <span className="mt-1 block text-[9px] text-neutral-600">
-                    {money(quote.priceBrl)} · {quote.change24hPercent.toFixed(2)}% em 24h · Fonte Binance
+                    {money(quote.priceBrl)} · {quote.change24hPercent.toFixed(2)}% em 24h · {quote.source}
                   </span>
                 )}
               </label>

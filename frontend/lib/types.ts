@@ -253,6 +253,8 @@ export interface MarketAsset {
   priceBrl: number;
   change24hPercent: number;
   volume24hBrl: number;
+  source: string;
+  quotedAt: string;
 }
 
 export interface MarketResponse {

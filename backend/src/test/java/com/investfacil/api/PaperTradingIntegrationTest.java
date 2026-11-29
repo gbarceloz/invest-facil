@@ -75,7 +75,7 @@ class PaperTradingIntegrationTest {
         when(market.assets()).thenReturn(new MarketDtos.MarketResponse(
                 List.of(new MarketDtos.AssetView("BTC", "Bitcoin",
                         new BigDecimal("100000.00"), new BigDecimal("1.20"),
-                        new BigDecimal("1000000000.00"))),
+                        new BigDecimal("1000000000.00"), "TEST", Instant.now())),
                 "FRESH", Instant.now(), "Teste"));
     }
 
