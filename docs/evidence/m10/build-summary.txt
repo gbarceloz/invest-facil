@@ -1,0 +1,30 @@
+﻿M10 — paper trading, renda fixa e 0.8.0 (29/11/2026)
+
+RESULTADO
+paper_trading=PASS (local, produção e AVD)
+renda_fixa=PASS (10/10 unitários + 2/2 integração + produção)
+observabilidade=PASS local/produção (métricas por rota; /actuator/metrics protegido)
+video_privado=BLOCKED (runbook e script prontos; sem Supabase auth)
+push=BLOCKED (runbook e eas.json prontos; sem EAS/Firebase/service account)
+celular_fisico=BLOCKED (ADB sem dispositivo; AVD usado)
+beta=PENDING (materiais prontos; conta/listing/teste físico pendentes)
+
+TESTES
+backend=108/108
+mobile=36/36
+frontend=44/44
+
+ARTEFATOS 0.8.0
+arm64=34475441|78280A95612FA950BE3C9B2EE51380464FCE747508AE3216D887D245D9A1ECD8
+universal=59007082|8654282840C3BBADA738F113EA156E1C52452DF8913CC54D6A8136FFD63364C7
+aab=41603931|0EA447B233A7C698DCD67B042DB37F781BDC30818C20C229456276FB6EBC079A
+
+VALIDACOES
+zipalign_p16=OK
+assinatura=CN=Invest Facil (APK e AAB)
+versionName=0.8.0 versionCode=8
+package=br.com.investfacil.app
+app_name=Invest Fácil
+cold_start=OK (AVD, sessão válida)
+fontes=embutidas via expo-font
+paper_fonte=MERCADO_BITCOIN (fallback BRL real)

@@ -20,7 +20,11 @@ Tamanhos e SHA-256 em `mobile/docs/evidence/m10/build-summary.txt`.
   resultado realizado/não realizado, histórico, reset e evolução.
 - Renda fixa revisada: dias corridos, IR por aporte, IOF, poupança pela regra
   própria e tratamento explícito de CDI/Selic/Tesouro/prefixado.
+- Fallback de cotação BRL (Mercado Bitcoin) quando Binance/câmbio estão
+  indisponíveis, com fonte e timestamp por ativo.
 - Observabilidade: métricas por rota e health/readiness; métricas protegidas.
+- Correção de abertura a frio: rota inicial `/` passa a redirecionar para o
+  dashboard em vez de cair em “página não existe”.
 - Correções de consistência entre website e Android.
 
 ## Antes de publicar

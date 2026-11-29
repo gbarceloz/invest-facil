@@ -45,7 +45,8 @@ Backend:
   (premissa explícita, não é série histórica de mercado);
 - reset zera posições e preserva o histórico.
 
-Testes: integração compra 0,1 BTC, venda parcial 0,05, duplicidade 409,
+Testes totais: **backend 108/108**, mobile **36/36**, frontend **44/44**.
+Integração: compra 0,1 BTC, venda parcial 0,05, venda total, duplicidade 409,
 venda acima da posição 400, saldo insuficiente 400 e isolamento entre
 usuários 404.
 
@@ -108,10 +109,40 @@ AVD `InvestFacil_Android` (Android 17, x86_64), APK universal 0.8.0:
 - capturas em `screens/`.
 
 **Ressalva:** o AVD não substitui aparelho físico. Push real continua sem
-prova. O APK usado no AVD foi gerado antes do ajuste final do rótulo de fonte;
-o artefato 0.8.0 final é regerado e revalidado após esse ajuste.
+prova. O APK 0.8.0 final já inclui o rótulo de fonte corrigido, as fontes
+embutidas e a correção de abertura a frio; foi reinstalado e revalidado no AVD.
 
 ## 6. Artefatos 0.8.0
 
-Preencher com tamanhos/hashes finais após o rebuild.
+| Artefato | Tamanho | SHA-256 |
+|---|---:|---|
+| `investfacil-m10-arm64-release.apk` | 34.475.441 B | `78280A95612FA950BE3C9B2EE51380464FCE747508AE3216D887D245D9A1ECD8` |
+| `investfacil-m10-universal-release.apk` | 59.007.082 B | `8654282840C3BBADA738F113EA156E1C52452DF8913CC54D6A8136FFD63364C7` |
+| `investfacil-m10-release.aab` | 41.603.931 B | `0EA447B233A7C698DCD67B042DB37F781BDC30818C20C229456276FB6EBC079A` |
+
+- `versionName=0.8.0`, `versionCode=8`, pacote `br.com.investfacil.app`.
+- `zipalign -P 16` e assinatura de upload verificados no APK e no AAB.
+- Fontes Plus Jakarta embutidas nativamente; nome do app corrigido para
+  `Invest Fácil`.
+- AVD: abertura a frio, dashboard, Perfil → Paper trading, compra, venda,
+  posição, histórico e fonte `MERCADO_BITCOIN` validados.
+
+
+
+## 7. Correção de abertura a frio (AVD)
+
+Foi reproduzido um bug real: com sessão válida, abrir o app após morte de
+processo caía em `+not-found`. Causa: o layout raiz retornava `null` até
+carregar fontes/sessão, então o Expo Router resolvia a URL inicial antes de o
+navegador montar. Correção:
+
+- o `Stack` passa a ser montado imediatamente (splash cobre o carregamento);
+- as fontes Plus Jakarta são embutidas nativamente via plugin `expo-font`,
+  eliminando o atraso de carregamento e o layout truncado na primeira pintura;
+- `unstable_settings.initialRouteName = "(tabs)"` ancora a pilha;
+- `+not-found` redireciona usuários autenticados para as abas como fallback.
+
+Validado no AVD: abertura a frio entra no dashboard, navegação por abas e
+Perfil → Paper trading funcionam. Também foi corrigido o nome corrompido do app
+em `app.json` (`Invest Fácil`).
 
