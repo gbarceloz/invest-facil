@@ -193,6 +193,10 @@ long paths por política administrativa.
   `artifacts/investfacil-m10-arm64-release.apk`,
   `artifacts/investfacil-m10-universal-release.apk`,
   `artifacts/investfacil-m10-release.aab`.
+- M11 (`0.9.0`, versionCode 9, vídeos reais + paridade + avatar):
+  `artifacts/investfacil-m11-arm64-release.apk`,
+  `artifacts/investfacil-m11-universal-release.apk`,
+  `artifacts/investfacil-m11-release.aab`.
 - O release usa HTTPS (`EXPO_PUBLIC_API_URL`), não permite cleartext e remove
   permissões de storage/system overlay. O debug mantém cleartext apenas para o
   backend local.

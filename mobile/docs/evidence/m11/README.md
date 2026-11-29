@@ -72,3 +72,23 @@ Avatar: upload nativo multipart (`UploadTask` do expo-file-system) confirmado
 no AVD com a mensagem "Foto de perfil atualizada". A URL relativa retornada
 pela API passou a ser resolvida contra `EXPO_PUBLIC_API_URL` no build final.
 Remoção de avatar usa `DELETE /api/v1/users/me/avatar`.
+
+## 5. Testes
+
+- Backend: **111/111** (inclui `PublicVideoCatalogTest` e RLS/Flyway V18).
+- Mobile: **36/36** + TypeScript sem erros.
+- Frontend: **44/44** + build Next.js.
+- AVD: vídeo real, pausa/seek nativos, conclusão, quiz 3/3, +80 XP,
+  retomada em 00:03, avatar multipart e cold start.
+
+## 6. Artefatos 0.9.0
+
+| Artefato | Bytes | SHA-256 |
+|---|---:|---|
+| arm64 APK | 34.729.200 | `362B129E59D6F908BC63B64EBC1D3DAFF21D845C9B6BF5445B3439650C9913B7` |
+| universal APK | 59.260.841 | `8158355C0582F64B489F4547546B8B536DFC41DF63B8010B919D8E88F6B327CC` |
+| AAB | 42.078.398 | `5EA14C56ECEF92B1640E3BE9A3A28B4EAC595653C3750B1A3BC322B3D0E8F5DE` |
+
+- `versionName=0.9.0`, `versionCode=9`, label `Invest Fácil`.
+- `zipalign -P 16` e assinatura de upload verificados no APK e no AAB.
+- Instalado e validado no AVD; o AAB não foi publicado na Play Store.

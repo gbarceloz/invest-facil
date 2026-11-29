@@ -1,0 +1,43 @@
+﻿M11 — mobile no repositório, vídeos reais e paridade (29/11/2026)
+
+REPOSITÓRIO
+mobile_versionado=sim (mobile/ em main)
+node_modules=ignorado
+android_ios_dist_artifacts=ignorados
+secrets=google-services.json, keystores e .env ignorados
+
+VÍDEOS
+catalogo=8 MP4s públicos Module 01 (Supabase Storage)
+endpoint=GET /api/v1/content/lessons/{slug}/video -> 200 EXTERNAL
+range=206 Partial Content
+player=expo-video com controles nativos
+player_real=OK no AVD (o-que-e-dinheiro-v12, 01:05)
+retomada=OK (00:03 salvo e restaurado)
+quiz_gate=OK (só liberou após fim do vídeo)
+fluxo=OK 3/3, +80 XP, aula concluída
+
+PARIDADE
+matriz=docs/mobile/FEATURE_PARITY.md
+avatar=OK (upload/remoção no AVD)
+google_login=BLOCKED (credenciais OAuth)
+push=BLOCKED (Firebase/EAS)
+video_privado=BLOCKED (Supabase service role)
+
+TESTES
+backend=111/111
+mobile=36/36
+frontend=44/44
+
+ARTEFATOS 0.9.0
+arm64=34729200|362B129E59D6F908BC63B64EBC1D3DAFF21D845C9B6BF5445B3439650C9913B7
+universal=59260841|8158355C0582F64B489F4547546B8B536DFC41DF63B8010B919D8E88F6B327CC
+aab=42078398|5EA14C56ECEF92B1640E3BE9A3A28B4EAC595653C3750B1A3BC322B3D0E8F5DE
+
+VALIDACOES
+versionName=0.9.0 versionCode=9
+package=br.com.investfacil.app
+app_label=Invest Fácil
+zipalign_p16=OK
+assinatura=CN=Invest Facil (APK e AAB)
+avd=InvestFacil_Android x86_64
+celular_fisico=BLOCKED
