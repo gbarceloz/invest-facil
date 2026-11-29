@@ -1,0 +1,34 @@
+M03 — resumo de build (25/11/2026)
+
+DEBUG
+BUILD SUCCESSFUL in 3m
+346 actionable tasks: 79 executed, 267 up-to-date
+APK: mobile/artifacts/investfacil-m03-debug.apk
+SIZE: 82792380 bytes
+SHA256: C043902B6A8A390AEA6E9D8219327880A5A120341032406548D3CC6055991075
+BUNDLE: ausente (carrega do Metro em 10.0.2.2:8083)
+
+RELEASE
+BUILD SUCCESSFUL in 4m 33s
+567 actionable tasks: 156 executed, 411 up-to-date
+APK: mobile/artifacts/investfacil-m03-release-test.apk
+SIZE: 35434239 bytes
+SHA256: C78B2E70BAB80342E9AE5FCEDBF602A30CA676C5B3939ECA21D9717009FC187D
+BUNDLE: assets/index.android.bundle = 4369172 bytes
+SIGNER: CN=Android Debug (V2), SHA-256 fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c
+PACKAGE: br.com.investfacil.app, versionName 0.1.0, versionCode 1
+SDK: min 24, target 36, compile 37
+NATIVE-CODE: x86_64
+
+VALIDACAO
+- npm run typecheck: PASS
+- npm test -- --runInBand: 5 suites, 24 testes, 0 falhas
+- Login real no AVD Android 16; SecureStore apos force-stop: PASS
+- Video nativo: 00:04/00:10 no debug; 00:05/00:10 no release
+- Aula 3 (+50 XP) e quiz 2/2 (+30 XP): 490 XP, 3/31 aulas, 5/7 conquistas
+- API e site: 490 XP, 3 missoes, 5/7, next inflacao-poder-de-compra
+- Release standalone sem Metro: login e dashboard 490 XP
+
+OBSERVACAO
+- MAX_PATH do Windows exigiu build em C:\IFM e staging CMake em C:/b.
+- Release de teste usa keystore debug, cleartext e apenas x86_64; nao e producao.

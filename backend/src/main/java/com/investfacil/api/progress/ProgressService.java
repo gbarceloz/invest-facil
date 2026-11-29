@@ -101,8 +101,12 @@ public class ProgressService {
         boolean quizPassed = best >= threshold;
         boolean completed = progress.existsByUserIdAndLessonId(userId, lessonId);
         int fichas = lives.balance(userId);
+        LessonVideoProgress state = video.findByUserIdAndLessonId(userId, lessonId)
+                .orElse(null);
         return new ProgressDtos.LessonStatus(completed, best, history.size(),
-                videoWatched, quizPassed, fichas > 0, fichas, lives.max(), threshold);
+                videoWatched, quizPassed, fichas > 0, fichas, lives.max(), threshold,
+                state == null ? 0 : state.getPositionSeconds(),
+                state == null ? null : state.getDurationSeconds());
     }
 
     @Transactional

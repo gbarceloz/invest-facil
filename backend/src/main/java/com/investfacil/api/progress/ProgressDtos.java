@@ -20,7 +20,8 @@ public final class ProgressDtos {
 
     public record LessonStatus(boolean completed, int bestQuizPercent, int attempts,
                                boolean videoWatched, boolean quizPassed, boolean canStartQuiz,
-                               int fichas, int fichasMax, int passPercent) {
+                               int fichas, int fichasMax, int passPercent,
+                               int videoPositionSeconds, Integer videoDurationSeconds) {
     }
 
     public record CategoryProgress(UUID id, String slug, String name, int totalLessons,

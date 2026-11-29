@@ -85,6 +85,8 @@ public class AppProperties {
         private String demoUrl = "";
         /** Limite alinhado ao plano gratuito do Supabase Storage (50 MB). */
         private long maxUploadBytes = 52_428_800L;
+        /** Registra o catálogo público do Módulo 01 em video_assets. */
+        private boolean publicCatalogEnabled = true;
     }
 
     @Getter

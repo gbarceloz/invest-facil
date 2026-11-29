@@ -1,0 +1,38 @@
+M09 — produção, renda fixa e beta (29/11/2026)
+
+RESULTADO
+video_real=BLOCKED (bucket público 200, mas video_assets/404 e Supabase auth ausente)
+push=BLOCKED (EAS/Firebase sem autenticação; entrega real não testada)
+renda_fixa=PASS (API publicada; CDI/CDB validados em produção)
+metas=PASS (M08 mantido)
+mobile=0.7.0 / versionCode 7
+observabilidade=PENDING (health/traceId/logs existentes; sem APM pago)
+paper_trading=PENDING
+celular_fisico=BLOCKED (ADB sem dispositivo; AVD usado)
+
+API
+openapi_production_paths=55
+fixed_income=/api/v1/simulator/fixed-income/calculate
+goals=/api/v1/goals
+
+ARTEFATOS
+arm64=34479401|EFE7741E6E7302AC763C93B432097D502A57F243641D1B89D59661E82CE0FF57
+universal=59011042|3646563D9B4C792BA2F0F87EE7D5E64A3DABF899231F3C24B658B028E72062A6
+aab=41606399|67B0768FA061258354E64C8E301C7DD291FB8B121F59CDD0A8BA22C35F618A33
+
+TESTES
+backend=97/97
+mobile=36/36
+frontend=43/43
+
+PRODUÇÃO
+renda_fixa_web=200
+cdi_100=1120.00 bruto/líquido, imposto 0
+cdb_12m=1120.00 bruto, imposto 24.00, custos 10.00, líquido 1086.00
+accounts_test=removidas
+
+BLOQUEIOS
+1. Supabase: autenticação/service role/bucket privado e registro dos vídeos.
+2. Firebase/EAS: autenticação, projeto Android, google-services e FCM service account no Render.
+3. Celular físico: cabo/porta/MTP/RSA.
+4. Play Store/beta: AAB pronto, listing/Data Safety/classificação/teste físico pendentes.

@@ -1,0 +1,51 @@
+M05 — produção e build final (28/11/2026)
+
+PRODUÇÃO
+backend=https://invest-facil.onrender.com
+health=200 UP (primeiro request pós-cold-start retornou 503)
+api_categories=200
+api_lesson=200
+api_docs=200 (41 paths)
+onboarding_estimate=200 (score 60, band ORGANIZANDO; nulls -> SEM_DADOS)
+onboarding_video_fichas=presentes no OpenAPI e nos schemas
+auth_google=presente
+auth_mobile_login=401 "Autenticação necessária" (rota ausente)
+auth_legacy_login=401 "E-mail ou senha inválidos" (rota presente)
+notifications=ausente do OpenAPI
+frontend=https://invest-facil-beige.vercel.app
+assetlinks=https://invest-facil-beige.vercel.app/.well-known/assetlinks.json = 200
+app_links_state=verified (M06)
+
+CONFIG MOBILE
+EXPO_PUBLIC_APP_ENV=production
+EXPO_PUBLIC_API_URL=https://invest-facil.onrender.com
+APP_LINK_HOST=invest-facil-beige.vercel.app
+prebuild=executado com APP_LINK_HOST (autoVerify/host/pathPrefix incluindo /comecar)
+versionName=0.4.0 versionCode=4 targetSdk=36 minSdk=24
+ABIs=arm64-v8a,x86_64
+
+ARTEFATOS
+universal APK: 58982662 bytes
+SHA256 217254666F5D3F0658BB62BCDFB93967B92AFACF7BEC470720E2FE161A3FC62A
+arm64 APK: 34451021 bytes
+SHA256 87FFDF5A0BA4DFC7657FA49FD5B3525757651EB9BE1787F3A6115F7DFCD9A209
+AAB: 41591710 bytes
+SHA256 3DB5C4FCBA30DE2842D7060E14C8E4C998EE4EFA8D3E4E2187F7E790AE1A7F01
+assinatura: CN=Invest Facil, upload SHA256 80:F0:AE:C5:02:20:9B:14:EC:A7:81:82:47:FA:7C:67:08:5F:E1:6C:EA:E5:8C:F9:80:5F:F1:D9:6A:AB:FA:55
+zipalign -P 16: Verification successful
+
+TESTES
+mobile typecheck: PASS
+mobile Jest: 35/35 (7 suítes)
+backend Maven: 65/65 (M04)
+frontend Vitest: 12/12
+produção: health/API 200; onboarding estimate 200; login inválido no AVD mostrou erro do backend real; fallback legado 401 validado
+performance: cold start 958 ms (inicial) e 1.987 ms (build final, AVD sob carga); PSS idle 93.406 KB
+
+BLOQUEIOS HUMANOS
+1. Deploy dos endpoints mobile de sessão/notificações (renumerar V8 de push).
+2. Publicar assetlinks na Vercel.
+3. Firebase/EAS e credenciais de push.
+4. Service role key/bucket privado para vídeo assinado remoto.
+5. Smartphone ARM64 físico.
+6. Conta de teste para validação autenticada em produção.

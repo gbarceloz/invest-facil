@@ -118,6 +118,7 @@ app:
   videos:
     demo-url: ${VIDEO_DEMO_URL:}
     max-upload-bytes: ${VIDEO_MAX_UPLOAD_BYTES:52428800}
+    public-catalog-enabled: ${VIDEO_PUBLIC_CATALOG_ENABLED:true}
 
   demo:
     enabled: ${APP_DEMO_ENABLED:false}

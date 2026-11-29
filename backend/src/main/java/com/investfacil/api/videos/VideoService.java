@@ -53,6 +53,12 @@ public class VideoService {
             }
             throw BusinessException.notFound("Esta aula ainda não possui vídeo publicado.");
         }
+        // Catálogo público tem prioridade: é uma URL real, estável e sem
+        // assinatura; nunca deve ser substituída por um path privado vazio.
+        if (asset.getExternalUrl() != null && !asset.getExternalUrl().isBlank()) {
+            return new VideoDtos.VideoView(lessonId, asset.getExternalUrl(),
+                    asset.getMime(), asset.getDurationSeconds(), "EXTERNAL");
+        }
         if (storage.isConfigured()) {
             try {
                 String url = storage.signedUrl(asset.getStoragePath(),
