@@ -98,3 +98,17 @@ consulta `GET /api/v1/content/lessons/{slug}/video` como fallback. Um teste de
 contrato compara as revisões do website com `PublicVideoCatalog` e falha o CI
 quando o backend não espelha a mesma mídia. Assim o Android recebe a mesma
 referência sem duplicar URLs no cliente.
+
+## 7. Produção final (29/11/2026)
+
+- Backend Render: **UP**, OpenAPI **59 paths**, schema
+  `FixedIncomePoint` separado de `Point`.
+- Os **8** endpoints de vídeo respondem 200 com as revisões atuais, incluindo
+  `o-que-e-poder-de-compra-v2.mp4` (67 s).
+- Paper trading: carteira do AVD persiste (`paper_portfolios=1`).
+- Renda fixa: CDI 100% / 12 meses / 12% a.a. continua **R$ 1.120,00**,
+  prazo 365 dias.
+- Website: `/app/aprender/aula/o-que-e-dinheiro` 200; bundle de produção
+  contém a revisão `v2` da aula 06 e o player web reproduziu o MP4 `v12`
+  (`duration=65.292`, `readyState=4`).
+- App Links: `/.well-known/assetlinks.json` 200.
