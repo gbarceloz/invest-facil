@@ -46,7 +46,7 @@ const EXTERNAL_VIDEO_REVISION: Record<string, string> = {
   "como-o-dinheiro-surgiu": "v2",
   "o-que-e-inflacao": "v5",
   "por-que-100-hoje-nao-vale-o-mesmo-no-futuro": "v3",
-  "o-que-e-poder-de-compra": "v1",
+  "o-que-e-poder-de-compra": "v2",
 };
 
 /**
