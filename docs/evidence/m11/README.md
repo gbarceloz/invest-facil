@@ -1,7 +1,7 @@
 # Evidências M11 — mobile no repositório, paridade e vídeos reais
 
 **Data:** 29/11/2026
-**Commit de integração:** `bffe028`
+**Integração inicial:** `bffe028` · **estado validado:** `82d94c3`
 **Versão Android:** 0.9.0 (versionCode 9)
 
 ## 1. Mobile versionado no repositório principal
@@ -24,11 +24,11 @@ confirmadas no bundle de produção.
 |---|---|---:|---:|
 | o-que-e-dinheiro | `o-que-e-dinheiro-v12.mp4` | 12.105.877 | 65,292 s |
 | por-que-o-dinheiro-tem-valor | `por-que-o-dinheiro-tem-valor-v4.mp4` | 13.512.432 | 68,376 s |
-| como-o-dinheiro-surgiu | `como-o-dinheiro-surgiu-v2.mp4` | 17.121.233 | 80,100 s |
+| como-o-dinheiro-surgiu | `como-o-dinheiro-surgiu-v3.mp4` | 18.595.171 | 82,000 s |
 | o-que-e-inflacao | `o-que-e-inflacao-v5.mp4` | 13.214.825 | 73,600 s |
 | por-que-100-hoje-nao-vale-o-mesmo-no-futuro | `por-que-100-hoje-nao-vale-o-mesmo-no-futuro-v3.mp4` | 12.806.468 | 64,633 s |
-| o-que-e-poder-de-compra | `o-que-e-poder-de-compra-v2.mp4` | 18.672.939 | 67,333 s |
-| o-que-sao-juros | `o-que-sao-juros.mp4` | 15.076.450 | 74,200 s |
+| o-que-e-poder-de-compra | `o-que-e-poder-de-compra-v3.mp4` | 15.622.003 | 67,333 s |
+| o-que-sao-juros | `o-que-sao-juros-v1.mp4` | 16.680.098 | 70,000 s |
 | juros-simples-vs-compostos | `juros-simples-vs-compostos.mp4` | 17.824.724 | 86,800 s |
 
 Todos os 8 MP4s, posters `.jpg` e legendas `.vtt` responderam HTTP 200.
@@ -104,7 +104,7 @@ referência sem duplicar URLs no cliente.
 - Backend Render: **UP**, OpenAPI **59 paths**, schema
   `FixedIncomePoint` separado de `Point`.
 - Os **8** endpoints de vídeo respondem 200 com as revisões atuais, incluindo
-  `o-que-e-poder-de-compra-v2.mp4` (67 s).
+  `o-que-e-poder-de-compra-v3.mp4` e `o-que-sao-juros-v1.mp4`.
 - Paper trading: carteira do AVD persiste (`paper_portfolios=1`).
 - Renda fixa: CDI 100% / 12 meses / 12% a.a. continua **R$ 1.120,00**,
   prazo 365 dias.
