@@ -46,11 +46,11 @@ Conta descartável criada via API, usada e excluída ao final:
 | Item | Valor |
 |---|---|
 | AAB | `mobile/artifacts/investfacil-m13-release.aab` |
-| AAB bytes | 42.088.109 |
-| AAB SHA-256 | `C30755548B9830673233201AE725338DB779F61E13136022707D4B5BC113068E` |
+| AAB bytes | 42.088.341 |
+| AAB SHA-256 | `666F06F00D5B16EEB540928ED0383A9B2024F17D6B714258E7543C9799B34AC1` |
 | Universal APK | `mobile/artifacts/investfacil-m13-universal-release.apk` |
-| Universal bytes | 59.290.641 |
-| Universal SHA-256 | `E5908839FB6A671B66A433F104FFF58A04D4D4E905139C71B11D512F845A557F` |
+| Universal bytes | 59.291.029 |
+| Universal SHA-256 | `63D0751230DF2849544DB19E72551CE6ACD3469FD8CAC49AA7B8DAD05BD5DB08` |
 | Versão | 1.1.0 / 11 |
 | targetSdk / minSdk | 36 / 24 |
 | Assinatura | CN=Invest Facil; SHA-256 `80:F0:AE:...:FA:55` |

@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
+import { useQueryClient } from "@tanstack/react-query";
 import { Flame, Sparkles } from "lucide-react-native";
 import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
@@ -21,12 +22,14 @@ import {
   useProgressSummary,
 } from "@/features/dashboard/queries";
 import { useAuthStore } from "@/stores/auth-store";
+import { api } from "@/services/api/client";
 import { palette, spacing } from "@/theme";
 import { dateLong, dayCount, firstName, money } from "@/utils/format";
 import type { LearningDashboard } from "@/types/api";
 
 export default function DashboardScreen() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const user = useAuthStore((state) => state.user);
   const gamificationQuery = useGamification();
   const progressQuery = useProgressSummary();
@@ -118,6 +121,16 @@ export default function DashboardScreen() {
                 const path = kind === "BUDGET_LAB" ? "/labs/orcamento" : "/labs/reserva";
                 router.push({ pathname: path, params: { lesson, exercise } } as never);
               }}
+              onSnooze={(key) => {
+                void api
+                  .post(`/api/v1/learning/recommendations/${encodeURIComponent(key)}/snooze`, {
+                    days: 7,
+                  })
+                  .then(() => queryClient.invalidateQueries({ queryKey: ["learning"] }))
+                  .catch(() => {
+                    // A recomendação continua visível.
+                  });
+              }}
             />
           ) : null}
 
@@ -200,10 +213,12 @@ function LearningCard({
   data,
   onOpen,
   onOpenPractice,
+  onSnooze,
 }: {
   data: LearningDashboard;
   onOpen: (slug: string) => void;
   onOpenPractice: (kind: string, lesson: string, exercise: string) => void;
+  onSnooze: (key: string) => void;
 }) {
   const activity = data.nextActivity;
   const practice = data.practice;
@@ -249,16 +264,27 @@ function LearningCard({
             REVISÕES
           </AppText>
           {data.reviews.slice(0, 2).map((review) => (
-            <Pressable
-              key={review.key}
-              accessibilityRole="button"
-              onPress={() => onOpen(review.lessonSlug)}
-              style={styles.reviewChip}
-            >
-              <AppText variant="caption" color={palette.textSecondary}>
-                {review.label} · {review.masteryPercent}%
-              </AppText>
-            </Pressable>
+            <View key={review.key} style={styles.reviewLine}>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => onOpen(review.lessonSlug)}
+                style={styles.reviewChip}
+              >
+                <AppText variant="caption" color={palette.textSecondary}>
+                  {review.label} · {review.masteryPercent}%
+                </AppText>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Adiar revisão de ${review.label}`}
+                onPress={() => onSnooze(review.key)}
+                hitSlop={6}
+              >
+                <AppText variant="caption" color={palette.textMuted} style={styles.snooze}>
+                  adiar
+                </AppText>
+              </Pressable>
+            </View>
           ))}
         </View>
       ) : null}
@@ -354,6 +380,16 @@ const styles = StyleSheet.create({
   },
   reviewChip: {
     paddingVertical: 2,
+  },
+  reviewLine: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: spacing.xs,
+  },
+  snooze: {
+    fontSize: 9,
+    textDecorationLine: "underline",
   },
 });
 

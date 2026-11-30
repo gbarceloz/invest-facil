@@ -77,7 +77,7 @@ Estados: **NATIVO E COMPLETO**, **EXISTE MAS PRECISA DE ADAPTAÇÃO**,
 | Aulas textuais com quiz e prática | Sim | Sim | — | **NATIVO E COMPLETO** — Módulo 02 |
 | Atividades práticas (reflexão, orçamento, reserva) | Sim | Sim | — | **NATIVO E COMPLETO** — conclusão idempotente e XP |
 | Histórico e domínio de conceitos | Sim | Sim | — | **NATIVO E COMPLETO** — dashboard educacional |
-| Recomendação de revisão e adiamento | Sim | Parcial | — | **PARCIAL** — app exibe recomendação; adiar é feito no website |
+| Recomendação de revisão e adiamento | Sim | Sim | — | **NATIVO E COMPLETO** — app exibe e adia por 7 dias |
 | Laboratório de orçamento | Sim (`/app/labs/orcamento`) | Sim (`/labs/orcamento`) | — | **NATIVO E COMPLETO** |
 | Laboratório de reserva | Sim (`/app/labs/reserva`) | Sim (`/labs/reserva`) | — | **NATIVO E COMPLETO** — cria meta via API existente |
 
