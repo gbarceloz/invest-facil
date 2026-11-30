@@ -13,6 +13,10 @@ describe("deep links", () => {
       "/modulo/primeiros-passos",
     );
     expect(parseIncomingUrl("investfacil://biblioteca/ipca")).toBe("/biblioteca/ipca");
+    expect(parseIncomingUrl("investfacil://metas")).toBe("/metas");
+    expect(parseIncomingUrl("investfacil://paper")).toBe("/paper");
+    expect(parseIncomingUrl("investfacil://renda-fixa")).toBe("/renda-fixa");
+    expect(parseIncomingUrl("investfacil://excluir-conta")).toBe("/excluir-conta");
   });
 
   it("preserves token query parameters for auth flows", () => {
@@ -45,6 +49,11 @@ describe("deep links", () => {
     expect(
       redirectSystemPath({ path: "/app/biblioteca/ipca", initial: true }),
     ).toBe("/biblioteca/ipca");
+    expect(redirectSystemPath({ path: "/app/metas", initial: true })).toBe("/metas");
+    expect(redirectSystemPath({ path: "/app/paper", initial: true })).toBe("/paper");
+    expect(redirectSystemPath({ path: "/app/renda-fixa", initial: true })).toBe(
+      "/renda-fixa",
+    );
     expect(redirectSystemPath({ path: "/entrar", initial: false })).toBe("/entrar");
     expect(redirectSystemPath({ path: "/comecar", initial: true })).toBe("/comecar");
     expect(redirectSystemPath({ path: "/admin", initial: true })).toBe("/+not-found");

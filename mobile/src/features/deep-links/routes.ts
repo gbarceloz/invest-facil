@@ -19,6 +19,10 @@ const ALLOWED_PREFIXES = [
   "/aprender",
   "/perfil",
   "/notificacoes",
+  "/metas",
+  "/paper",
+  "/renda-fixa",
+  "/excluir-conta",
   "/comecar",
 ] as const;
 
@@ -44,6 +48,11 @@ function mapSitePath(pathname: string): string {
   if (pathname === "/app/perfil" || pathname === "/app/perfil/") return "/perfil";
   if (pathname === "/app/progresso" || pathname === "/app/progresso/") return "/progresso";
   if (pathname === "/app/simulador" || pathname === "/app/simulador/") return "/simulador";
+  if (pathname === "/app/metas" || pathname === "/app/metas/") return "/metas";
+  if (pathname === "/app/paper" || pathname === "/app/paper/") return "/paper";
+  if (pathname === "/app/renda-fixa" || pathname === "/app/renda-fixa/") return "/renda-fixa";
+  if (pathname === "/app/excluir-conta" || pathname === "/app/excluir-conta/") return "/excluir-conta";
+  if (pathname === "/app/mercado-financeiro" || pathname === "/app/mercado-financeiro/") return "/aprender";
   if (pathname === "/app/bitcoin" || pathname === "/app/bitcoin/") return "/bitcoin";
   return pathname;
 }

@@ -2,7 +2,7 @@
   "expo": {
     "name": "Invest Fácil",
     "slug": "invest-facil",
-    "version": "0.9.0",
+    "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/brand/icon.png",
     "scheme": "investfacil",
@@ -14,12 +14,14 @@
     },
     "android": {
       "package": "br.com.investfacil.app",
-      "versionCode": 9,
+      "versionCode": 10,
       "allowBackup": false,
       "blockedPermissions": [
         "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.READ_EXTERNAL_STORAGE",
-        "android.permission.WRITE_EXTERNAL_STORAGE"
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO"
       ],
       "adaptiveIcon": {
         "backgroundColor": "#090909",
@@ -39,7 +41,9 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "A Invest Fácil usa sua foto para personalizar o perfil."
+          "photosPermission": "A Invest Fácil usa sua foto para personalizar o perfil.",
+          "cameraPermission": false,
+          "microphonePermission": false
         }
       ],
       [
