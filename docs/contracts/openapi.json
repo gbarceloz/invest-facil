@@ -92,6 +92,50 @@
         }
       }
     },
+    "/api/v1/fina/preferences" : {
+      "get" : {
+        "tags" : [ "fina-controller" ],
+        "operationId" : "preferences_1",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PreferencesView"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "fina-controller" ],
+        "operationId" : "updatePreferences_1",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdatePreferencesRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PreferencesView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/users/me/avatar" : {
       "post" : {
         "tags" : [ "user-avatar-controller" ],
@@ -861,6 +905,128 @@
         }
       }
     },
+    "/api/v1/fina/insights/{id}/read" : {
+      "post" : {
+        "tags" : [ "fina-controller" ],
+        "operationId" : "markRead",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/InsightView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fina/insights/{id}/dismiss" : {
+      "post" : {
+        "tags" : [ "fina-controller" ],
+        "operationId" : "dismiss",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/InsightView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fina/insights/refresh" : {
+      "post" : {
+        "tags" : [ "fina-controller" ],
+        "operationId" : "refresh",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RefreshResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fina/insights/read-all" : {
+      "post" : {
+        "tags" : [ "fina-controller" ],
+        "operationId" : "markAllRead",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : {
+                    "type" : "integer",
+                    "format" : "int32"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fina/chat" : {
+      "post" : {
+        "tags" : [ "fina-controller" ],
+        "operationId" : "send",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ChatRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ChatResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/auth/verify-email" : {
       "post" : {
         "tags" : [ "auth-controller" ],
@@ -976,7 +1142,7 @@
     "/api/v1/auth/refresh" : {
       "post" : {
         "tags" : [ "auth-controller" ],
-        "operationId" : "refresh",
+        "operationId" : "refresh_1",
         "responses" : {
           "200" : {
             "description" : "OK",
@@ -1710,6 +1876,129 @@
         }
       }
     },
+    "/api/v1/fina/status" : {
+      "get" : {
+        "tags" : [ "fina-controller" ],
+        "operationId" : "status_1",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StatusView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fina/overview" : {
+      "get" : {
+        "tags" : [ "fina-controller" ],
+        "operationId" : "overview",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Overview"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fina/insights" : {
+      "get" : {
+        "tags" : [ "fina-controller" ],
+        "operationId" : "insights",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/InsightView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fina/conversations" : {
+      "get" : {
+        "tags" : [ "fina-controller" ],
+        "operationId" : "conversations",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ConversationView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fina/conversations/{id}" : {
+      "get" : {
+        "tags" : [ "fina-controller" ],
+        "operationId" : "conversation",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ConversationDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "fina-controller" ],
+        "operationId" : "deleteConversation",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
     "/api/v1/content/search" : {
       "get" : {
         "tags" : [ "content-controller" ],
@@ -1995,7 +2284,7 @@
     "/api/v1/admin/analytics/overview" : {
       "get" : {
         "tags" : [ "analytics-controller" ],
-        "operationId" : "overview",
+        "operationId" : "overview_1",
         "responses" : {
           "200" : {
             "description" : "OK",
@@ -3531,6 +3820,115 @@
         },
         "required" : [ "amount", "kind" ]
       },
+      "InsightView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kind" : {
+            "type" : "string"
+          },
+          "severity" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "body" : {
+            "type" : "string"
+          },
+          "evidence" : {
+            "type" : "object",
+            "additionalProperties" : { }
+          },
+          "generatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "readAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "status" : {
+            "type" : "string"
+          }
+        }
+      },
+      "RefreshResponse" : {
+        "type" : "object",
+        "properties" : {
+          "insights" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/InsightView"
+            }
+          },
+          "unreadInsights" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "ChatRequest" : {
+        "type" : "object",
+        "properties" : {
+          "message" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "conversationId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "message" ]
+      },
+      "ChatResponse" : {
+        "type" : "object",
+        "properties" : {
+          "conversationId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "userMessage" : {
+            "$ref" : "#/components/schemas/MessageView"
+          },
+          "message" : {
+            "$ref" : "#/components/schemas/MessageView"
+          },
+          "usedLlm" : {
+            "type" : "boolean"
+          },
+          "intent" : {
+            "type" : "string"
+          },
+          "redirected" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "MessageView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "role" : {
+            "type" : "string"
+          },
+          "content" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
       "VerifyEmailRequest" : {
         "type" : "object",
         "properties" : {
@@ -4754,6 +5152,281 @@
           },
           "timezone" : {
             "type" : "string"
+          }
+        }
+      },
+      "StatusView" : {
+        "type" : "object",
+        "properties" : {
+          "enabled" : {
+            "type" : "boolean"
+          },
+          "aiConfigured" : {
+            "type" : "boolean"
+          },
+          "model" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ConversationView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "messageCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "GoalBrief" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "category" : {
+            "type" : "string"
+          },
+          "targetAmount" : {
+            "type" : "number"
+          },
+          "currentAmount" : {
+            "type" : "number"
+          },
+          "progressPercent" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "targetDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "projectedCompletionDate" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }
+      },
+      "GoalsView" : {
+        "type" : "object",
+        "properties" : {
+          "total" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "active" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "completed" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "targetAmount" : {
+            "type" : "number"
+          },
+          "currentAmount" : {
+            "type" : "number"
+          },
+          "progressPercent" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "contributions90d" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "contributed90d" : {
+            "type" : "number"
+          },
+          "contributionMonths90d" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "lastContributionAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "consistent" : {
+            "type" : "boolean"
+          },
+          "projectionBasis" : {
+            "type" : "string"
+          },
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/GoalBrief"
+            }
+          }
+        }
+      },
+      "LearningView" : {
+        "type" : "object",
+        "properties" : {
+          "totalLessons" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "completedLessons" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "percent" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "nextLessonTitle" : {
+            "type" : "string"
+          },
+          "nextLessonSlug" : {
+            "type" : "string"
+          },
+          "mastered" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "learning" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "needsReview" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "Overview" : {
+        "type" : "object",
+        "properties" : {
+          "profile" : {
+            "$ref" : "#/components/schemas/ProfileView"
+          },
+          "goals" : {
+            "$ref" : "#/components/schemas/GoalsView"
+          },
+          "paper" : {
+            "$ref" : "#/components/schemas/PaperView"
+          },
+          "learning" : {
+            "$ref" : "#/components/schemas/LearningView"
+          },
+          "insights" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/InsightView"
+            }
+          },
+          "unreadInsights" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "conversations" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ConversationView"
+            }
+          },
+          "preferences" : {
+            "$ref" : "#/components/schemas/PreferencesView"
+          },
+          "disclaimer" : {
+            "type" : "string"
+          },
+          "generatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "PaperView" : {
+        "type" : "object",
+        "properties" : {
+          "portfolios" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "positions" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "cash" : {
+            "type" : "number"
+          },
+          "investedAtCost" : {
+            "type" : "number"
+          },
+          "equityAtCost" : {
+            "type" : "number"
+          },
+          "topSymbol" : {
+            "type" : "string"
+          },
+          "topPercent" : {
+            "type" : "number"
+          },
+          "orders90d" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "buys90d" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "sells90d" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "buysAfterRise" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "sellsAfterDrop" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "lastOrderAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "basis" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ConversationDetail" : {
+        "type" : "object",
+        "properties" : {
+          "conversation" : {
+            "$ref" : "#/components/schemas/ConversationView"
+          },
+          "messages" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MessageView"
+            }
           }
         }
       },
