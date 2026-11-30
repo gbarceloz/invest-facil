@@ -149,7 +149,7 @@ test.describe("Jornada B — vídeo, quiz e fichas do Módulo 01", () => {
     });
 
     await page.goto(`/app/aprender/aula/${LESSON_SLUG}`);
-    await expect(page.getByRole("heading", { name: "O que é dinheiro?" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "O que é dinheiro?" }).first()).toBeVisible();
     // Com o asset local publicado o player aparece; em ambiente sem o arquivo,
     // o componente cai no placeholder editorial.
     await expect(
