@@ -40,12 +40,18 @@ public class FinaInsightService {
 
     @Transactional
     public List<FinaDtos.InsightView> refresh(UUID userId, boolean allowPush) {
+        return refresh(userId, allowPush, FinaInsightPeriod.MONTHLY);
+    }
+
+    @Transactional
+    public List<FinaDtos.InsightView> refresh(UUID userId, boolean allowPush,
+                                              FinaInsightPeriod period) {
         FinaPreference preference = preferences.getOrCreate(userId);
-        if (!preference.isProactiveInsights() || "OFF".equals(preference.getFrequency())) {
+        if (!preference.isProactiveInsights()) {
             return list(userId);
         }
         FinaContext context = contextService.build(userId);
-        List<FinaInsightDraft> drafts = analysis.analyze(context);
+        List<FinaInsightDraft> drafts = analysis.analyze(context, period);
         List<FinaInsight> created = new ArrayList<>();
         for (FinaInsightDraft draft : drafts) {
             if (insights.existsByUserIdAndDedupeKey(userId, draft.dedupeKey())) {
@@ -70,8 +76,9 @@ public class FinaInsightService {
             }
         }
 
-        if (allowPush && preference.isPushEnabled() && !created.isEmpty()) {
-            maybePush(userId, preference, created);
+        if (allowPush && period != FinaInsightPeriod.DAILY
+                && preference.isPushEnabled() && !created.isEmpty()) {
+            maybePush(userId, created);
         }
         return list(userId);
     }
@@ -122,10 +129,8 @@ public class FinaInsightService {
         return view(insight);
     }
 
-    private void maybePush(UUID userId, FinaPreference preference,
-                           List<FinaInsight> created) {
-        int windowDays = "DAILY".equals(preference.getFrequency()) ? 1 : 7;
-        Instant since = Instant.now().minus(windowDays, ChronoUnit.DAYS);
+    private void maybePush(UUID userId, List<FinaInsight> created) {
+        Instant since = Instant.now().minus(7, ChronoUnit.DAYS);
         long pushed = insights.countByUserIdAndPushedAtIsNotNullAndGeneratedAtAfter(userId, since);
         int max = Math.max(1, properties.getFina().getMaxInsightsPerWeek());
         if (pushed >= max) return;

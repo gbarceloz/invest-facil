@@ -9,6 +9,7 @@ import com.investfacil.api.onboarding.OnboardingDtos;
 import com.investfacil.api.onboarding.OnboardingService;
 import com.investfacil.api.paper.PaperDtos;
 import com.investfacil.api.paper.PaperTradingService;
+import com.investfacil.api.users.User;
 import com.investfacil.api.users.UserService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -45,29 +46,41 @@ public class FinaContextService {
 
     @Transactional(readOnly = true)
     public FinaContext build(UUID userId) {
-        String name = users.require(userId).getName();
+        User user = users.require(userId);
+        String name = user.getName();
+        Instant memberSince = user.getCreatedAt() == null ? Instant.now() : user.getCreatedAt();
         OnboardingDtos.ProfileView profile = onboarding.get(userId);
         GoalDtos.GoalSummary summary = goals.summary(userId);
         List<GoalDtos.GoalView> goalList = goals.list(userId);
-        List<GoalDtos.GoalEntryView> entries = goals.recentEntries(userId);
-        PaperDtos.InsightsSnapshot paperSnapshot = paper.insightsSnapshot(userId);
+        List<GoalDtos.GoalEntryView> entries = goals.allEntries(userId);
         LearningDtos.LearningDashboard dashboard = safeDashboard(userId);
 
         Instant now = Instant.now();
-        Instant since = now.minus(90, ChronoUnit.DAYS);
-        List<GoalDtos.GoalEntryView> contributions = entries.stream()
+        Instant since90 = now.minus(90, ChronoUnit.DAYS);
+        int daysSinceJoin = (int) Math.max(0,
+                ChronoUnit.DAYS.between(memberSince, now));
+
+        List<GoalDtos.GoalEntryView> allContributions = entries.stream()
                 .filter(entry -> entry.kind() == GoalTypes.EntryKind.CONTRIBUTION)
-                .filter(entry -> entry.occurredAt().isAfter(since))
                 .toList();
-        BigDecimal contributed = contributions.stream()
+        List<GoalDtos.GoalEntryView> recentContributions = allContributions.stream()
+                .filter(entry -> entry.occurredAt().isAfter(since90))
+                .toList();
+        BigDecimal contributedTotal = allContributions.stream()
                 .map(GoalDtos.GoalEntryView::amount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
-        int months = (int) contributions.stream()
+        BigDecimal contributed90d = recentContributions.stream()
+                .map(GoalDtos.GoalEntryView::amount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        int contributionMonthsTotal = (int) allContributions.stream()
                 .map(entry -> YearMonth.from(entry.occurredAt().atZone(ZoneOffset.UTC)))
                 .distinct()
                 .count();
-        Instant lastContribution = entries.stream()
-                .filter(entry -> entry.kind() == GoalTypes.EntryKind.CONTRIBUTION)
+        int contributionMonths90d = (int) recentContributions.stream()
+                .map(entry -> YearMonth.from(entry.occurredAt().atZone(ZoneOffset.UTC)))
+                .distinct()
+                .count();
+        Instant lastContribution = allContributions.stream()
                 .map(GoalDtos.GoalEntryView::occurredAt)
                 .max(Instant::compareTo)
                 .orElse(null);
@@ -113,18 +126,24 @@ public class FinaContextService {
 
         FinaContext.Goals goalsView = new FinaContext.Goals(summary.total(),
                 summary.active(), summary.completed(), summary.targetAmount(),
-                summary.currentAmount(), summary.progressPercent(), contributions.size(),
-                contributed, months, lastContribution,
-                contributions.size() >= 3 && months >= 2, projectionBasis, goalItems);
+                summary.currentAmount(), summary.progressPercent(),
+                recentContributions.size(), contributed90d, contributionMonths90d,
+                lastContribution,
+                allContributions.size() >= 3 && contributionMonthsTotal >= 2,
+                projectionBasis, goalItems,
+                allContributions.size(), contributedTotal, contributionMonthsTotal);
 
+        PaperDtos.InsightsSnapshot paperTotal = paper.insightsSnapshot(userId, Instant.EPOCH);
+        PaperDtos.InsightsSnapshot paperRecent = paper.insightsSnapshot(userId, since90);
         FinaContext.Paper paperView = new FinaContext.Paper(
-                paperSnapshot.portfolios(), paperSnapshot.positions(),
-                paperSnapshot.cash(), paperSnapshot.investedAtCost(),
-                paperSnapshot.equityAtCost(), paperSnapshot.topSymbol(),
-                paperSnapshot.topPercent(), paperSnapshot.orders90d(),
-                paperSnapshot.buys90d(), paperSnapshot.sells90d(),
-                paperSnapshot.buysAfterRise(), paperSnapshot.sellsAfterDrop(),
-                paperSnapshot.lastOrderAt(), paperSnapshot.basis());
+                paperTotal.portfolios(), paperTotal.positions(),
+                paperTotal.cash(), paperTotal.investedAtCost(),
+                paperTotal.equityAtCost(), paperTotal.topSymbol(),
+                paperTotal.topPercent(), paperRecent.orders90d(),
+                paperRecent.buys90d(), paperRecent.sells90d(),
+                paperRecent.buysAfterRise(), paperRecent.sellsAfterDrop(),
+                paperTotal.lastOrderAt(), paperTotal.basis(),
+                paperTotal.orders90d(), paperTotal.buys90d(), paperTotal.sells90d());
 
         LearningDtos.TrackProgress track = dashboard == null ? null : dashboard.track();
         LearningDtos.MasterySummary mastery = dashboard == null ? null : dashboard.mastery();
@@ -149,7 +168,7 @@ public class FinaContextService {
                 .toList();
 
         return new FinaContext(userId, name, profileView, goalsView, paperView,
-                learningView, recent);
+                learningView, recent, memberSince, daysSinceJoin);
     }
 
     private LearningDtos.LearningDashboard safeDashboard(UUID userId) {

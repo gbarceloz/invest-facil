@@ -142,6 +142,17 @@ public class GoalService {
                 .toList();
     }
 
+    /**
+     * Histórico completo de aportes/saques do usuário. A Fina usa para calcular
+     * a leitura "desde que entrou", sem o limite de 200 do feed da tela de metas.
+     */
+    @Transactional(readOnly = true)
+    public List<GoalEntryView> allEntries(UUID userId) {
+        return entries.findByUserIdOrderByOccurredAtDesc(userId).stream()
+                .map(this::entryView)
+                .toList();
+    }
+
     @Transactional(readOnly = true)
     public GoalSummary summary(UUID userId) {        List<GoalView> all = list(userId);
         if (all.isEmpty()) {

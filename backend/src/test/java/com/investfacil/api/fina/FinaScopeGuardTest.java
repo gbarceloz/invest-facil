@@ -23,7 +23,7 @@ class FinaScopeGuardTest {
         FinaScopeGuard.Decision war = guard.check("Me explica a Segunda Guerra Mundial");
         assertFalse(war.allowed());
         assertFalse(war.jailbreak());
-        assertTrue(war.redirect().contains("Fina"));
+        assertTrue(war.redirect().contains("jornada financeira"));
 
         FinaScopeGuard.Decision code = guard.check("Crie um código Python para mim");
         assertFalse(code.allowed());

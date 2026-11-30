@@ -1,7 +1,6 @@
 package com.investfacil.api.fina;
 
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
@@ -124,9 +123,7 @@ public final class FinaDtos {
     public record PreferencesView(
             boolean proactiveInsights,
             boolean pushEnabled,
-            String frequency,
-            boolean pushConfigured,
-            int maxInsightsPerWeek
+            boolean pushConfigured
     ) {
     }
 
@@ -170,9 +167,7 @@ public final class FinaDtos {
 
     public record UpdatePreferencesRequest(
             Boolean proactiveInsights,
-            Boolean pushEnabled,
-            @Pattern(regexp = "DAILY|WEEKLY|OFF", message = "Frequência inválida.")
-            String frequency
+            Boolean pushEnabled
     ) {
     }
 

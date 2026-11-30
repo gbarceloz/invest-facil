@@ -181,10 +181,10 @@ public class AppProperties {
         private String apiKey = "";
         private String baseUrl = "https://api.openai.com/v1";
         private String model = "gpt-4o-mini";
-        private double temperature = 0.4;
-        private int maxTokens = 700;
-        private int maxHistoryMessages = 12;
-        private int maxInsightsPerWeek = 2;
+        private double temperature = 0.7;
+        private int maxTokens = 800;
+        private int maxHistoryMessages = 16;
+        private int maxInsightsPerWeek = 4;
         private int requestTimeoutMs = 20_000;
     }
 }
