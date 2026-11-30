@@ -26,7 +26,9 @@ Conta descartável criada via API, usada e excluída ao final:
 4. prática `retrato-financeiro` concluída → **+20 XP** e idempotência;
 5. orçamento: R$ 3.000 − R$ 1.800 = **R$ 1.200**, classificação `HEALTHY`;
 6. reserva: R$ 2.000 × 3 = **R$ 6.000**, lacuna R$ 4.500, 25%;
-7. exclusão da conta concluída.
+7. práticas de juros, renda fixa e paper trading concluídas via API:
+   **+20 XP cada**;
+8. exclusão da conta concluída.
 
 ## 3. AVD (Android 17, x86_64)
 
@@ -44,11 +46,11 @@ Conta descartável criada via API, usada e excluída ao final:
 | Item | Valor |
 |---|---|
 | AAB | `mobile/artifacts/investfacil-m13-release.aab` |
-| AAB bytes | 42.087.178 |
-| AAB SHA-256 | `E726443D780FEDC74A28A6DAA1FDE12A99AC30B9A6F4887CAC8FD8FD9EEFF5DF` |
+| AAB bytes | 42.088.109 |
+| AAB SHA-256 | `C30755548B9830673233201AE725338DB779F61E13136022707D4B5BC113068E` |
 | Universal APK | `mobile/artifacts/investfacil-m13-universal-release.apk` |
-| Universal bytes | 59.287.593 |
-| Universal SHA-256 | `BFD89E727149E4813DA110FF75256E5B5A45921BB268492EFAE848568D41A72A` |
+| Universal bytes | 59.290.641 |
+| Universal SHA-256 | `E5908839FB6A671B66A433F104FFF58A04D4D4E905139C71B11D512F845A557F` |
 | Versão | 1.1.0 / 11 |
 | targetSdk / minSdk | 36 / 24 |
 | Assinatura | CN=Invest Facil; SHA-256 `80:F0:AE:...:FA:55` |
@@ -64,7 +66,7 @@ O AAB **não** foi enviado à Play Store.
 - E2E Playwright: **12/12** (após ajuste de heading duplicado).
 - Mobile: **38/38** + `npx tsc --noEmit`.
 - Contrato frontend/OpenAPI: 69 paths, 35 DTOs mapeados, PASS.
-- CI `main`: **success** (run `46418792940`) após o ajuste de E2E.
+- CI `main`: **success** (run `46422951480`) após o ajuste de E2E.
 - Hardware físico: não testado (ADB lista apenas `emulator-5554`).
 
 ## 6. Status por camada
