@@ -13,6 +13,9 @@ public interface PaperPositionRepository extends JpaRepository<PaperPosition, Pa
     @Query("select p from PaperPosition p where p.id.portfolioId = :portfolioId order by p.id.symbol")
     List<PaperPosition> listByPortfolio(@Param("portfolioId") UUID portfolioId);
 
+    @Query("select p from PaperPosition p where p.userId = :userId order by p.id.symbol")
+    List<PaperPosition> listByUserId(@Param("userId") UUID userId);
+
     @Query("""
             select p from PaperPosition p
             where p.id.portfolioId = :portfolioId and upper(p.id.symbol) = upper(:symbol)

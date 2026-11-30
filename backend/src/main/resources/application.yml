@@ -168,6 +168,18 @@ app:
     fcm-service-account-json: ${FCM_SERVICE_ACCOUNT_JSON:}
     retry-ms: ${PUSH_RETRY_MS:60000}
 
+  fina:
+    enabled: ${FINA_ENABLED:true}
+    scheduler-enabled: ${FINA_SCHEDULER_ENABLED:true}
+    api-key: ${FINA_OPENAI_API_KEY:}
+    base-url: ${FINA_OPENAI_BASE_URL:https://api.openai.com/v1}
+    model: ${FINA_OPENAI_MODEL:gpt-4o-mini}
+    temperature: ${FINA_TEMPERATURE:0.4}
+    max-tokens: ${FINA_MAX_TOKENS:700}
+    max-history-messages: ${FINA_MAX_HISTORY_MESSAGES:12}
+    max-insights-per-week: ${FINA_MAX_INSIGHTS_PER_WEEK:2}
+    request-timeout-ms: ${FINA_REQUEST_TIMEOUT_MS:20000}
+
 logging:
   level:
     root: INFO

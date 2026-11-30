@@ -1,5 +1,5 @@
 import { Tabs } from "expo-router";
-import { BookOpen, Home, Trophy, UserRound } from "lucide-react-native";
+import { BookOpen, Home, Sparkles, Trophy, UserRound } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { fonts, layout, palette } from "@/theme";
 
@@ -63,6 +63,16 @@ export default function TabsLayout() {
           tabBarAccessibilityLabel: "Progresso",
           tabBarIcon: ({ color, size, focused }) => (
             <Trophy size={size} color={color} strokeWidth={focused ? 2.4 : 2} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="fina"
+        options={{
+          title: "Fina",
+          tabBarAccessibilityLabel: "Fina, assistente financeira",
+          tabBarIcon: ({ color, size, focused }) => (
+            <Sparkles size={size} color={color} strokeWidth={focused ? 2.4 : 2} />
           ),
         }}
       />

@@ -79,6 +79,28 @@ public final class PaperDtos {
     public record EquityPoint(Instant at, BigDecimal equity, BigDecimal cash) {
     }
 
+    /**
+     * Snapshot enxuto para a Fina. Usa o custo registrado nas posições, não
+     * cotação ao vivo; é uma leitura educacional da simulação.
+     */
+    public record InsightsSnapshot(
+            int portfolios,
+            int positions,
+            BigDecimal cash,
+            BigDecimal investedAtCost,
+            BigDecimal equityAtCost,
+            String topSymbol,
+            BigDecimal topPercent,
+            int orders90d,
+            int buys90d,
+            int sells90d,
+            int buysAfterRise,
+            int sellsAfterDrop,
+            Instant lastOrderAt,
+            String basis
+    ) {
+    }
+
     public record PortfolioView(
             UUID id,
             String name,

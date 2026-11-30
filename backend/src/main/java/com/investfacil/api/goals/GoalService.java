@@ -136,8 +136,14 @@ public class GoalService {
     }
 
     @Transactional(readOnly = true)
-    public GoalSummary summary(UUID userId) {
-        List<GoalView> all = list(userId);
+    public List<GoalEntryView> recentEntries(UUID userId) {
+        return entries.findTop200ByUserIdOrderByOccurredAtDesc(userId).stream()
+                .map(this::entryView)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public GoalSummary summary(UUID userId) {        List<GoalView> all = list(userId);
         if (all.isEmpty()) {
             return new GoalSummary(0, 0, 0, 0, BigDecimal.ZERO, BigDecimal.ZERO, 0, null, null);
         }

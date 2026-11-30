@@ -68,6 +68,18 @@ services:
         sync: false
       - key: PUSH_RETRY_MS
         value: "60000"
+      - key: FINA_ENABLED
+        value: "true"
+      - key: FINA_SCHEDULER_ENABLED
+        value: "true"
+      - key: FINA_OPENAI_API_KEY
+        sync: false
+      - key: FINA_OPENAI_BASE_URL
+        value: "https://api.openai.com/v1"
+      - key: FINA_OPENAI_MODEL
+        value: "gpt-4o-mini"
+      - key: FINA_MAX_INSIGHTS_PER_WEEK
+        value: "2"
       - key: APP_MFA_KEY
         generateValue: true
       - key: APP_DEMO_ENABLED
