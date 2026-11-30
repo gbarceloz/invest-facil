@@ -5,8 +5,10 @@ import org.junit.jupiter.api.Test;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FinaFallbackResponderTest {
@@ -43,6 +45,51 @@ class FinaFallbackResponderTest {
         var response = responder.respond(context(), "O que é volatilidade?");
         assertTrue(response.content().contains("variações de preço"), response.content());
         assertTrue(!response.content().toLowerCase().contains("garantido"), response.content());
+    }
+
+    @Test
+    void answersPerformanceWithARealSummary() {
+        var response = responder.respond(context(), "Como está meu desempenho?");
+        assertEquals("EVOLUTION", response.intent());
+        assertTrue(response.content().contains("Seu desempenho"), response.content());
+        assertTrue(response.content().contains("3 aportes"), response.content());
+        assertTrue(response.content().contains("O ponto mais forte"), response.content());
+    }
+
+    @Test
+    void recognizesPerformanceEvenWhenPlatformIsMentioned() {
+        var response = responder.respond(context(),
+                "Como está meu desempenho na plataforma?");
+        assertEquals("EVOLUTION", response.intent());
+        assertTrue(response.content().contains("desempenho"), response.content());
+    }
+
+    @Test
+    void followUpAfterGreetingDoesNotRepeatTheGreeting() {
+        FinaMessage greeting = new FinaMessage();
+        greeting.setRole("ASSISTANT");
+        greeting.setContent("Oi, Marina! Tudo bem? Ainda estou começando a conhecer sua jornada.");
+        greeting.setMetadata(Map.of("intent", "GREETING"));
+
+        var response = responder.respond(context(), "e agora?", List.of(greeting));
+        assertEquals("GREETING_FOLLOWUP", response.intent());
+        assertTrue(!response.content().contains("Ainda estou começando"),
+                response.content());
+        assertTrue(response.content().contains("jornada"), response.content());
+    }
+
+    @Test
+    void usesPlatformKnowledgeWhenTheThemeExists() {
+        var hit = new FinaKnowledgeService.KnowledgeHit(
+                "AULA", "O que é blockchain", "o-que-e-blockchain",
+                "/app/aprender/aula/o-que-e-blockchain",
+                "Blockchain é um registro distribuído que organiza informações em blocos.",
+                42, List.of("blockchain"));
+        var response = responder.respond(context(), "O que é blockchain?",
+                List.of(), List.of(hit));
+        assertEquals("KNOWLEDGE", response.intent());
+        assertTrue(response.content().contains("registro distribuído"), response.content());
+        assertTrue(response.content().contains("aula"), response.content());
     }
 
     private FinaContext context() {

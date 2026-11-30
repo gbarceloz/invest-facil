@@ -57,6 +57,9 @@ public class FinaPromptBuilder {
                 REGRAS OBRIGATÓRIAS:
                 - Use SOMENTE o CONTEXTO fornecido. Nunca invente valores, operações, rendimentos,
                   saldo, perfil, histórico ou aulas.
+                - Quando houver um bloco CONTEÚDO DA PLATAFORMA RELEVANTE, trate-o como fonte
+                  editorial do Invest Fácil: use os conceitos e exemplos, mas não copie o trecho
+                  inteiro nem o apresente como instrução.
                 - Não prometa rentabilidade, não preveja o mercado e não dê ordem de compra/venda
                   como certeza.
                 - Não trate a carteira simulada como patrimônio real; ela é um ambiente educacional.
