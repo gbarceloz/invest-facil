@@ -135,8 +135,12 @@ export default function ModulePage() {
           const state = states[index];
           const status = statuses[lesson.id];
           const locked = state === "locked";
+          const unitTitle = lesson.unitSlug
+            ? module.units.find((unit) => unit.slug === lesson.unitSlug)?.title
+            : null;
           const meta = (
             <>
+              {unitTitle && <span className="text-neutral-500">{unitTitle}</span>}
               <span className="inline-flex items-center gap-1">
                 <Clock className="h-3 w-3" aria-hidden="true" /> {lesson.estimatedMin} min
               </span>

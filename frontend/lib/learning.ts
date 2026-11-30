@@ -146,8 +146,10 @@ export function deriveLessonStates(
 export function canContinueLesson(input: {
   videoWatched?: boolean | null;
   completed?: boolean | null;
+  requiresVideo?: boolean | null;
 }): boolean {
   if (input.completed === true) return true;
+  if (input.requiresVideo === false) return true;
   return input.videoWatched === true;
 }
 
@@ -166,7 +168,7 @@ export function canStartQuiz(status: LessonStatus | null | undefined): boolean {
     return true;
   }
   if (status.completed) return true;
-  if (status.videoWatched === false) return false;
+  if (status.requiresVideo !== false && status.videoWatched === false) return false;
   return status.canStartQuiz !== false;
 }
 

@@ -240,7 +240,7 @@ export default function QuizPage() {
   if (!lesson) return <Spinner label="Carregando verificação" />;
 
   if (status && !canStartQuiz(status)) {
-    if (status.videoWatched === false && !status.completed) {
+    if (status.requiresVideo !== false && status.videoWatched === false && !status.completed) {
       return (
         <div className="mx-auto max-w-xl text-center">
           <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-accent">
@@ -416,6 +416,21 @@ export default function QuizPage() {
                         </p>
                       )}
                       <span className="sr-only">{correct ? "Questão correta" : "Questão incorreta"}</span>
+                      {itemResult?.explanation && (
+                        <p className="mt-2 rounded-md border border-accent/15 bg-accent/[0.04] px-3 py-2 text-[11px] leading-5 text-neutral-300">
+                          {itemResult.explanation}
+                        </p>
+                      )}
+                      {!correct && itemResult?.selectedOptionExplanation && (
+                        <p className="mt-1 text-[10px] leading-4 text-neutral-500">
+                          Por que sua escolha não se aplica: {itemResult.selectedOptionExplanation}
+                        </p>
+                      )}
+                      {!correct && itemResult?.correctOptionExplanation && (
+                        <p className="mt-1 text-[10px] leading-4 text-emerald-200/80">
+                          Por que a correta se aplica: {itemResult.correctOptionExplanation}
+                        </p>
+                      )}
                     </div>
                   </div>
                 </li>

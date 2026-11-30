@@ -70,6 +70,12 @@ function firstNameOf(name: string): string {
 export default function OnboardingPage() {
   const router = useRouter();
   const { user, loading: authLoading, logout } = useAuth();
+  useEffect(() => {
+    if (!user) return;
+    void api.post("/api/v1/onboarding/start").catch(() => {
+      // Analytics é melhor esforço.
+    });
+  }, [user]);
   const [draft, setDraft] = useState<OnboardingDraft>(EMPTY_DRAFT);
   const [step, setStep] = useState(0);
   const [hydrated, setHydrated] = useState(false);

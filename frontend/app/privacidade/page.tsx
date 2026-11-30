@@ -31,7 +31,7 @@ const SECTIONS: { title: string; body: string[] }[] = [
     title: "Dados que coletamos",
     body: [
       "Dados de conta: nome, e-mail, senha protegida por hash, foto de perfil opcional, preferências de idioma/fuso e estado de verificação de e-mail.",
-      "Dados de aprendizagem: aulas concluídas, vídeos assistidos, respostas de quiz, XP, nível, conquistas, sequência de estudos e fichas.",
+      "Dados de aprendizagem: aulas iniciadas e concluídas, vídeos assistidos, respostas de quiz, acertos e erros por conceito, tentativas, atividades práticas concluídas, XP, nível, conquistas, sequência de estudos e fichas.",
       "Dados financeiros informados voluntariamente: objetivos, faixa de renda, capacidade de poupança, despesas essenciais, reserva de emergência, dívidas, gatilhos de consumo e cenários salvos no simulador.",
       "Dados técnicos e de segurança: endereço IP, user agent, datas de acesso, eventos de autenticação, identificadores de dispositivo e token de push. Não registramos senhas, tokens de acesso ou dados bancários em logs.",
     ],
@@ -65,6 +65,13 @@ const SECTIONS: { title: string; body: string[] }[] = [
     body: [
       "Você pode solicitar confirmação de tratamento, acesso, correção, anonimização, bloqueio, eliminação, portabilidade quando aplicável, informação sobre compartilhamento e revogação de consentimento.",
       "Use Perfil → Excluir minha conta para eliminação, ou envie sua solicitação para o e-mail de contato. Responderemos nos prazos legais e poderemos confirmar sua identidade para proteger a conta.",
+    ],
+  },
+  {
+    title: "Analytics educacional",
+    body: [
+      "Registramos eventos de aprendizagem com identificador pseudônimo da conta para entender funil, conclusão de aulas, quizzes, atividades práticas e retorno. Não registramos senhas, respostas financeiras detalhadas, conteúdo de reflexões ou dados bancários nesses eventos.",
+      "As métricas são usadas para melhorar o produto e são exibidas de forma agregada no painel administrativo. Não usamos ferramentas pagas de analytics, publicidade comportamental ou venda de dados. O acesso aos eventos é restrito por autenticação e autorização administrativa.",
     ],
   },
   {
@@ -119,8 +126,8 @@ export default function PrivacyPage() {
           </h1>
           <p className="mt-3 text-[11px] font-medium text-neutral-500">
             Última atualização:{" "}
-            <time dateTime="2026-11-28" className="text-neutral-400">
-              28 de novembro de 2026
+            <time dateTime="2026-11-30" className="text-neutral-400">
+              30 de novembro de 2026
             </time>
           </p>
         </header>

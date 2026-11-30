@@ -7,8 +7,10 @@ import {
   ArrowRight,
   CheckCircle2,
   ChevronDown,
+  ExternalLink,
   Loader2,
   Lock,
+  Target,
   VideoOff,
 } from "lucide-react";
 import { useAppData } from "@/lib/app-data";
@@ -29,6 +31,8 @@ import {
 import { cn } from "@/lib/format";
 import { Badge } from "@/components/page";
 import { Alert, Spinner } from "@/components/ui";
+import { PracticeExercises } from "@/components/learning/practice-exercises";
+import { Markdown } from "@/components/markdown";
 
 /** Aulas com composição própria: legenda disponível, mas sem cobrir o desenho. */
 const CAPTIONS_OPT_IN = new Set(["o-que-e-dinheiro"]);
@@ -232,6 +236,18 @@ export default function LessonPage() {
   }, [slug]);
 
   useEffect(() => {
+    if (!lesson?.id) return;
+    void api
+      .post("/api/v1/learning/events", {
+        eventType: "LESSON_STARTED",
+        lessonId: lesson.id,
+      })
+      .catch(() => {
+        // Analytics é melhor esforço; não bloqueia a aula.
+      });
+  }, [lesson?.id]);
+
+  useEffect(() => {
     let active = true;
     setRemoteVideoUrl(null);
     api
@@ -252,7 +268,8 @@ export default function LessonPage() {
     : false;
   const completed = status?.completed ?? completedFromProgress;
   const videoWatched = watchedLocally || status?.videoWatched === true || completed;
-  const canContinue = canContinueLesson({ videoWatched, completed });
+  const requiresVideo = lesson ? lesson.contentType === "VIDEO" : true;
+  const canContinue = canContinueLesson({ videoWatched, completed, requiresVideo });
   const localVideo = module01VideoAssets(slug);
 
   async function registerVideo(positionSeconds: number, durationSeconds: number) {
@@ -349,22 +366,52 @@ export default function LessonPage() {
           ) : canContinue ? (
             <span key="watched" className="animate-badge-in motion-reduce:animate-none">
               <Badge tone="accent">
-                <CheckCircle2 className="h-3 w-3" /> Vídeo assistido
+                <CheckCircle2 className="h-3 w-3" /> {requiresVideo ? "Vídeo assistido" : "Pronto para o quiz"}
               </Badge>
             </span>
           ) : null}
         </div>
       </header>
 
+      {lesson.description && (
+        <p className="max-w-3xl text-[13px] leading-6 text-neutral-400">{lesson.description}</p>
+      )}
+
+      {lesson.objectives.length > 0 && (
+        <section className="rounded-xl border border-white/[0.07] bg-[#111111] p-4 sm:p-5" aria-labelledby="objetivos">
+          <div className="flex items-center gap-2 text-accent">
+            <Target className="h-4 w-4" aria-hidden="true" />
+            <h2 id="objetivos" className="text-[10px] font-semibold uppercase tracking-[0.16em]">
+              Objetivos desta aula
+            </h2>
+          </div>
+          <ul className="mt-3 space-y-2 text-[12px] leading-5 text-neutral-300">
+            {lesson.objectives.map((objective) => (
+              <li key={objective} className="flex gap-2">
+                <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+                {objective}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {error && <Alert>{error}</Alert>}
 
-      <LessonVideo
-        slug={slug}
-        local={localVideo}
-        remoteUrl={remoteVideoUrl}
-        checked={videoChecked || localVideo !== null}
-        onEnded={(position, duration) => void registerVideo(position, duration)}
-      />
+      {requiresVideo ? (
+        <LessonVideo
+          slug={slug}
+          local={localVideo}
+          remoteUrl={remoteVideoUrl}
+          checked={videoChecked || localVideo !== null}
+          onEnded={(position, duration) => void registerVideo(position, duration)}
+        />
+      ) : (
+        <div className="rounded-xl border border-accent/20 bg-accent/[0.04] px-4 py-3 text-[12px] leading-5 text-neutral-300">
+          Esta é uma aula de leitura e prática. O quiz fica disponível abaixo; concluir o quiz
+          registra a aula e o XP.
+        </div>
+      )}
 
       {videoWarning && (
         <Alert tone="warning">
@@ -384,6 +431,38 @@ export default function LessonPage() {
           </div>
         </Alert>
       )}
+      {lesson.contentMd && (
+        <div className="rounded-xl border border-white/[0.07] bg-[#0d0d0d] p-5 sm:p-7">
+          <Markdown content={lesson.contentMd} />
+        </div>
+      )}
+
+      {lesson.resources.length > 0 && (
+        <section className="rounded-xl border border-white/[0.07] bg-[#111111] p-4 sm:p-5" aria-labelledby="fontes">
+          <h2 id="fontes" className="text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-400">
+            Fontes e materiais
+          </h2>
+          <ul className="mt-3 space-y-2.5">
+            {lesson.resources.map((resource) => (
+              <li key={resource.id} className="text-[11px] leading-5 text-neutral-400">
+                <a
+                  href={resource.url}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="inline-flex items-center gap-1 font-medium text-neutral-200 underline decoration-white/20 underline-offset-4 hover:text-accent"
+                >
+                  {resource.title} <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                </a>
+                <span className="block">
+                  {resource.institution ?? "Fonte"}
+                  {resource.reviewedAt ? ` · revisado em ${resource.reviewedAt}` : ""}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <div className="flex justify-end">
         <button
           type="button"
@@ -398,7 +477,7 @@ export default function LessonPage() {
           title={canContinue ? undefined : "Assista ao vídeo até o fim para continuar."}
         >
           {registering ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
-          Continuar <ArrowRight className="h-3.5 w-3.5" />
+          {requiresVideo ? "Continuar" : "Ir para o quiz"} <ArrowRight className="h-3.5 w-3.5" />
         </button>
       </div>
 
@@ -429,6 +508,22 @@ export default function LessonPage() {
           </p>
         )}
       </div>
+
+      <PracticeExercises
+        lessonId={lesson.id}
+        lessonSlug={lesson.slug}
+        exercises={lesson.exercises}
+        completedExerciseIds={status?.completedExerciseIds ?? []}
+        onCompleted={async () => {
+          try {
+            const fresh = await api.get<LessonStatus>(`/api/v1/progress/lessons/${lesson.id}`);
+            setStatus(fresh);
+          } catch {
+            // O progresso agregado ainda é atualizado por reload().
+          }
+          await reload();
+        }}
+      />
     </div>
   );
 }

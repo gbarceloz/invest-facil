@@ -107,6 +107,7 @@ describe("gate do CONTINUAR e do quiz", () => {
     expect(canContinueLesson({ videoWatched: false, completed: false })).toBe(false);
     expect(canContinueLesson({ videoWatched: true, completed: false })).toBe(true);
     expect(canContinueLesson({ videoWatched: false, completed: true })).toBe(true);
+    expect(canContinueLesson({ videoWatched: false, completed: false, requiresVideo: false })).toBe(true);
   });
 
   it("quiz libera com vídeo assistido e fichas", () => {
@@ -117,6 +118,11 @@ describe("gate do CONTINUAR e do quiz", () => {
   it("quiz bloqueia sem vídeo ou sem fichas", () => {
     expect(canStartQuiz(status({ videoWatched: false, fichas: 3 }))).toBe(false);
     expect(canStartQuiz(status({ videoWatched: true, fichas: 0, canStartQuiz: false }))).toBe(false);
+    expect(
+      canStartQuiz(
+        status({ videoWatched: false, fichas: 3, requiresVideo: false, contentType: "TEXT" }),
+      ),
+    ).toBe(true);
   });
 
   it("aula concluída com 0 fichas não abre nova tentativa de quiz", () => {
