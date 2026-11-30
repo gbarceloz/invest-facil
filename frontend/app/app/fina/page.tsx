@@ -249,7 +249,7 @@ function SidebarContent({
         )}
       </div>
 
-      <div className="border-t border-white/[0.05] px-4 py-3">
+      <div className="border-t border-white/[0.05] px-4 pb-5 pt-3">
         <p className="text-[9px] leading-4 text-neutral-600">
           A Fina usa apenas os seus dados da plataforma.
         </p>
@@ -501,11 +501,6 @@ export default function FinaPage() {
               <h1 className="truncate text-[13px] font-extrabold tracking-tight text-neutral-50">
                 Fina
               </h1>
-              <p className="truncate text-[9px] text-neutral-600">
-                {activeId
-                  ? conversations.find((conversation) => conversation.id === activeId)?.title
-                  : "Nova conversa"}
-              </p>
             </div>
           </div>
 
@@ -513,15 +508,7 @@ export default function FinaPage() {
             <button
               type="button"
               onClick={newConversation}
-              className="hidden items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-[11px] font-semibold text-neutral-300 transition hover:border-accent/25 hover:text-accent sm:inline-flex"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              Nova conversa
-            </button>
-            <button
-              type="button"
-              onClick={newConversation}
-              className="grid h-9 w-9 place-items-center rounded-lg border border-white/[0.08] bg-white/[0.03] text-neutral-300 transition hover:border-accent/25 hover:text-accent sm:hidden"
+              className="grid h-9 w-9 place-items-center rounded-lg border border-white/[0.08] bg-white/[0.03] text-neutral-300 transition hover:border-accent/25 hover:text-accent lg:hidden"
               aria-label="Nova conversa"
             >
               <Plus className="h-4 w-4" />
