@@ -7,6 +7,11 @@ import { parseIncomingUrl } from "@/features/deep-links/routes";
  */
 export function redirectSystemPath({ path }: { path: string; initial: boolean }): string {
   if (!path) return "/";
+  // O Expo Router entrega a URL completa (investfacil://... ou https://...).
+  // Tentar o valor cru primeiro preserva o esquema custom; caminhos internos
+  // sem esquema são tratados pelo fallback abaixo.
+  const direct = parseIncomingUrl(path, []);
+  if (direct) return direct;
   const candidate = /^https?:\/\//i.test(path) ? path : `https://app.invalid${path}`;
   return parseIncomingUrl(candidate, []) ?? "/+not-found";
 }

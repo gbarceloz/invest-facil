@@ -59,6 +59,30 @@ describe("deep links", () => {
     expect(redirectSystemPath({ path: "/admin", initial: true })).toBe("/+not-found");
   });
 
+  it("maps full custom-scheme and HTTPS URLs from Expo Router", () => {
+    expect(redirectSystemPath({ path: "investfacil://metas", initial: true })).toBe(
+      "/metas",
+    );
+    expect(
+      redirectSystemPath({ path: "investfacil://aula/ipca", initial: false }),
+    ).toBe("/aula/ipca");
+    expect(
+      redirectSystemPath({
+        path: "https://invest-facil-beige.vercel.app/app/paper",
+        initial: true,
+      }),
+    ).toBe("/paper");
+    expect(
+      redirectSystemPath({
+        path: "https://invest-facil-beige.vercel.app/app/renda-fixa",
+        initial: true,
+      }),
+    ).toBe("/renda-fixa");
+    expect(
+      redirectSystemPath({ path: "investfacil://admin/segredo", initial: true }),
+    ).toBe("/+not-found");
+  });
+
   it("rejects open redirects and unknown paths", () => {
     expect(parseIncomingUrl("investfacil://https://evil.example")).toBeNull();
     expect(parseIncomingUrl("investfacil://admin/segredo")).toBeNull();

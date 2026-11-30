@@ -32,14 +32,37 @@ RECORD_AUDIO e permissões de badge de launchers.
 - Com sessão: exige senha + digitar `EXCLUIR`; reutiliza
   `DELETE /api/v1/users/me`.
 - Teste real com conta descartável:
-  - cadastro e login no website;
+  - cadastro, login e `GET /users/me` retornando o e-mail;
   - exclusão pela página;
   - confirmação “Solicitação concluída”;
+  - **token de acesso anterior → 401** após a exclusão;
   - login após exclusão → **404**;
-  - nenhum dado da conta de teste permaneceu acessível.
-- Conta de teste: `m12.delete.*@example.com` (descartável, removida).
+  - `DELETE` retorna 204 e nenhum dado da conta permaneceu acessível.
+- Conta de teste: `m12.delete.*` e `m12.revoke.*` (descartáveis, removidas).
 
-## 3. Play Console e declarações
+## 3. Contrato de vídeos (após revisão da aula 07)
+
+`origin/main` recebeu o commit `07fd113` (aula 07 em quatro cenas, revisão v2,
+106 s). Website, backend e app foram revalidados:
+
+| Aula | Arquivo | Duração | Range | Poster | VTT |
+|---|---|---:|---|---|---|
+| 1 | `o-que-e-dinheiro-v12.mp4` | 65 s | 206 | 200 | 200 |
+| 2 | `por-que-o-dinheiro-tem-valor-v4.mp4` | 68 s | 206 | 200 | 200 |
+| 3 | `como-o-dinheiro-surgiu-v3.mp4` | 82 s | 206 | 200 | 200 |
+| 4 | `o-que-e-inflacao-v5.mp4` | 74 s | 206 | 200 | 200 |
+| 5 | `por-que-100-hoje-nao-vale-o-mesmo-no-futuro-v3.mp4` | 65 s | 206 | 200 | 200 |
+| 6 | `o-que-e-poder-de-compra-v3.mp4` | 67 s | 206 | 200 | 200 |
+| 7 | `o-que-sao-juros-v2.mp4` | 106 s | 206 | 200 | 200 |
+| 8 | `juros-simples-vs-compostos.mp4` | 87 s | 206 | 200 | 200 |
+
+- `source=EXTERNAL` em todas as respostas.
+- `frontend/__tests__/video-catalog.test.ts` e `learning.test.ts` passaram
+  (47/47), garantindo paridade website/backend.
+- O app consome `/api/v1/content/lessons/{slug}/video`; não há revisão
+  hardcoded no mobile.
+
+## 4. Play Console e declarações
 
 - Play Console: **BLOCKED** — sem sessão autenticada; redireciona para o site
   institucional. Não foi possível confirmar tipo de conta, data, tracks,
@@ -54,7 +77,7 @@ RECORD_AUDIO e permissões de badge de launchers.
 - Beta kit: `docs/beta/M12_BETA_KIT.md`; track não criado.
 - Testadores: nenhum inscrito; não simulado.
 
-## 4. RC 1.0.0
+## 5. RC 1.0.0
 
 - `versionName=1.0.0`, `versionCode=10`.
 - targetSdk 36, minSdk 24.
@@ -62,7 +85,7 @@ RECORD_AUDIO e permissões de badge de launchers.
 - Build, hashes e testes: preencher após o build final.
 - AAB não enviado à Play Store.
 
-## 5. Pendências externas
+## 6. Pendências externas
 
 1. Login no Play Console (conta real, sem pedir senha no chat).
 2. Google Cloud OAuth client IDs/consent.
