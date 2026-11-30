@@ -311,6 +311,9 @@ export default function LessonPage() {
   }
 
   if (!lesson) return <Spinner label="Carregando aula" />;
+  const objectives = lesson.objectives ?? [];
+  const resources = lesson.resources ?? [];
+  const exercises = lesson.exercises ?? [];
 
   if (locked === null) return <Spinner label="Verificando liberação da aula" />;
 
@@ -377,7 +380,7 @@ export default function LessonPage() {
         <p className="max-w-3xl text-[13px] leading-6 text-neutral-400">{lesson.description}</p>
       )}
 
-      {lesson.objectives.length > 0 && (
+      {objectives.length > 0 && (
         <section className="rounded-xl border border-white/[0.07] bg-[#111111] p-4 sm:p-5" aria-labelledby="objetivos">
           <div className="flex items-center gap-2 text-accent">
             <Target className="h-4 w-4" aria-hidden="true" />
@@ -386,7 +389,7 @@ export default function LessonPage() {
             </h2>
           </div>
           <ul className="mt-3 space-y-2 text-[12px] leading-5 text-neutral-300">
-            {lesson.objectives.map((objective) => (
+            {objectives.map((objective) => (
               <li key={objective} className="flex gap-2">
                 <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-accent" aria-hidden="true" />
                 {objective}
@@ -437,13 +440,13 @@ export default function LessonPage() {
         </div>
       )}
 
-      {lesson.resources.length > 0 && (
+      {resources.length > 0 && (
         <section className="rounded-xl border border-white/[0.07] bg-[#111111] p-4 sm:p-5" aria-labelledby="fontes">
           <h2 id="fontes" className="text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-400">
             Fontes e materiais
           </h2>
           <ul className="mt-3 space-y-2.5">
-            {lesson.resources.map((resource) => (
+            {resources.map((resource) => (
               <li key={resource.id} className="text-[11px] leading-5 text-neutral-400">
                 <a
                   href={resource.url}
@@ -512,7 +515,7 @@ export default function LessonPage() {
       <PracticeExercises
         lessonId={lesson.id}
         lessonSlug={lesson.slug}
-        exercises={lesson.exercises}
+        exercises={exercises}
         completedExerciseIds={status?.completedExerciseIds ?? []}
         onCompleted={async () => {
           try {
