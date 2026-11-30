@@ -142,9 +142,54 @@ FINA_MAX_HISTORY_MESSAGES=16
 FINA_MAX_INSIGHTS_PER_WEEK=4
 ```
 
-Sem `FINA_OPENAI_API_KEY`, o `FinaFallbackResponder` responde com os mesmos
-dados reais e um estilo conversacional (sem menus de bot). Com a chave, o
-`OpenAiCompatibleFinaClient` usa o modelo e o system prompt conversacional.
+Sem `FINA_OPENAI_API_KEY`, a Fina usa um provedor público OpenAI-compatible
+(Pollinations) para conversa generativa, com **contexto anonimizado**: sem nome,
+e-mail, IDs, títulos de metas, valores exatos ou símbolos. Para desligar e voltar
+ao fallback determinístico, defina `FINA_FREE_LLM_ENABLED=false`.
+
+O plano anônimo do Pollinations limita a uma resposta a cada 45 segundos por IP.
+Quando o limite é atingido, o cliente entra em pausa por 60 segundos e o chat usa
+o fallback determinístico — sem travar a conversa. Para uso contínuo, configure
+`FINA_FREE_LLM_API_KEY` (chave do Pollinations) ou uma chave própria em
+`FINA_OPENAI_API_KEY`.
+
+Com a chave própria, o `OpenAiCompatibleFinaClient` tem prioridade e recebe o
+contexto completo. O `FinaLlmRouter` escolhe entre chave própria, provedor
+público e fallback.
+
+### Estilo e adaptação
+
+A Fina detecta pedidos como “explique como se eu fosse uma criança”, “de forma
+resumida”, “bem detalhado” e “descontraído”. O estilo é aplicado no prompt da
+LLM e também nas respostas determinísticas (CDI, volatilidade, reserva,
+diversificação, juros compostos, inflação, liquidez etc.). O nível de
+conhecimento do onboarding ajusta o tom padrão.
+
+### Pesquisa externa confiável
+
+Quando o catálogo interno não cobre o tema, a Fina consulta apenas fontes
+confiáveis:
+
+- **Banco Central do Brasil (SGS)** para Selic meta (série 432) e IPCA (433);
+- **Wikipédia em português** para conceitos gerais, com atribuição.
+
+Não há scraping de sites aleatórios nem notícias em tempo real. O resultado é
+cacheado por 1 hora, entra no prompt como fonte e é citado na resposta. Se a
+consulta falhar, a Fina admite a lacuna em vez de inventar.
+
+### Anti-alucinação
+
+O `FinaResponseValidator` reprova respostas generativas que:
+
+- prometem retorno, preveem o mercado ou recomendam compra/venda;
+- citam valores monetários com centavos ou percentuais precisos que não estão
+  no contexto, no catálogo ou nas fontes externas;
+- estão vazias ou curtas demais.
+
+Quando uma resposta é reprovada, o chat usa o fallback determinístico, que só
+repete números do contexto real. O validador é uma barreira heurística, não uma
+prova formal de verdade; por isso o system prompt também proíbe invenção e exige
+atribuição de fontes.
 
 ## Segurança
 
@@ -169,7 +214,12 @@ dados reais e um estilo conversacional (sem menus de bot). Com a chave, o
 
 - `FinaScopeGuardTest` — escopo, off-topic e jailbreak.
 - `FinaAnalysisServiceTest` — análises sustentadas, resumos por cadência e ausência de dados.
-- `FinaFallbackResponderTest` — respostas com números reais e admissão de dados insuficientes.
+- `FinaFallbackResponderTest` — números reais, desempenho, conhecimento, estilo e follow-ups.
+- `FinaKnowledgeServiceTest` — recuperação de aulas e ausência de tema no catálogo.
+- `FinaResearchServiceTest` — formatação de fontes externas e detecção de dados atuais.
+- `FinaResponseValidatorTest` — promessas, números precisos e percentuais.
+- `FinaStyleTest` — criança, resumo, detalhado, casual e nível de conhecimento.
+- `FinaLlmRouterTest` — prioridade da chave própria e fallback público.
 - `FinaInsightSchedulerTest` — cadência e idade mínima da conta.
 - `FinaIntegrationTest` — contexto, chat, escopo, isolamento, leitura e preferências.
 - `OpenApiSnapshotIntegrationTest` — contrato exposto.

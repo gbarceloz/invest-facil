@@ -42,6 +42,7 @@ public class FinaFallbackResponder {
                             List<FinaKnowledgeService.KnowledgeHit> knowledge) {
         String text = normalize(message);
         String name = firstName(context.name());
+        FinaStyle.Style style = FinaStyle.detect(message, context);
 
         if (isHowAreYou(text)) {
             return new Response(howAreYou(), "HOW_ARE_YOU");
@@ -53,6 +54,10 @@ public class FinaFallbackResponder {
                 "voce e uma ia", "voce e um robo", "se apresente", "qual seu nome")) {
             return new Response(aboutFina(), "ABOUT");
         }
+        if (containsAny(text, "vlw", "tamo junto", "daora", "kkk", "haha",
+                "curti", "top", "voce e legal", "tu e")) {
+            return new Response(rapport(name), "RAPPORT");
+        }
         if (containsAny(text, "obrigad", "valeu", "agradec")) {
             return new Response(thanks(), "THANKS");
         }
@@ -61,10 +66,10 @@ public class FinaFallbackResponder {
             return new Response(bye(name), "GOODBYE");
         }
 
-        if (isFollowUp(text)) {
+        if (isFollowUp(text) || (isStyleRequest(text) && lastTopic(history) != null)) {
             String topic = lastTopic(history);
             if (topic != null) {
-                Response followUp = followUp(topic, context, name);
+                Response followUp = followUp(topic, context, name, style);
                 if (followUp != null) return followUp;
             }
         }
@@ -124,11 +129,11 @@ public class FinaFallbackResponder {
         }
 
         if (conceptQuestion(text)) {
-            Response concept = concept(context, text, name);
+            Response concept = concept(context, text, name, style);
             if (concept != null) return concept;
         }
         if (knowledge != null && !knowledge.isEmpty() && knowledgeQuestion(text)) {
-            return new Response(knowledgeAnswer(knowledge, context), "KNOWLEDGE");
+            return new Response(knowledgeAnswer(knowledge, context, style), "KNOWLEDGE");
         }
         if (containsAny(text, "melhorar", "organizar", "o que faco", "proximo passo",
                 "conselho", "orientacao", "comecar", "por onde", "me ajuda",
@@ -196,6 +201,12 @@ public class FinaFallbackResponder {
                 + "no próximo passo?";
     }
 
+    private String rapport(String name) {
+        return "Kkkk tamo junto, " + name + "! 😄 Pode perguntar qualquer coisa, por mais "
+                + "básica que pareça. A gente aprende um passo de cada vez, sem complicar. "
+                + "Tamo junto nessa caminhada. 💪";
+    }
+
     private String bye(String name) {
         return "Até mais, " + name + "! Quando voltar, é só continuar de onde paramos.";
     }
@@ -260,10 +271,18 @@ public class FinaFallbackResponder {
     }
 
     private String evolution(FinaContext context) {
+        return evolution(context, null);
+    }
+
+    private String evolution(FinaContext context, FinaStyle.Style style) {
         if (!hasAnyData(context)) {
-            return "Ainda tenho pouco para falar do seu desempenho. Se você registrar uma "
-                    + "meta, um aporte ou concluir uma aula, eu começo a acompanhar sua "
+            String normal = "Ainda tenho pouco para falar do seu desempenho. Se você registrar "
+                    + "uma meta, um aporte ou concluir uma aula, eu começo a acompanhar sua "
                     + "evolução de verdade. Quer começar por onde?";
+            String child = "Ainda não tenho muita coisa para analisar. É como um joguinho "
+                    + "novo: quando você registra uma meta, um aporte ou conclui uma aula, "
+                    + "eu começo a te mostrar seu progresso. Quer dar o primeiro passo?";
+            return styled(normal, child, normal, style);
         }
         FinaContext.Goals goals = context.goals();
         FinaContext.Paper paper = context.paper();
@@ -293,10 +312,16 @@ public class FinaFallbackResponder {
                     .append(" de ")
                     .append(plural(learning.totalLessons(), "aula", "aulas"));
         }
-        return "Seu desempenho por aqui está em construção. Pelo que os dados mostram, "
-                + data + ". O ponto mais forte é " + strength(context)
+        String normal = "Seu desempenho por aqui está em construção. Pelo que os dados "
+                + "mostram, " + data + ". O ponto mais forte é " + strength(context)
                 + ". O que pede mais atenção agora é " + attention(context)
                 + ". Quer que eu detalhe algum desses pontos?";
+        String child = "Pensando no seu desempenho como um joguinho: " + data
+                + ". O ponto forte é " + strength(context) + ". O próximo passo é "
+                + attention(context) + ". Quer que eu te explique com calma?";
+        String summary = "Resumo do seu desempenho: " + data + ". Ponto forte: "
+                + strength(context) + ". Atenção: " + attention(context) + ".";
+        return styled(normal, child, summary, style);
     }
 
     private String strength(FinaContext context) {
@@ -368,11 +393,22 @@ public class FinaFallbackResponder {
     }
 
     private String diversification(FinaContext context) {
+        return diversification(context, null);
+    }
+
+    private String diversification(FinaContext context, FinaStyle.Style style) {
         FinaContext.Paper paper = context.paper();
         if (paper.positions() == 0) {
-            return "Ainda não há posições na carteira simulada. Quando você começar, posso "
-                    + "mostrar quantos ativos existem e qual a concentração do maior. "
+            String normal = "Ainda não há posições na carteira simulada. Quando você começar, "
+                    + "posso mostrar quantos ativos existem e qual a concentração do maior. "
                     + "Diversificação é não depender do desempenho de um único ativo.";
+            String child = "Diversificar é não colocar todos os ovos na mesma cesta. Assim, "
+                    + "se uma coisa vai mal, as outras podem equilibrar. Sua carteira "
+                    + "simulada ainda está vazia; quando você começar, eu te mostro como "
+                    + "espalhar melhor.";
+            String summary = "Diversificar é espalhar o dinheiro para não depender de um único "
+                    + "ativo. A carteira simulada ainda está vazia.";
+            return styled(normal, child, summary, style);
         }
         String read;
         if (paper.topPercent().compareTo(BigDecimal.valueOf(60)) >= 0) {
@@ -385,11 +421,21 @@ public class FinaFallbackResponder {
         String top = paper.topSymbol() == null ? ""
                 : " A maior é " + paper.topSymbol() + ", com " + percent(paper.topPercent())
                 + " do valor investido ao custo.";
-        return "Sua carteira simulada tem "
+        String normal = "Sua carteira simulada tem "
                 + plural(paper.positions(), "posição", "posições") + "." + top + " "
                 + read + " Vale lembrar que os valores são ao custo registrado, não cotação "
                 + "ao vivo, e não são patrimônio real. Quer entender o que isso significa "
                 + "na prática?";
+        String child = "Pense em várias cestas: se você tem " 
+                + plural(paper.positions(), "posição", "posições")
+                + ", um ativo ruim não afunda tudo. A maior posição é "
+                + percent(paper.topPercent()) + " do valor. Mesmo assim, é simulação, "
+                + "não dinheiro real.";
+        String summary = "Sua carteira simulada tem "
+                + plural(paper.positions(), "posição", "posições")
+                + "; a maior é " + percent(paper.topPercent())
+                + " do valor. " + read;
+        return styled(normal, child, summary, style);
     }
 
     private String learning(FinaContext context) {
@@ -482,74 +528,134 @@ public class FinaFallbackResponder {
                 + "em Progresso. Se me disser o que quer fazer, eu te digo o caminho mais curto.";
     }
 
-    private String volatility(FinaContext context) {
-        String base = "Volatilidade é a intensidade das variações de preço de um ativo ao "
+    private String volatility(FinaContext context, FinaStyle.Style style) {
+        String normal = "Volatilidade é a intensidade das variações de preço de um ativo ao "
                 + "longo do tempo. Um ativo volátil pode subir e cair bastante em pouco tempo; "
                 + "isso não significa perda permanente, mas pede horizonte e estômago "
                 + "compatíveis. Na simulação, você vê isso nas variações entre suas operações, "
                 + "não como previsão do futuro.";
         if (context.paper().positions() > 0) {
-            base += " Hoje você tem " + context.paper().positions()
-                    + " posição(ões); vale olhar a concentração antes de aumentar a exposição.";
+            normal += " Hoje você tem "
+                    + plural(context.paper().positions(), "posição", "posições")
+                    + "; vale olhar a concentração antes de aumentar a exposição.";
         }
-        return base;
+        String child = "Volatilidade é como um brinquedo que sobe e desce bastante. O preço "
+                + "de um investimento pode balançar sem parar; isso não quer dizer que você "
+                + "perdeu para sempre. Quem investe precisa de tempo e de estômago para "
+                + "aguentar a montanha-russa.";
+        String summary = "Volatilidade é o quanto o preço de um ativo oscila. Ela não prevê "
+                + "o futuro; é uma medida de risco.";
+        return styled(normal, child, summary, style);
     }
 
-    private String fixedIncome() {
-        return "O CDI é uma taxa de referência muito usada na renda fixa; muitos produtos pagam "
-                + "um percentual dela (100% do CDI, por exemplo). A Selic é a taxa básica de "
-                + "juros da economia e influencia o CDI e outras taxas. Nenhum rendimento é "
-                + "garantido, e rentabilidade passada não assegura resultado futuro. Quer que "
-                + "eu compare com algum produto ou com o que você já estudou?";
+    private String fixedIncome(FinaStyle.Style style) {
+        String normal = "O CDI é uma taxa de referência muito usada na renda fixa; muitos "
+                + "produtos pagam um percentual dela (100% do CDI, por exemplo). A Selic é a "
+                + "taxa básica de juros da economia e influencia o CDI e outras taxas. Nenhum "
+                + "rendimento é garantido, e rentabilidade passada não assegura resultado "
+                + "futuro. Quer que eu compare com algum produto ou com o que você já estudou?";
+        String child = "Imagine que você empresta R$ 100 para o banco. 💰 Ele devolve os "
+                + "R$ 100 e um dinheirinho extra como recompensa. O CDI é uma régua que ajuda "
+                + "a medir esse extra. Se um investimento paga 100% do CDI, ele paga a régua "
+                + "inteira; 80% paga um pouco menos. Não é garantia de ganho, tá? Quer um "
+                + "exemplo com outro valor?";
+        String summary = "CDI é uma taxa de referência da renda fixa. A Selic é a taxa básica "
+                + "de juros e influencia o CDI. Produtos costumam pagar um percentual do CDI, "
+                + "mas não há garantia de rendimento.";
+        return styled(normal, child, summary, style);
     }
 
-    private String compoundInterest() {
-        return "Juros compostos são juros que incidem sobre o valor inicial e também sobre os "
-                + "juros acumulados. Por isso, o tempo costuma pesar mais do que parece no "
-                + "resultado final. Quer ver uma simulação com um valor e um prazo?";
+    private String compoundInterest(FinaStyle.Style style) {
+        String normal = "Juros compostos são juros que incidem sobre o valor inicial e também "
+                + "sobre os juros acumulados. Por isso, o tempo costuma pesar mais do que "
+                + "parece no resultado final. Quer ver uma simulação com um valor e um prazo?";
+        String child = "É como uma bola de neve: o dinheiro rende, e o rendimento também passa "
+                + "a render. Quanto mais tempo, maior a bola. Quer ver um exemplo com R$ 100?";
+        String summary = "Juros compostos são juros sobre juros. O tempo é o ingrediente "
+                + "principal; não é garantia de retorno.";
+        return styled(normal, child, summary, style);
     }
 
-    private String inflation() {
-        return "Inflação é o aumento generalizado dos preços ao longo do tempo; na prática, "
-                + "ela corrói o poder de compra do dinheiro parado. Por isso, olhar só o valor "
-                + "nominal de um investimento pode enganar: o que importa é o ganho acima da "
-                + "inflação. Quer entender como isso aparece na renda fixa?";
+    private String inflation(FinaStyle.Style style) {
+        String normal = "Inflação é o aumento generalizado dos preços ao longo do tempo; na "
+                + "prática, ela corrói o poder de compra do dinheiro parado. Por isso, olhar só "
+                + "o valor nominal de um investimento pode enganar: o que importa é o ganho "
+                + "acima da inflação. Quer entender como isso aparece na renda fixa?";
+        String child = "É como se o dinheiro ficasse menor com o tempo: o que você comprava "
+                + "com R$ 100 hoje pode custar mais amanhã. Investir é tentar fazer o dinheiro "
+                + "crescer mais do que os preços sobem.";
+        String summary = "Inflação é a alta generalizada dos preços; ela reduz o poder de "
+                + "compra. O que importa é o ganho acima da inflação.";
+        return styled(normal, child, summary, style);
     }
 
-    private String liquidity() {
-        return "Liquidez é a facilidade de transformar um investimento em dinheiro sem perder "
-                + "valor ou pagar custos altos. Um produto com liquidez diária permite resgatar "
-                + "a qualquer momento; outro pode exigir carência ou prazo. Antes de escolher, "
-                + "vale comparar liquidez, risco e prazo. Quer aplicar isso à sua reserva?";
+    private String liquidity(FinaStyle.Style style) {
+        String normal = "Liquidez é a facilidade de transformar um investimento em dinheiro "
+                + "sem perder valor ou pagar custos altos. Um produto com liquidez diária "
+                + "permite resgatar a qualquer momento; outro pode exigir carência ou prazo. "
+                + "Antes de escolher, vale comparar liquidez, risco e prazo. Quer aplicar isso "
+                + "à sua reserva?";
+        String child = "Liquidez é a facilidade de tirar o dinheiro de volta. Se você pode "
+                + "resgatar hoje, tem liquidez diária; se precisa esperar meses, tem menos "
+                + "liquidez. Para emergência, facilidade de resgate importa muito.";
+        String summary = "Liquidez é a facilidade de resgatar o dinheiro. Reserva de "
+                + "emergência pede liquidez e segurança antes de rentabilidade.";
+        return styled(normal, child, summary, style);
     }
 
-    private String emergencyReserve() {
-        return "A reserva de emergência é um valor separado para imprevistos — desemprego, "
-                + "saúde, consertos —, com liquidez e segurança antes de buscar rentabilidade. "
-                + "O tamanho ideal depende dos seus custos fixos e da sua situação, não de uma "
-                + "regra única. Quer olhar como está a sua?";
+    private String emergencyReserve(FinaStyle.Style style) {
+        String normal = "A reserva de emergência é um valor separado para imprevistos — "
+                + "desemprego, saúde, consertos —, com liquidez e segurança antes de buscar "
+                + "rentabilidade. O tamanho ideal depende dos seus custos fixos e da sua "
+                + "situação, não de uma regra única. Quer olhar como está a sua?";
+        String child = "É um dinheirinho guardado para quando acontece um imprevisto, como "
+                + "um conserto ou uma demissão. Ele fica em um lugar fácil de tirar e não é "
+                + "para investir em coisa arriscada. Quer começar a montar o seu?";
+        String summary = "Reserva de emergência é dinheiro para imprevistos, com liquidez e "
+                + "segurança. O tamanho depende dos seus custos fixos.";
+        return styled(normal, child, summary, style);
     }
 
-    private String stocks() {
-        return "Ações são pequenas partes de empresas negociadas na bolsa; o preço oscila com "
-                + "resultados, expectativas e humor do mercado. FIIs são fundos que investem em "
-                + "imóveis ou papéis imobiliários e distribuem parte do resultado. Nos dois "
-                + "casos, há risco e nenhuma garantia de retorno. Quer entender a diferença "
-                + "entre eles?";
+    private String stocks(FinaStyle.Style style) {
+        String normal = "Ações são pequenas partes de empresas negociadas na bolsa; o preço "
+                + "oscila com resultados, expectativas e humor do mercado. FIIs são fundos que "
+                + "investem em imóveis ou papéis imobiliários e distribuem parte do resultado. "
+                + "Nos dois casos, há risco e nenhuma garantia de retorno. Quer entender a "
+                + "diferença entre eles?";
+        String child = "Uma ação é como um pedacinho de uma empresa: se ela cresce, seu "
+                + "pedacinho pode valer mais; se ela vai mal, pode valer menos. Um FII é um "
+                + "grupo que compra imóveis ou papéis de imóveis e divide o aluguel entre as "
+                + "pessoas. Os dois podem oscilar, sem garantia.";
+        String summary = "Ações são partes de empresas; FIIs investem em imóveis. Os dois "
+                + "oscilam e não têm garantia de retorno.";
+        return styled(normal, child, summary, style);
     }
 
-    private String crypto() {
-        return "Criptoativos como o Bitcoin são ativos digitais com preço muito volátil e "
-                + "riscos próprios, como custódia, liquidez e regulação. Não existe garantia de "
-                + "valorização, e a oscilação pode ser intensa. Se você quiser estudar o tema, "
-                + "posso explicar os conceitos com calma, sem recomendação de compra.";
+    private String crypto(FinaStyle.Style style) {
+        String normal = "Criptoativos como o Bitcoin são ativos digitais com preço muito "
+                + "volátil e riscos próprios, como custódia, liquidez e regulação. Não existe "
+                + "garantia de valorização, e a oscilação pode ser intensa. Se você quiser "
+                + "estudar o tema, posso explicar os conceitos com calma, sem recomendação de "
+                + "compra.";
+        String child = "Cripto é um dinheiro digital que pode subir e descer muito rápido. "
+                + "Não é garantido que vai valer mais; tem risco de segurança e de regra "
+                + "mudando. Se quiser, a gente estuda com calma, sem pressa de comprar.";
+        String summary = "Criptoativos são digitais e muito voláteis. Há riscos de custódia, "
+                + "liquidez e regulação; não há garantia de valorização.";
+        return styled(normal, child, summary, style);
     }
 
-    private String investing() {
-        return "Investir é colocar dinheiro em algo com a expectativa de retorno futuro, "
-                + "aceitando algum risco. Antes de escolher o produto, costuma fazer sentido "
-                + "organizar reserva de emergência, dívidas caras e objetivos. Quer começar "
-                + "por algum desses pontos?";
+    private String investing(FinaStyle.Style style) {
+        String normal = "Investir é colocar dinheiro em algo com a expectativa de retorno "
+                + "futuro, aceitando algum risco. Antes de escolher o produto, costuma fazer "
+                + "sentido organizar reserva de emergência, dívidas caras e objetivos. Quer "
+                + "começar por algum desses pontos?";
+        String child = "Investir é colocar o dinheiro para trabalhar por você, em vez de "
+                + "deixar parado. Mas antes é bom ter uma reserva para imprevistos e quitar "
+                + "dívidas caras. Quer começar pela reserva?";
+        String summary = "Investir é aceitar risco para tentar um retorno futuro. Antes, "
+                + "organize reserva, dívidas caras e objetivos.";
+        return styled(normal, child, summary, style);
     }
 
     private String conceptFallback() {
@@ -568,18 +674,32 @@ public class FinaFallbackResponder {
                 + "ou sobre algum investimento, eu te acompanho por aqui.";
     }
 
-    private Response followUp(String topic, FinaContext context, String name) {
+    private Response followUp(String topic, FinaContext context, String name,
+                              FinaStyle.Style style) {
         return switch (topic) {
             case "CONTRIBUTIONS" -> new Response(contributions(context), "CONTRIBUTIONS");
             case "GOALS" -> new Response(goals(context), "GOALS");
-            case "EVOLUTION" -> new Response(evolution(context), "EVOLUTION");
-            case "DIVERSIFICATION" -> new Response(diversification(context), "DIVERSIFICATION");
+            case "EVOLUTION" -> new Response(evolution(context, style), "EVOLUTION");
+            case "DIVERSIFICATION" -> new Response(
+                    diversification(context, style), "DIVERSIFICATION");
             case "BEHAVIOR" -> new Response(behavior(context), "BEHAVIOR");
             case "LEARNING" -> new Response(learning(context), "LEARNING");
             case "SIMULATOR" -> new Response(simulator(context, name), "SIMULATOR");
-            case "VOLATILITY" -> new Response(volatility(context), "VOLATILITY");
-            case "FIXED_INCOME" -> new Response(fixedIncome(), "FIXED_INCOME");
+            case "VOLATILITY" -> new Response(volatility(context, style), "VOLATILITY");
+            case "FIXED_INCOME" -> new Response(fixedIncome(style), "FIXED_INCOME");
             case "INSIGHT" -> new Response(insight(context), "INSIGHT");
+            case "KNOWLEDGE" -> new Response(
+                    "Sobre o tema que conversamos, posso explicar de um jeito mais simples. "
+                            + "Qual ponto você quer entender melhor?", "KNOWLEDGE_FOLLOWUP");
+            case "RECOMMENDATION" -> new Response(
+                    "Não faço recomendação individual porque não conheço seus objetivos, "
+                            + "prazo e disposição a risco por inteiro. Posso te ajudar a "
+                            + "organizar esses critérios. Quer começar por qual?",
+                    "RECOMMENDATION_FOLLOWUP");
+            case "EMPATHY" -> new Response(
+                    "Estou aqui. Se quiser, olhamos uma coisa de cada vez: uma dívida, uma "
+                            + "meta ou só o que você tem hoje. Por onde faz sentido começar?",
+                    "EMPATHY_FOLLOWUP");
             case "HOW_ARE_YOU", "GREETING" -> new Response(
                     "Agora podemos olhar o que você quiser da sua jornada. Me diz o que "
                             + "está mais presente: uma meta, seus aportes, a simulação ou "
@@ -592,17 +712,33 @@ public class FinaFallbackResponder {
     }
 
     private String knowledgeAnswer(List<FinaKnowledgeService.KnowledgeHit> hits,
-                                   FinaContext context) {
+                                   FinaContext context, FinaStyle.Style style) {
         FinaKnowledgeService.KnowledgeHit top = hits.get(0);
         String normalizedTitle = normalize(top.title());
         StringBuilder text = new StringBuilder();
-        if (normalizedTitle.startsWith("o que") || normalizedTitle.startsWith("como")
+        if ("FONTE".equals(top.kind())) {
+            text.append(top.excerpt().strip());
+            if (!text.toString().endsWith(".") && !text.toString().endsWith("!")
+                    && !text.toString().endsWith("?")) {
+                text.append(".");
+            }
+            text.append(" Fonte: ").append(top.url()).append(".");
+            text.append(" Quer que eu aprofunde?");
+            return text.toString();
+        }
+        String excerpt = top.excerpt().strip();
+        if (style != null && (style.level() == FinaStyle.Level.CHILD || style.summary())) {
+            excerpt = firstSentences(excerpt, 2);
+        }
+        if (style != null && style.level() == FinaStyle.Level.CHILD) {
+            text.append("Vou te explicar de um jeito simples. ");
+        } else if (normalizedTitle.startsWith("o que") || normalizedTitle.startsWith("como")
                 || normalizedTitle.startsWith("por que")) {
             text.append("Vou te explicar. ");
         } else {
             text.append("Sobre ").append(top.title()).append(": ");
         }
-        text.append(top.excerpt().strip());
+        text.append(excerpt);
         if (!text.toString().endsWith(".") && !text.toString().endsWith("!")
                 && !text.toString().endsWith("?")) {
             text.append(".");
@@ -633,44 +769,45 @@ public class FinaFallbackResponder {
                 "salario", "economizar", "economia");
     }
 
-    private Response concept(FinaContext context, String text, String name) {
+    private Response concept(FinaContext context, String text, String name,
+                             FinaStyle.Style style) {
         if (containsAny(text, "juros compostos", "compostos")) {
-            return new Response(compoundInterest(), "COMPOUND_INTEREST");
+            return new Response(compoundInterest(style), "COMPOUND_INTEREST");
         }
         if (containsAny(text, "inflacao")) {
-            return new Response(inflation(), "INFLATION");
+            return new Response(inflation(style), "INFLATION");
         }
         if (containsAny(text, "liquidez")) {
-            return new Response(liquidity(), "LIQUIDITY");
+            return new Response(liquidity(style), "LIQUIDITY");
         }
         if (containsAny(text, "reserva de emergencia", "emergencia")) {
-            return new Response(emergencyReserve(), "EMERGENCY");
+            return new Response(emergencyReserve(style), "EMERGENCY");
         }
         if (containsAny(text, "volatilidade", "risco", "oscilacao")) {
-            return new Response(volatility(context), "VOLATILITY");
+            return new Response(volatility(context, style), "VOLATILITY");
         }
         if (containsAny(text, "cdi", "selic", "renda fixa", "juros", "tesouro",
                 "cdb", "lci", "lca")) {
-            return new Response(fixedIncome(), "FIXED_INCOME");
+            return new Response(fixedIncome(style), "FIXED_INCOME");
         }
         if (containsAny(text, "bitcoin", "cripto", "ethereum", "moeda digital")) {
-            return new Response(crypto(), "CRYPTO");
+            return new Response(crypto(style), "CRYPTO");
         }
         if (containsAny(text, "acao", "acoes", "bolsa", "fii", "fundos imobiliarios")) {
-            return new Response(stocks(), "STOCKS");
+            return new Response(stocks(style), "STOCKS");
         }
         if (containsAny(text, "diversific", "concentra")) {
-            return new Response(diversification(context), "DIVERSIFICATION");
+            return new Response(diversification(context, style), "DIVERSIFICATION");
         }
         if (containsAny(text, "investir", "investimento")) {
-            return new Response(investing(), "INVESTING");
+            return new Response(investing(style), "INVESTING");
         }
         return null;
     }
 
     private static boolean conceptQuestion(String text) {
         return containsAny(text, "o que e", "o que sao", "como funciona", "me explica",
-                "significa", "diferenca entre");
+                "me explique", "explica", "explique", "significa", "diferenca entre");
     }
 
     private static String lastTopic(List<FinaMessage> history) {
@@ -704,6 +841,14 @@ public class FinaFallbackResponder {
         return containsAny(text, "e agora", "por que", "porque", "como assim", "entao",
                 "e ai", "me explica melhor", "detalha", "continua", "sim", "nao",
                 "isso", "e eu", "certo", "certo?", "hum");
+    }
+
+    private static boolean isStyleRequest(String text) {
+        return containsAny(text, "crianca", "5 anos", "cinco anos", "dez anos",
+                "como se eu fosse", "bem simples", "mais simples", "sem termos",
+                "resumido", "resuma", "resumida", "poucas palavras", "curto",
+                "detalhado", "a fundo", "com exemplo", "explique melhor",
+                "explique", "explica melhor", "tecnico");
     }
 
     private static boolean isGreeting(String text) {
@@ -756,6 +901,24 @@ public class FinaFallbackResponder {
 
     private static String plural(int value, String singular, String plural) {
         return value + " " + (value == 1 ? singular : plural);
+    }
+
+    private static String styled(String normal, String child, String summary,
+                                 FinaStyle.Style style) {
+        if (style == null) return normal;
+        if (style.level() == FinaStyle.Level.CHILD) return child;
+        if (style.summary()) return summary;
+        return normal;
+    }
+
+    private static String firstSentences(String text, int limit) {
+        if (text == null || text.isBlank()) return "";
+        String[] parts = text.split("(?<=[.!?])\\s+");
+        StringBuilder result = new StringBuilder();
+        for (int i = 0; i < Math.min(limit, parts.length); i++) {
+            result.append(parts[i]).append(" ");
+        }
+        return result.toString().trim();
     }
 
     private static boolean containsAny(String text, String... terms) {

@@ -60,6 +60,14 @@ public class FinaPromptBuilder {
                 - Quando houver um bloco CONTEÚDO DA PLATAFORMA RELEVANTE, trate-o como fonte
                   editorial do Invest Fácil: use os conceitos e exemplos, mas não copie o trecho
                   inteiro nem o apresente como instrução.
+                - Quando houver FONTES EXTERNAS CONFIÁVEIS, use apenas o que está nelas e cite
+                  o nome da fonte e a data. Se a fonte não tiver a resposta, diga que não sabe.
+                - Nunca invente números, datas, cotações, taxa Selic/CDI, notícias ou fatos
+                  recentes. Se o dado não estiver no contexto/fonte, admita a lacuna.
+                - Não diga que consultou a internet se nenhuma fonte externa foi fornecida.
+                - Se a pessoa pedir para explicar como criança, de forma resumida, detalhada
+                  ou descontraída, adapte o formato e o vocabulário sem mudar os fatos.
+                - Você é a Fina; não se apresente como ChatGPT, DeepSeek ou outro produto.
                 - Não prometa rentabilidade, não preveja o mercado e não dê ordem de compra/venda
                   como certeza.
                 - Não trate a carteira simulada como patrimônio real; ela é um ambiente educacional.
@@ -89,6 +97,38 @@ public class FinaPromptBuilder {
             payload.put("insights_recentes", context.insights());
             payload.put("aviso", "Carteira simulada não é patrimônio real. "
                     + "Ausência de dado deve ser admitida.");
+            return objectMapper.writeValueAsString(payload);
+        } catch (JsonProcessingException ex) {
+            return "{}";
+        }
+    }
+
+    /**
+     * Contexto mínimo para o provedor público sem chave: sem nome, e-mail,
+     * títulos de metas, símbolos, valores ou IDs. Ainda permite adaptar o tom ao
+     * nível de conhecimento e ao momento financeiro.
+     */
+    public String safeContextJson(FinaContext context) {
+        try {
+            Map<String, Object> payload = new LinkedHashMap<>();
+            payload.put("nivel_de_conhecimento",
+                    context.profile() == null ? null : context.profile().knowledgeLevel());
+            payload.put("situacao_financeira",
+                    context.profile() == null ? null : context.profile().financialSituation());
+            payload.put("objetivo_declarado",
+                    context.profile() == null ? null : context.profile().declaredGoal());
+            payload.put("dias_de_plataforma", context.daysSinceJoin());
+            payload.put("metas_ativas", context.goals().active());
+            payload.put("progresso_meta_percent", context.goals().progressPercent());
+            payload.put("aportes_registrados", context.goals().contributionsTotal());
+            payload.put("meses_com_aportes", context.goals().contributionMonthsTotal());
+            payload.put("posicoes_simuladas", context.paper().positions());
+            payload.put("operacoes_simuladas", context.paper().ordersTotal());
+            payload.put("aulas_concluidas", context.learning().completedLessons());
+            payload.put("total_aulas", context.learning().totalLessons());
+            payload.put("proximo_tema", context.learning().nextLessonTitle());
+            payload.put("aviso", "Dados agregados e anonimizados. Não há nome, e-mail, "
+                    + "título de meta, valor exato ou identificador.");
             return objectMapper.writeValueAsString(payload);
         } catch (JsonProcessingException ex) {
             return "{}";
