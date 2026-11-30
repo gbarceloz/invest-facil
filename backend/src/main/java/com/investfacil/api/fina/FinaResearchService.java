@@ -128,7 +128,8 @@ public class FinaResearchService {
             String value = item.path("valor").asText();
             String formatted = formatNumber(value);
             String extract = label + ": " + formatted + " " + unit
-                    + " (" + date + "). Fonte: Banco Central do Brasil, SGS " + series + ".";
+                    + " (última leitura disponível: " + date + "). Fonte: Banco Central do "
+                    + "Brasil, SGS " + series + ".";
             ExternalFact fact = new ExternalFact("Banco Central do Brasil", label,
                     sourceUrl, extract, date, "MACRO");
             List<ExternalFact> facts = List.of(fact);
