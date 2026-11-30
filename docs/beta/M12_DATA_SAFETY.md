@@ -55,7 +55,7 @@ página de privacidade.
 | Render | tráfego HTTPS, IP, logs de aplicação | hospedagem do backend |
 | Vercel | tráfego HTTPS, logs de acesso | website e assets |
 | Supabase Storage | nenhum dado pessoal do aluno | vídeos públicos do Módulo 01 |
-| Google OAuth | e-mail/nome, se habilitado | atualmente **não configurado** |
+| Google OAuth | e-mail e nome | Sim, quando usado | Não | autenticação Google no website | Não | conta anonimizada |
 | Expo/FCM | token push, se habilitado | atualmente **não configurado** |
 | Resend | e-mail, se habilitado | atualmente **não configurado** |
 
@@ -64,14 +64,19 @@ contratos/DPA antes de declarar.
 
 ## Permissões Android no RC 1.0.0
 
+Verificado com `aapt dump permissions` no APK universal e `bundletool` no AAB:
+
 - `INTERNET`, `ACCESS_NETWORK_STATE`: rede.
-- `POST_NOTIFICATIONS`, `VIBRATE`, `RECEIVE_BOOT_COMPLETED`: notificações
-  (push remoto ainda não configurado).
+- `POST_NOTIFICATIONS`, `VIBRATE`, `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK`,
+  `com.google.android.c2dm.permission.RECEIVE`: notificações (push remoto ainda
+  não configurado).
 - `USE_BIOMETRIC`/`USE_FINGERPRINT`: suporte do armazenamento seguro.
-- `CAMERA` e `RECORD_AUDIO`: **bloqueadas** em 1.0.0; o avatar usa o seletor
-  de fotos do sistema.
-- `READ_MEDIA_IMAGES` não é solicitada; o Photo Picker entrega apenas a foto
-  escolhida.
+- `com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE`:
+  biblioteca do Play Install Referrer; não envia dados ao backend.
+- `CAMERA` e `RECORD_AUDIO`: **ausentes** no AAB/APK 1.0.0 final; o avatar usa
+  o seletor de fotos do sistema.
+- `READ_MEDIA_IMAGES`, `READ_EXTERNAL_STORAGE` e `WRITE_EXTERNAL_STORAGE` não
+  são solicitadas; o Photo Picker entrega apenas a foto escolhida.
 
 ## Divergências a revisar antes de submeter
 

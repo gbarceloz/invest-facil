@@ -58,7 +58,7 @@ RECORD_AUDIO e permissões de badge de launchers.
 
 - `source=EXTERNAL` em todas as respostas.
 - `frontend/__tests__/video-catalog.test.ts` e `learning.test.ts` passaram
-  (47/47), garantindo paridade website/backend.
+  (suíte 48/48), garantindo paridade website/backend.
 - O app consome `/api/v1/content/lessons/{slug}/video`; não há revisão
   hardcoded no mobile.
 
@@ -67,9 +67,13 @@ RECORD_AUDIO e permissões de badge de launchers.
 - Play Console: **BLOCKED** — sem sessão autenticada; redireciona para o site
   institucional. Não foi possível confirmar tipo de conta, data, tracks,
   assinatura ou política.
-- Google Cloud: **BLOCKED** — tela de login; sem client IDs OAuth.
+- Google Cloud: **não autenticado neste ambiente**; porém o website de produção
+  já tem client ID público e o popup do Google abriu sem erro de client/origin.
+  O login completo não foi executado por falta de credencial de teste. Detalhes
+  em `docs/beta/M12_OAUTH_PUSH.md`.
 - EAS: `eas whoami` → **Not logged in**.
-- Firebase CLI: não instalado; `google-services.json` ausente.
+- Firebase CLI: não instalado; `google-services.json` ausente. Push remoto
+  permanece indisponível e não é anunciado como pronto.
 - Financial Features: análise em `docs/beta/M12_FINANCIAL_FEATURES.md`;
   recomendação **Other** (educação/simulação fictícia), não submetida.
 - Data Safety: matriz em `docs/beta/M12_DATA_SAFETY.md`; não submetida.
@@ -77,13 +81,60 @@ RECORD_AUDIO e permissões de badge de launchers.
 - Beta kit: `docs/beta/M12_BETA_KIT.md`; track não criado.
 - Testadores: nenhum inscrito; não simulado.
 
-## 5. RC 1.0.0
+## 5. RC 1.0.0 — artefatos finais
 
-- `versionName=1.0.0`, `versionCode=10`.
-- targetSdk 36, minSdk 24.
-- CAMERA e RECORD_AUDIO bloqueadas no manifesto final.
-- Build, hashes e testes: preencher após o build final.
-- AAB não enviado à Play Store.
+| Item | Valor |
+|---|---|
+| AAB | `mobile/artifacts/investfacil-m12-release.aab` |
+| AAB bytes | 42.078.651 |
+| AAB SHA-256 | `9FC2DF010031C7759399FFEC6A397CDE8C1A820C6D37B07B6953A1CCFD6D6C7D` |
+| Universal APK | `mobile/artifacts/investfacil-m12-universal-release.apk` |
+| Universal bytes | 59.261.349 |
+| Universal SHA-256 | `2D5135552FC3A3877C7636F8568592AD36FF8D094F83B0B158063B6707322EB0` |
+| ARM64 APK | `mobile/artifacts/investfacil-m12-arm64-release.apk` |
+| ARM64 bytes | 34.729.708 |
+| ARM64 SHA-256 | `9A022B667B2BEC77548A8268D2478541B96A3A7820CAF62797F53900715FD30C` |
+| versionName / Code | `1.0.0` / `10` |
+| Package | `br.com.investfacil.app` |
+| minSdk / targetSdk | 24 / **36** |
+| ABIs | arm64-v8a, x86_64 |
+| Permissões | sem CAMERA, RECORD_AUDIO ou armazenamento externo |
+| Assinatura | CN=Invest Facil; SHA-256 `80:F0:AE:...:FA:55` |
+| `zipalign -P 16` | universal e arm64: *Verification successful* |
+| 16 KB ELF | LOAD align `0x4000` em `libappmodules.so` e `libc++_shared.so` |
+| Segredos | nenhum `service_role`, private key, `AIza` ou PAT no AAB/APK |
+
+Manifesto do AAB (bundletool) e badging do APK (aapt) confirmam os valores
+acima. Não há `CAMERA`, `RECORD_AUDIO`, `READ_EXTERNAL_STORAGE` nem
+`WRITE_EXTERNAL_STORAGE`.
+
+### Deep links e App Links (AVD)
+
+- `pm get-app-links br.com.investfacil.app` → domínio **verified**.
+- `investfacil://metas`, `investfacil://renda-fixa` e `investfacil://paper`
+  abriram as telas corretas (frio e quente).
+- `https://invest-facil-beige.vercel.app/app/metas` **sem informar o pacote**
+  abriu o app na tela de Metas — o novo `pathPrefix` funciona.
+- `https://invest-facil-beige.vercel.app/app/aprender/aula/o-que-e-dinheiro`
+  abriu o player da aula 1 (01:05).
+- Capturas em `docs/evidence/m12/screens/`.
+
+### Desempenho final (AVD)
+
+- Cold start com backend aquecido: **4,1–4,8 s**; primeira abertura ~7,3 s.
+- PSS: **117–157 MB**; Java heap 25,4 MB e native heap 37,4 MB na medição final.
+- Nenhum crash nos fluxos de login, dashboard, metas, renda fixa, paper
+  trading, aula/vídeo e exclusão.
+
+### Testes
+
+- Backend: **111/111** (`mvn test`).
+- Frontend: **48/48** + `npm run build`.
+- Mobile: **37/37** + `npx tsc --noEmit`.
+- Exclusão web: `DELETE` 204, token antigo 401, login após exclusão 404.
+- Vídeos: 8/8 endpoints 200 `EXTERNAL`, Range 206, poster/VTT 200.
+
+O AAB **não** foi enviado à Play Store.
 
 ## 6. Pendências externas
 

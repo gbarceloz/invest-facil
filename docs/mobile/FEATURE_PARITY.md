@@ -25,14 +25,14 @@ Estados: **NATIVO E COMPLETO**, **EXISTE MAS PRECISA DE ADAPTAÇÃO**,
 | Cadastro | Sim | Sim | — | **NATIVO E COMPLETO** |
 | Recuperar/redefinir senha | Sim | Sim | — | **NATIVO E COMPLETO** |
 | Verificação de e-mail | Sim | Sim | — | **NATIVO E COMPLETO** |
-| Login Google | Sim (GSI web) | Não | Client IDs OAuth + dependência nativa | **BLOQUEADO POR DEPENDÊNCIA EXTERNA** — falta credencial Google; documentado em `docs/mobile/M11_BLOCKERS.md` |
+| Login Google | Sim (GSI web) | Não | dependência nativa | **WEB CHEGA AO GOOGLE; ANDROID NÃO IMPLEMENTADO** — login completo sem credencial de teste; não anunciar no app. Ver `docs/beta/M12_OAUTH_PUSH.md` |
 | MFA TOTP | Sim | Sim (`/seguranca`) | — | **NATIVO E COMPLETO** |
 | Sessões e revogação | Sim | Sim | — | **NATIVO E COMPLETO** |
 | Logout | Sim | Sim | — | **NATIVO E COMPLETO** |
 | Exclusão de conta | Sim | Sim (`/excluir-conta`) | — | **NATIVO E COMPLETO** |
 | Onboarding | Sim | Sim (`/comecar`) | — | **NATIVO E COMPLETO** |
 | Termos/privacidade | Sim | Links externos | Página legal pode ser web | **NÃO APLICÁVEL AO ANDROID** — botões abrem o website |
-| App Links | HTTPS | Sim | — | **NATIVO E COMPLETO** — aula abre por link |
+| App Links | HTTPS | Sim | — | **NATIVO E COMPLETO** — aula, metas, paper, renda fixa e mercado; custom scheme corrigido no M12 |
 
 ## Dashboard
 

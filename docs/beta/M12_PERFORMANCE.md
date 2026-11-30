@@ -8,9 +8,9 @@
 
 | Métrica | Resultado | Método |
 |---|---:|---|
-| Cold start — primeira abertura | ~7,3 s | `am start -W` (backend acordando) |
-| Cold start — backend aquecido | ~4,2 s | `am start -W` |
-| Memória — TOTAL PSS | ~126,6 MB | `dumpsys meminfo` |
+| Cold start - primeira abertura | ~7,3 s | `am start -W` (backend acordando) |
+| Cold start - backend aquecido | ~4,1–4,8 s | `am start -W` (4 medições) |
+| Memória - TOTAL PSS | 117–157 MB | `dumpsys meminfo` |
 | Memória — Java Heap | ~10,9 MB | `dumpsys meminfo` |
 | Memória — Native Heap | ~40,1 MB | `dumpsys meminfo` |
 | API health | ~0,8 s | `curl` |
@@ -24,7 +24,8 @@
 - A primeira abertura inclui o cold start do Render Free e a reidratação de
   sessão; a segunda, com backend quente, fica em ~4,2 s.
 - O splash permanece até a sessão/fonte estarem prontas; não há tela branca.
-- Memória PSS ~127 MB é compatível com aparelhos de entrada; monitorar no beta.
+- Memória PSS entre 117 MB e 157 MB conforme o estado da sessão e do player; é
+  compatível com aparelhos de entrada, mas deve ser monitorada no beta.
 - Nenhum crash reproduzido nos fluxos de login, dashboard, metas, vídeo,
   quiz, renda fixa, paper trading, avatar e exclusão.
 - O player usa buffer nativo e Range HTTP 206; sem travar a UI.
@@ -38,9 +39,16 @@ Nenhum identificado nos fluxos testados.
 
 ### P1
 
-- Nenhum bloqueador reproduzido.
-- **Observação:** push e Google OAuth continuam desabilitados; não são
-  apresentados como funcionalidade pronta.
+- **Encontrado e corrigido antes do RC:** o `redirectSystemPath` do Expo Router
+  recebia a URL completa e a tratava como caminho, quebrando
+  `investfacil://...`. Também faltavam `pathPrefix` de App Link para
+  `/app/metas`, `/app/paper`, `/app/renda-fixa` e `/app/mercado-financeiro`.
+  Corrigido em `mobile/src/app/+native-intent.tsx` e
+  `mobile/plugins/with-m04-android.js`; reteste no AAB final registrado em
+  `docs/evidence/m12/README.md`.
+- **Observação:** push e Google OAuth nativo Android continuam desabilitados;
+  não são apresentados como funcionalidade pronta. O OAuth web abre o Google,
+  mas o login completo não foi testado.
 
 ### P2
 

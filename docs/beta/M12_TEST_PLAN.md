@@ -8,8 +8,8 @@
 | Gate | Critério | Evidência |
 |---|---|---|
 | Backend | 111/111 testes | `mvn test` |
-| Frontend | 47/47 + build | `npm test`, `npm run build` |
-| Mobile | 36/36 + tsc | `npm test`, `npm run typecheck` |
+| Frontend | 48/48 + build | `npm test`, `npm run build` |
+| Mobile | 37/37 + tsc | `npm test`, `npm run typecheck` |
 | AAB | targetSdk 36, minSdk 24, assinado | bundletool/jarsigner |
 | Permissões | sem CAMERA/RECORD_AUDIO | manifesto do AAB |
 | Vídeos | 8 endpoints 200 EXTERNAL, player real | AVD + API |
@@ -35,8 +35,9 @@
 | 10 | Perfil | nome, avatar, sessões, MFA |
 | 11 | Exclusão app | confirmação, login antigo falha |
 | 12 | Exclusão web | `/excluir-conta`, confirmação, login falha |
-| 13 | App Link HTTPS | abre a aula correta |
+| 13 | App Links HTTPS | aula, metas, paper, renda-fixa e mercado abrem a tela correta |
 | 14 | Offline/erro | mensagens claras, sem crash |
+| 15 | Custom scheme | `investfacil://metas`, `/paper` e `/renda-fixa` abrem a tela correta |
 
 ## Evidências exigidas
 

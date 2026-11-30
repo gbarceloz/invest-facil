@@ -152,6 +152,21 @@ export default function PrivacyPage() {
           </div>
         </article>
 
+        <div className="mt-6 flex flex-col items-start justify-between gap-4 rounded-2xl border border-white/10 bg-[#0d0d0d] p-5 sm:flex-row sm:items-center sm:p-6">
+          <div>
+            <p className="text-[13px] font-semibold text-neutral-100">
+              Excluir sua conta e seus dados
+            </p>
+            <p className="mt-1 text-[12px] leading-5 text-neutral-400">
+              A exclusão é gratuita e pode ser feita no aplicativo ou nesta página,
+              com confirmação por senha.
+            </p>
+          </div>
+          <Link href="/excluir-conta" className="btn-secondary shrink-0 text-[11px]">
+            Ir para exclusão de conta <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+
         <Disclaimer className="mt-8" />
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
           <Link href="/" className="btn-secondary px-5 py-3 text-[13px]">

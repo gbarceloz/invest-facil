@@ -15,7 +15,8 @@ import { Logo } from "@/components/logo";
 import { SiteHeader } from "@/components/site-header";
 import { Alert, Disclaimer } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
-import { api, ApiError } from "@/lib/api";
+import { api, ApiError, setAccessToken } from "@/lib/api";
+import { clearDraft } from "@/lib/onboarding";
 
 const CONTACT_EMAIL = "investfacilexperients@gmail.com";
 const CONFIRMATION = "EXCLUIR";
@@ -43,6 +44,8 @@ export default function DeleteAccountPage() {
         password,
         confirmation: CONFIRMATION,
       });
+      clearDraft();
+      setAccessToken(null);
       setUser(null);
       setDone(true);
     } catch (err) {

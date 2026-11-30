@@ -57,8 +57,11 @@ Usar capturas do app, sem mockups:
 - `mobile/docs/evidence/m11/screens/03-video-concluido-quiz-liberado.png`
 - `mobile/docs/evidence/m11/screens/04-quiz-aprovado-xp.png`
 - `mobile/docs/evidence/m11/screens/05-avatar-exibindo.png`
-- `docs/evidence/m12/screens/` — dashboard, metas, renda fixa e paper trading
-  capturados no AVD 1.0.0.
+- `docs/evidence/m12/screens/01-dashboard.png`
+- `docs/evidence/m12/screens/02-metas.png`
+- `docs/evidence/m12/screens/03-renda-fixa.png`
+- `docs/evidence/m12/screens/04-paper.png`
+- `docs/evidence/m12/screens/05-aula-https.png`
 
 **Pendente:** feature graphic 1024×500 e capturas em 16:9/9:16 conforme o Play
 Console exigir. Não usar imagens que sugiram operação real.
