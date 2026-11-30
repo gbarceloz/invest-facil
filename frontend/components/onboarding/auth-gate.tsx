@@ -105,12 +105,7 @@ export function AuthGate({
       }
       await finishLogin(result);
     } catch (err) {
-      if (mode === "login" && err instanceof ApiError && err.code === "ACCOUNT_NOT_FOUND") {
-        setMode("register");
-        setError(
-          "Não encontramos uma conta com este e-mail. Confira os dados e conclua a criação da conta abaixo.",
-        );
-      } else if (mode === "register" && err instanceof ApiError && err.status === 409) {
+      if (mode === "register" && err instanceof ApiError && err.status === 409) {
         setMode("login");
         setError("Já existe uma conta com este e-mail. Entre com sua senha para continuar.");
       } else {
