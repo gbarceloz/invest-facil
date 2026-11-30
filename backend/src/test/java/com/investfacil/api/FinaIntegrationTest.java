@@ -149,10 +149,10 @@ class FinaIntegrationTest {
         mvc.perform(put("/api/v1/fina/preferences")
                         .header("Authorization", "Bearer " + access)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"proactiveInsights\":false,\"pushEnabled\":false,\"frequency\":\"OFF\"}"))
+                        .content("{\"proactiveInsights\":false,\"pushEnabled\":false}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.proactiveInsights").value(false))
-                .andExpect(jsonPath("$.frequency").value("OFF"));
+                .andExpect(jsonPath("$.pushEnabled").value(false));
     }
 
     private String login(String email) throws Exception {

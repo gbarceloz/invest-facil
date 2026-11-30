@@ -18,6 +18,10 @@ import java.util.Map;
 /**
  * Regras determinísticas de análise. Nenhuma métrica é inventada pela IA:
  * a IA, quando configurada, apenas interpreta este recorte em linguagem natural.
+ *
+ * <p>As análises rodam sozinhas em três cadências. O usuário não escolhe
+ * frequência: a Fina observa desde a entrada na plataforma e gera leituras
+ * diárias, semanais e mensais quando há dados suficientes.</p>
  */
 @Service
 public class FinaAnalysisService {
@@ -26,6 +30,10 @@ public class FinaAnalysisService {
     private static final Locale PT_BR = Locale.forLanguageTag("pt-BR");
 
     public List<FinaInsightDraft> analyze(FinaContext context) {
+        return analyze(context, FinaInsightPeriod.MONTHLY);
+    }
+
+    public List<FinaInsightDraft> analyze(FinaContext context, FinaInsightPeriod period) {
         List<FinaInsightDraft> drafts = new ArrayList<>();
         LocalDate today = LocalDate.now(ZoneOffset.UTC);
         LocalDate since = today.minusDays(90);
@@ -40,25 +48,116 @@ public class FinaAnalysisService {
         sellAfterDrop(context, drafts, since, today, monthKey);
         learningGap(context, drafts, since, today, monthKey);
         goalProjection(context, drafts, today, monthKey);
+        periodSummary(context, drafts, period, today);
 
-        return drafts.stream().limit(8).toList();
+        return drafts.stream().limit(10).toList();
+    }
+
+    private void periodSummary(FinaContext context, List<FinaInsightDraft> drafts,
+                               FinaInsightPeriod period, LocalDate today) {
+        if (context.daysSinceJoin() < period.minimumDaysSinceJoin()) return;
+        boolean hasData = context.goals().total() > 0
+                || context.goals().contributionsTotal() > 0
+                || context.paper().ordersTotal() > 0
+                || context.learning().completedLessons() > 0;
+        if (!hasData) return;
+
+        boolean activeToday = isToday(context.goals().lastContributionAt(), today)
+                || isToday(context.paper().lastOrderAt(), today);
+        if (period == FinaInsightPeriod.DAILY && !activeToday) return;
+
+        String kind = period.name() + "_SUMMARY";
+        String title = switch (period) {
+            case DAILY -> "Seu dia na jornada";
+            case WEEKLY -> "Fechamento da semana";
+            case MONTHLY -> "Fechamento do mês";
+        };
+        String body = summaryBody(context, period, today);
+        Map<String, Object> evidence = new LinkedHashMap<>();
+        evidence.put("period", period.name());
+        evidence.put("daysSinceJoin", context.daysSinceJoin());
+        evidence.put("contributionsTotal", context.goals().contributionsTotal());
+        evidence.put("contributedTotal", context.goals().contributedTotal());
+        evidence.put("ordersTotal", context.paper().ordersTotal());
+        evidence.put("completedLessons", context.learning().completedLessons());
+        evidence.put("goalProgressPercent", context.goals().progressPercent());
+        evidence.put("basis", "Dados registrados desde a entrada na plataforma; "
+                + "carteira simulada ao custo, sem cotação ao vivo.");
+
+        drafts.add(new FinaInsightDraft(kind,
+                context.goals().progressPercent() > 0 ? "POSITIVE" : "INFO",
+                title, body, evidence, "summary-" + period.key(today),
+                periodStart(period, today), today));
+    }
+
+    private String summaryBody(FinaContext context, FinaInsightPeriod period,
+                               LocalDate today) {
+        StringBuilder text = new StringBuilder();
+        text.append(switch (period) {
+            case DAILY -> "Hoje você movimentou sua jornada. ";
+            case WEEKLY -> "Fechando a semana: ";
+            case MONTHLY -> "Fechando o mês: ";
+        });
+        text.append("desde que você entrou no Invest Fácil, há ")
+                .append(context.daysSinceJoin())
+                .append(context.daysSinceJoin() == 1 ? " dia, " : " dias, ");
+
+        int contributions = context.goals().contributionsTotal();
+        if (contributions == 0) {
+            text.append("ainda não há aportes registrados. ");
+        } else {
+            text.append("você registrou ").append(contributions).append(" aporte(s), ")
+                    .append("somando ").append(money(context.goals().contributedTotal()))
+                    .append(" em ").append(context.goals().contributionMonthsTotal())
+                    .append(" mês(es). ");
+        }
+
+        if (context.goals().active() > 0) {
+            text.append("Suas ").append(context.goals().active())
+                    .append(" meta(s) ativa(s) estão em ")
+                    .append(context.goals().progressPercent())
+                    .append("% do valor total. ");
+        }
+
+        if (context.paper().ordersTotal() > 0) {
+            text.append("Na simulação, são ").append(context.paper().positions())
+                    .append(" posição(ões) e ").append(context.paper().ordersTotal())
+                    .append(" operação(ões) registradas. ");
+        } else {
+            text.append("A carteira simulada ainda não tem operações. ");
+        }
+
+        if (context.learning().totalLessons() > 0) {
+            text.append("Você concluiu ").append(context.learning().completedLessons())
+                    .append(" de ").append(context.learning().totalLessons())
+                    .append(" aulas.");
+        }
+
+        if (period == FinaInsightPeriod.DAILY && isToday(context.goals().lastContributionAt(), today)) {
+            text.append(" O aporte de hoje já entra nesse retrato.");
+        } else if (period == FinaInsightPeriod.DAILY
+                && isToday(context.paper().lastOrderAt(), today)) {
+            text.append(" A operação de hoje já entra nesse retrato.");
+        }
+        text.append(" É um retrato do que existe hoje, sem projeção de retorno.");
+        return text.toString();
     }
 
     private void contributionConsistency(FinaContext context, List<FinaInsightDraft> drafts,
                                          LocalDate since, LocalDate today, String quarterKey) {
         FinaContext.Goals goals = context.goals();
-        if (goals.contributions90d() < 3 || goals.contributionMonths90d() < 2) return;
+        if (goals.contributionsTotal() < 3 || goals.contributionMonthsTotal() < 2) return;
         Map<String, Object> evidence = new LinkedHashMap<>();
-        evidence.put("contributions", goals.contributions90d());
-        evidence.put("monthsWithContributions", goals.contributionMonths90d());
-        evidence.put("totalContributed", goals.contributed90d());
-        evidence.put("windowDays", 90);
+        evidence.put("contributions", goals.contributionsTotal());
+        evidence.put("monthsWithContributions", goals.contributionMonthsTotal());
+        evidence.put("totalContributed", goals.contributedTotal());
+        evidence.put("window", "desde a entrada na plataforma");
         drafts.add(new FinaInsightDraft(
                 "CONTRIBUTION_CONSISTENCY", "POSITIVE",
                 "Sua constância nos aportes",
-                "Nos últimos 90 dias você registrou " + goals.contributions90d()
-                        + " aportes em " + goals.contributionMonths90d()
-                        + " meses, somando " + money(goals.contributed90d())
+                "Desde que você entrou, você registrou " + goals.contributionsTotal()
+                        + " aportes em " + goals.contributionMonthsTotal()
+                        + " meses, somando " + money(goals.contributedTotal())
                         + ". Mesmo sem aumentar o valor, a regularidade é um comportamento "
                         + "importante para quem está construindo patrimônio.",
                 evidence, "contribution-consistency:" + quarterKey, since, today));
@@ -178,19 +277,19 @@ public class FinaAnalysisService {
                              LocalDate since, LocalDate today, String monthKey) {
         FinaContext.Paper paper = context.paper();
         FinaContext.Learning learning = context.learning();
-        if (paper.orders90d() < 3 || learning.completedLessons() > 2
+        if (paper.ordersTotal() < 3 || learning.completedLessons() > 2
                 || learning.nextLessonTitle() == null) {
             return;
         }
         Map<String, Object> evidence = new LinkedHashMap<>();
-        evidence.put("orders90d", paper.orders90d());
+        evidence.put("ordersTotal", paper.ordersTotal());
         evidence.put("completedLessons", learning.completedLessons());
         evidence.put("nextLesson", learning.nextLessonTitle());
         evidence.put("nextLessonSlug", learning.nextLessonSlug());
         drafts.add(new FinaInsightDraft(
                 "LEARNING_GAP", "INFO",
                 "Praticando antes da base",
-                "Você já registrou " + paper.orders90d() + " operações na simulação e "
+                "Você já registrou " + paper.ordersTotal() + " operações na simulação e "
                         + "concluiu " + learning.completedLessons() + " aulas. O conteúdo "
                         + "“" + learning.nextLessonTitle() + "” pode ajudar a interpretar "
                         + "risco e volatilidade antes de aumentar a exposição.",
@@ -243,6 +342,19 @@ public class FinaAnalysisService {
                 return;
             }
         }
+    }
+
+    private static LocalDate periodStart(FinaInsightPeriod period, LocalDate today) {
+        return switch (period) {
+            case DAILY -> today;
+            case WEEKLY -> today.minusDays(6);
+            case MONTHLY -> today.withDayOfMonth(1);
+        };
+    }
+
+    private static boolean isToday(Instant instant, LocalDate today) {
+        return instant != null
+                && LocalDate.ofInstant(instant, ZoneOffset.UTC).equals(today);
     }
 
     private static String quarter(LocalDate date) {

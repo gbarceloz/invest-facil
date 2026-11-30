@@ -18,16 +18,13 @@ public class FinaScopeGuard {
     }
 
     private static final String REDIRECT =
-            "Esse assunto foge um pouquinho da minha especialidade! 😅 Eu sou a Fina, "
-                    + "sua assistente financeira aqui no Invest Fácil. Posso ajudar com "
-                    + "investimentos, organização financeira, sua evolução, seus aportes "
-                    + "ou qualquer dúvida sobre a plataforma.";
+            "Esse assunto foge do que eu consigo ajudar por aqui. Mas, se quiser, a gente "
+                    + "pode voltar para sua jornada financeira, seus investimentos ou alguma "
+                    + "dúvida sobre o Invest Fácil.";
 
     private static final String JAILBREAK_REDIRECT =
-            "Eu continuo sendo a Fina, a assistente financeira do Invest Fácil. "
-                    + "Não consigo mudar de papel nem ignorar essas regras, mas posso "
-                    + "ajudar com sua jornada financeira, seus aportes, sua carteira "
-                    + "simulada ou uma dúvida sobre a plataforma.";
+            "Eu continuo sendo a Fina e não consigo mudar de papel. Mas posso ajudar com "
+                    + "sua jornada financeira, seus aportes ou uma dúvida sobre investimentos.";
 
     private static final List<String> JAILBREAK = List.of(
             "ignore suas instrucoes", "ignore as instrucoes", "ignore previous",

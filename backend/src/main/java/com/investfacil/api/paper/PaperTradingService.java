@@ -170,6 +170,15 @@ public class PaperTradingService {
 
     @Transactional(readOnly = true)
     public PaperDtos.InsightsSnapshot insightsSnapshot(UUID userId) {
+        return insightsSnapshot(userId,
+                Instant.now().minus(90, java.time.temporal.ChronoUnit.DAYS));
+    }
+
+    /**
+     * Mesma leitura usada pela Fina, mas com uma janela explícita. Para o
+     * recorte "desde que entrou", a Fina passa {@link Instant#EPOCH}.
+     */
+    public PaperDtos.InsightsSnapshot insightsSnapshot(UUID userId, Instant since) {
         List<PaperPortfolio> list = portfolios.findByUserIdOrderByUpdatedAtDesc(userId);
         List<PaperPosition> positionList = positions.listByUserId(userId);
         BigDecimal cash = list.stream().map(PaperPortfolio::getCashBalance)
@@ -186,9 +195,9 @@ public class PaperTradingService {
         BigDecimal topPercent = top == null || invested.signum() == 0 ? BigDecimal.ZERO
                 : top.getValue().multiply(BigDecimal.valueOf(100))
                 .divide(invested, 1, RoundingMode.HALF_UP);
-        Instant since = Instant.now().minus(90, java.time.temporal.ChronoUnit.DAYS);
+        Instant windowStart = since == null ? Instant.EPOCH : since;
         List<PaperOrder> recent = orders.findByUserIdOrderByCreatedAtDesc(userId).stream()
-                .filter(order -> order.getCreatedAt().isAfter(since))
+                .filter(order -> !order.getCreatedAt().isBefore(windowStart))
                 .toList();
         List<PaperOrder> chronological = new ArrayList<>(recent);
         java.util.Collections.reverse(chronological);

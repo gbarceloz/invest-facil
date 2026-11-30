@@ -46,6 +46,71 @@ class FinaAnalysisServiceTest {
     }
 
     @Test
+    void generatesAutonomousPeriodSummariesFromJoinDate() {
+        UUID goalId = UUID.randomUUID();
+        FinaContext context = new FinaContext(UUID.randomUUID(), "Marina",
+                new FinaContext.Profile(true, "INVEST", List.of("INVEST"),
+                        "CAN_SAVE", "BASIC", "ONE_TO_3", "NONE", 30000L, 62,
+                        "ORGANIZANDO", "INVESTIR_COM_CRITERIO"),
+                new FinaContext.Goals(1, 1, 0, new BigDecimal("5000"),
+                        new BigDecimal("1200"), 24, 4, new BigDecimal("900"), 3,
+                        Instant.now(), true, "Média de aportes",
+                        List.of(new FinaContext.Goal(goalId, "Reserva", "EMERGENCY",
+                                new BigDecimal("5000"), new BigDecimal("1200"), 24,
+                                "ACTIVE", LocalDate.now().plusMonths(6),
+                                LocalDate.now().plusMonths(10))),
+                        4, new BigDecimal("900"), 3),
+                new FinaContext.Paper(1, 2, new BigDecimal("500"), new BigDecimal("1000"),
+                        new BigDecimal("1500"), "PETR4", new BigDecimal("72.0"),
+                        6, 4, 2, 3, 1, Instant.now(), "Valores ao custo",
+                        10, 7, 3),
+                new FinaContext.Learning(10, 1, 10, "Risco e volatilidade",
+                        "risco-e-volatilidade", 0, 1, 0),
+                List.of(), Instant.now().minus(40, java.time.temporal.ChronoUnit.DAYS), 40);
+
+        List<String> monthly = analysis.analyze(context, FinaInsightPeriod.MONTHLY)
+                .stream().map(FinaInsightDraft::kind).toList();
+        assertTrue(monthly.contains("MONTHLY_SUMMARY"), monthly.toString());
+        String body = analysis.analyze(context, FinaInsightPeriod.MONTHLY).stream()
+                .filter(draft -> draft.kind().equals("MONTHLY_SUMMARY"))
+                .findFirst().orElseThrow().body();
+        assertTrue(body.contains("há 40 dias"), body);
+        assertTrue(body.contains("4 aporte"), body);
+
+        List<String> daily = analysis.analyze(context, FinaInsightPeriod.DAILY)
+                .stream().map(FinaInsightDraft::kind).toList();
+        assertTrue(daily.contains("DAILY_SUMMARY"), daily.toString());
+    }
+
+    @Test
+    void doesNotGenerateDailySummaryWithoutActivityToday() {
+        UUID goalId = UUID.randomUUID();
+        Instant tenDaysAgo = Instant.now().minus(10, java.time.temporal.ChronoUnit.DAYS);
+        FinaContext context = new FinaContext(UUID.randomUUID(), "Marina",
+                new FinaContext.Profile(true, "INVEST", List.of("INVEST"),
+                        "CAN_SAVE", "BASIC", "ONE_TO_3", "NONE", 30000L, 62,
+                        "ORGANIZANDO", "INVESTIR_COM_CRITERIO"),
+                new FinaContext.Goals(1, 1, 0, new BigDecimal("5000"),
+                        new BigDecimal("1200"), 24, 0, BigDecimal.ZERO, 0,
+                        tenDaysAgo, false, "Sem projeção",
+                        List.of(new FinaContext.Goal(goalId, "Reserva", "EMERGENCY",
+                                new BigDecimal("5000"), new BigDecimal("1200"), 24,
+                                "ACTIVE", null, null)),
+                        3, new BigDecimal("900"), 3),
+                new FinaContext.Paper(1, 1, new BigDecimal("500"), new BigDecimal("1000"),
+                        new BigDecimal("1500"), "PETR4", new BigDecimal("100.0"),
+                        0, 0, 0, 0, 0, tenDaysAgo, "Valores ao custo",
+                        3, 2, 1),
+                new FinaContext.Learning(10, 1, 10, "Risco e volatilidade",
+                        "risco-e-volatilidade", 0, 1, 0),
+                List.of(), Instant.now().minus(40, java.time.temporal.ChronoUnit.DAYS), 40);
+
+        List<String> daily = analysis.analyze(context, FinaInsightPeriod.DAILY)
+                .stream().map(FinaInsightDraft::kind).toList();
+        assertTrue(!daily.contains("DAILY_SUMMARY"), daily.toString());
+    }
+
+    @Test
     void doesNotInventWhenThereIsNoData() {
         FinaContext context = new FinaContext(UUID.randomUUID(), "Novo",
                 new FinaContext.Profile(false, null, List.of(), null, null,

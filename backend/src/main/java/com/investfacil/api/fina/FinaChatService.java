@@ -77,7 +77,7 @@ public class FinaChatService {
 
         FinaContext context = contextService.build(userId);
         List<FinaMessage> chronological = new ArrayList<>(
-                messages.findTop12ByConversationIdOrderByCreatedAtDesc(conversation.getId()));
+                messages.findTop20ByConversationIdOrderByCreatedAtDesc(conversation.getId()));
         java.util.Collections.reverse(chronological);
         List<Map<String, String>> history = prompt.history(chronological,
                 Math.max(2, properties.getFina().getMaxHistoryMessages()));
@@ -92,7 +92,8 @@ public class FinaChatService {
             intent = "LLM";
             usedLlm = true;
         } else {
-            FinaFallbackResponder.Response local = fallback.respond(context, content);
+            FinaFallbackResponder.Response local = fallback.respond(context, content,
+                    chronological);
             response = local.content();
             intent = local.intent();
             usedLlm = false;

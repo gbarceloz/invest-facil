@@ -915,9 +915,7 @@ export interface FinaMessage {
 export interface FinaPreferences {
   proactiveInsights: boolean;
   pushEnabled: boolean;
-  frequency: "DAILY" | "WEEKLY" | "OFF";
   pushConfigured: boolean;
-  maxInsightsPerWeek: number;
 }
 
 export interface FinaOverview {

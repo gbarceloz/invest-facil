@@ -79,7 +79,7 @@ services:
       - key: FINA_OPENAI_MODEL
         value: "gpt-4o-mini"
       - key: FINA_MAX_INSIGHTS_PER_WEEK
-        value: "2"
+        value: "4"
       - key: APP_MFA_KEY
         generateValue: true
       - key: APP_DEMO_ENABLED

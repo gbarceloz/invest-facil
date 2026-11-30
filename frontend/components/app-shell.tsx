@@ -383,6 +383,7 @@ function Shell({ children }: { children: React.ReactNode }) {
 
   const focusedLesson = pathname.startsWith("/app/aprender/aula/")
     || pathname.startsWith("/app/aprender/quiz/");
+  const fullBleedChat = pathname === "/app/fina";
 
   return (
     <AppDataProvider>
@@ -403,7 +404,12 @@ function Shell({ children }: { children: React.ReactNode }) {
               <Topbar />
               <main
                 id="conteudo"
-                className="mx-auto w-full max-w-5xl px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-12"
+                className={cn(
+                  "w-full",
+                  fullBleedChat
+                    ? "max-w-none p-0"
+                    : "mx-auto max-w-5xl px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-12",
+                )}
               >
                 {children}
               </main>

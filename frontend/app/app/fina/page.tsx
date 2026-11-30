@@ -1,190 +1,381 @@
 "use client";
 
-import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  AlertTriangle,
-  ArrowRight,
-  Bell,
-  BookOpen,
   Check,
-  ChevronDown,
+  Copy,
   Loader2,
-  MessageCircle,
+  PanelLeft,
   Plus,
-  RefreshCw,
   Send,
-  Sparkles,
-  Target,
-  TrendingUp,
-  Wallet,
+  Trash2,
+  X,
 } from "lucide-react";
 import { Fina } from "@/components/onboarding/fina";
-import { Alert, Spinner } from "@/components/ui";
+import { useAuth } from "@/lib/auth";
 import { api, ApiError } from "@/lib/api";
 import { cn } from "@/lib/format";
 import type {
   FinaChatResponse,
+  FinaConversation,
   FinaConversationDetail,
-  FinaInsight,
   FinaMessage,
-  FinaOverview,
-  FinaPreferences,
-  FinaRefreshResponse,
 } from "@/lib/types";
 
 const SUGGESTIONS = [
-  "Como está minha evolução?",
   "Como estão meus aportes?",
-  "Qual comportamento você percebeu nos meus investimentos?",
-  "Estou diversificando minha carteira?",
-  "O que significa volatilidade?",
-  "Qual módulo devo estudar agora?",
+  "O que você percebe na minha carteira?",
+  "Qual aula faz sentido agora?",
+  "Me explica CDI de um jeito simples",
 ];
 
-const brl = (value: number | null | undefined) =>
-  (value ?? 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-
-const shortDate = (iso: string | null) =>
-  iso ? new Date(iso).toLocaleDateString("pt-BR", { day: "2-digit", month: "short" }) : "—";
+type ConversationGroup = {
+  label: string;
+  items: FinaConversation[];
+};
 
 function errorMessage(error: unknown) {
   if (error instanceof ApiError) return error.message;
   return "Não foi possível falar com a Fina agora. Tente novamente.";
 }
 
-function InsightCard({
-  insight,
-  onRead,
-}: {
-  insight: FinaInsight;
-  onRead: (id: string) => void;
-}) {
-  const tone =
-    insight.severity === "ATTENTION"
-      ? {
-          border: "border-amber-400/25",
-          bg: "bg-amber-400/[0.045]",
-          icon: <AlertTriangle className="h-4 w-4 text-amber-300" />,
-          badge: "text-amber-200 border-amber-400/25 bg-amber-400/10",
-          label: "Atenção",
-        }
-      : insight.severity === "POSITIVE"
-        ? {
-            border: "border-emerald-400/25",
-            bg: "bg-emerald-400/[0.04]",
-            icon: <TrendingUp className="h-4 w-4 text-emerald-300" />,
-            badge: "text-emerald-200 border-emerald-400/25 bg-emerald-400/10",
-            label: "Positivo",
-          }
-        : {
-            border: "border-sky-400/20",
-            bg: "bg-sky-400/[0.035]",
-            icon: <Sparkles className="h-4 w-4 text-sky-300" />,
-            badge: "text-sky-200 border-sky-400/20 bg-sky-400/10",
-            label: "Educativo",
-          };
-  const unread = insight.status === "NEW";
+function startOfDay(date: Date) {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+}
+
+function groupLabel(iso: string) {
+  const date = new Date(iso);
+  const days = Math.round((startOfDay(new Date()) - startOfDay(date)) / 86_400_000);
+  if (days <= 0) return "Hoje";
+  if (days === 1) return "Ontem";
+  if (days < 7) return "Últimos 7 dias";
+  return "Anteriores";
+}
+
+function formatConversationDate(iso: string) {
+  const date = new Date(iso);
+  if (groupLabel(iso) === "Hoje") {
+    return date.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  }
+  return date.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" });
+}
+
+function formatTime(iso: string) {
+  return new Date(iso).toLocaleTimeString("pt-BR", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+function RichText({ text }: { text: string }) {
   return (
-    <article
-      className={cn(
-        "rounded-xl border p-3.5 transition",
-        tone.border,
-        tone.bg,
-        unread && "shadow-[inset_3px_0_0_0_rgba(250,204,21,0.8)]",
-      )}
-    >
-      <div className="flex items-start gap-2.5">
-        <div className="mt-0.5 shrink-0">{tone.icon}</div>
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h4 className="text-[13px] font-bold text-neutral-100">{insight.title}</h4>
-            <span className={cn("rounded border px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider", tone.badge)}>
-              {tone.label}
-            </span>
-            {unread && <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-label="Não lido" />}
-          </div>
-          <p className="mt-1.5 whitespace-pre-wrap text-[12px] leading-5 text-neutral-300">{insight.body}</p>
-          <div className="mt-2 flex items-center justify-between gap-2">
-            <span className="text-[10px] text-neutral-500">{shortDate(insight.generatedAt)}</span>
-            {unread ? (
-              <button
-                type="button"
-                onClick={() => onRead(insight.id)}
-                className="text-[10px] font-semibold text-accent hover:underline"
-              >
-                Marcar como lido
-              </button>
-            ) : (
-              <span className="inline-flex items-center gap-1 text-[10px] text-neutral-500">
-                <Check className="h-3 w-3" /> lido
-              </span>
+    <div className="space-y-2">
+      {text.split("\n").map((line, lineIndex) => {
+        if (!line.trim()) return <div key={lineIndex} className="h-0.5" />;
+        const parts = line.split(/(\*\*[^*]+\*\*)/g);
+        return (
+          <p key={lineIndex} className="whitespace-pre-wrap">
+            {parts.map((part, partIndex) =>
+              part.startsWith("**") && part.endsWith("**") ? (
+                <strong key={partIndex} className="font-semibold text-neutral-50">
+                  {part.slice(2, -2)}
+                </strong>
+              ) : (
+                <span key={partIndex}>{part}</span>
+              ),
             )}
-          </div>
+          </p>
+        );
+      })}
+    </div>
+  );
+}
+
+function FinaAvatar({ size = 32, pose = "book" }: { size?: number; pose?: "wave" | "coin" | "jump" | "book" | "run" }) {
+  return (
+    <div
+      className="grid shrink-0 place-items-center rounded-full border border-accent/20 bg-[#111111] p-1"
+      style={{ width: size + 8, height: size + 8 }}
+    >
+      <Fina pose={pose} size={size} animated={false} />
+    </div>
+  );
+}
+
+type SidebarProps = {
+  conversations: FinaConversation[];
+  grouped: ConversationGroup[];
+  activeId: string | null;
+  loading: boolean;
+  deleteTarget: string | null;
+  onNew: () => void;
+  onSelect: (id: string) => void;
+  onDelete: (id: string) => void;
+  onDeleteTarget: (id: string | null) => void;
+  onClose?: () => void;
+};
+
+function SidebarContent({
+  conversations,
+  grouped,
+  activeId,
+  loading,
+  deleteTarget,
+  onNew,
+  onSelect,
+  onDelete,
+  onDeleteTarget,
+  onClose,
+}: SidebarProps) {
+  return (
+    <>
+      <div className="flex items-center gap-3 px-4 pb-4 pt-5">
+        <FinaAvatar size={34} pose="coin" />
+        <div className="min-w-0">
+          <p className="text-sm font-extrabold tracking-tight text-neutral-50">Fina</p>
+          <p className="text-[10px] text-neutral-500">Invest Fácil</p>
         </div>
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            className="ml-auto grid h-8 w-8 place-items-center rounded-lg text-neutral-500 transition hover:bg-white/[0.05] hover:text-neutral-100"
+            aria-label="Fechar histórico"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        )}
       </div>
-    </article>
+
+      <div className="px-3">
+        <button
+          type="button"
+          onClick={onNew}
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-3 py-2.5 text-[12px] font-extrabold text-ink-950 transition hover:bg-accent-400"
+        >
+          <Plus className="h-4 w-4" />
+          Nova conversa
+        </button>
+      </div>
+
+      <div className="mt-5 flex items-center justify-between px-4">
+        <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-neutral-600">
+          Conversas
+        </p>
+        {conversations.length > 0 && (
+          <span className="text-[9px] text-neutral-600">{conversations.length}</span>
+        )}
+      </div>
+
+      <div className="fina-scrollbar mt-2 min-h-0 flex-1 overflow-y-auto px-2 pb-4">
+        {loading ? (
+          <div className="space-y-2 px-2 py-3">
+            {[0, 1, 2].map((item) => (
+              <div key={item} className="space-y-1.5">
+                <div className="h-3 w-3/4 animate-pulse rounded bg-white/[0.06]" />
+                <div className="h-2 w-1/3 animate-pulse rounded bg-white/[0.04]" />
+              </div>
+            ))}
+          </div>
+        ) : conversations.length === 0 ? (
+          <p className="px-3 py-6 text-center text-[11px] leading-5 text-neutral-600">
+            Nenhuma conversa ainda. Comece com uma pergunta.
+          </p>
+        ) : (
+          grouped.map((group) => (
+            <div key={group.label} className="mb-4">
+              <p className="px-2 pb-1 text-[9px] font-bold uppercase tracking-[0.14em] text-neutral-600">
+                {group.label}
+              </p>
+              <div className="space-y-0.5">
+                {group.items.map((conversation) => {
+                  const active = conversation.id === activeId;
+                  return (
+                    <div
+                      key={conversation.id}
+                      className={cn(
+                        "group flex items-center gap-1.5 rounded-lg px-2 py-2 transition",
+                        active
+                          ? "bg-accent/[0.09] text-neutral-50"
+                          : "text-neutral-400 hover:bg-white/[0.04] hover:text-neutral-200",
+                      )}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => onSelect(conversation.id)}
+                        className="min-w-0 flex-1 text-left"
+                      >
+                        <span className="block truncate text-[11.5px] font-medium">
+                          {conversation.title}
+                        </span>
+                        <span className="mt-0.5 block text-[9px] text-neutral-600">
+                          {formatConversationDate(conversation.updatedAt)}
+                        </span>
+                      </button>
+                      {deleteTarget === conversation.id ? (
+                        <span className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => onDelete(conversation.id)}
+                            className="rounded px-1.5 py-0.5 text-[9px] font-bold text-red-300 transition hover:bg-red-500/10"
+                          >
+                            Excluir
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onDeleteTarget(null)}
+                            className="grid h-5 w-5 place-items-center rounded text-neutral-500 hover:text-neutral-200"
+                            aria-label="Cancelar exclusão"
+                          >
+                            <X className="h-3 w-3" />
+                          </button>
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => onDeleteTarget(conversation.id)}
+                          className="grid h-6 w-6 place-items-center rounded text-neutral-600 opacity-0 transition hover:bg-white/[0.05] hover:text-red-300 group-hover:opacity-100"
+                          aria-label="Excluir conversa"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      <div className="border-t border-white/[0.05] px-4 py-3">
+        <p className="text-[9px] leading-4 text-neutral-600">
+          A Fina usa apenas os seus dados da plataforma.
+        </p>
+      </div>
+    </>
   );
 }
 
 export default function FinaPage() {
-  const [overview, setOverview] = useState<FinaOverview | null>(null);
+  const { user } = useAuth();
+  const firstName = user?.name?.trim().split(/\s+/)[0] ?? "";
+  const [conversations, setConversations] = useState<FinaConversation[]>([]);
+  const [activeId, setActiveId] = useState<string | null>(null);
   const [messages, setMessages] = useState<FinaMessage[]>([]);
-  const [conversationId, setConversationId] = useState<string | null>(null);
   const [input, setInput] = useState("");
-  const [loading, setLoading] = useState(true);
+  const [loadingList, setLoadingList] = useState(true);
+  const [loadingMessages, setLoadingMessages] = useState(false);
   const [sending, setSending] = useState(false);
-  const [refreshing, setRefreshing] = useState(false);
-  const [savingPrefs, setSavingPrefs] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [filter, setFilter] = useState<"ALL" | "UNREAD">("ALL");
+  const [failedText, setFailedText] = useState<string | null>(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const hydrated = useRef(false);
-  const messagesEnd = useRef<HTMLDivElement | null>(null);
 
-  const loadConversation = useCallback(async (id: string) => {
-    try {
-      const detail = await api.get<FinaConversationDetail>(`/api/v1/fina/conversations/${id}`);
-      setConversationId(id);
-      setMessages(detail.messages);
-      setError(null);
-    } catch (err) {
-      setError(errorMessage(err));
-    }
+  const scrollToBottom = useCallback((smooth = true) => {
+    const element = scrollRef.current;
+    if (!element) return;
+    element.scrollTo({
+      top: element.scrollHeight,
+      behavior: smooth ? "smooth" : "auto",
+    });
   }, []);
 
-  const loadOverview = useCallback(async () => {
-    setLoading(true);
+  const loadConversation = useCallback(async (id: string) => {
+    setLoadingMessages(true);
     setError(null);
     try {
-      const data = await api.get<FinaOverview>("/api/v1/fina/overview");
-      setOverview(data);
-      if (!hydrated.current) {
-        hydrated.current = true;
-        const latest = data.conversations[0];
-        if (latest) {
-          await loadConversation(latest.id);
-        }
-      }
+      const detail = await api.get<FinaConversationDetail>(
+        `/api/v1/fina/conversations/${id}`,
+      );
+      setActiveId(id);
+      setMessages(detail.messages);
+      setDrawerOpen(false);
+      requestAnimationFrame(() => scrollToBottom(false));
     } catch (err) {
       setError(errorMessage(err));
     } finally {
-      setLoading(false);
+      setLoadingMessages(false);
     }
-  }, [loadConversation]);
+  }, [scrollToBottom]);
+
+  const loadConversations = useCallback(async () => {
+    const list = await api.get<FinaConversation[]>("/api/v1/fina/conversations");
+    setConversations(list);
+    return list;
+  }, []);
 
   useEffect(() => {
-    void loadOverview();
-  }, [loadOverview]);
+    let active = true;
+    (async () => {
+      setLoadingList(true);
+      try {
+        const list = await loadConversations();
+        if (!active) return;
+        if (!hydrated.current) {
+          hydrated.current = true;
+          if (list[0]) {
+            await loadConversation(list[0].id);
+          }
+        }
+      } catch (err) {
+        if (active) setError(errorMessage(err));
+      } finally {
+        if (active) setLoadingList(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [loadConversation, loadConversations]);
 
   useEffect(() => {
-    messagesEnd.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [messages, sending]);
+    const element = textareaRef.current;
+    if (!element) return;
+    element.style.height = "0px";
+    element.style.height = `${Math.min(element.scrollHeight, 160)}px`;
+  }, [input]);
 
-  async function send(content?: string) {
-    const text = (content ?? input).trim();
+  useEffect(() => {
+    if (messages.length === 0) return;
+    scrollToBottom(true);
+  }, [messages, sending, scrollToBottom]);
+
+  const grouped = useMemo(() => {
+    const groups: ConversationGroup[] = [];
+    for (const conversation of conversations) {
+      const label = groupLabel(conversation.updatedAt);
+      let group = groups.find((item) => item.label === label);
+      if (!group) {
+        group = { label, items: [] };
+        groups.push(group);
+      }
+      group.items.push(conversation);
+    }
+    return groups;
+  }, [conversations]);
+
+  function newConversation() {
+    setActiveId(null);
+    setMessages([]);
+    setInput("");
+    setError(null);
+    setFailedText(null);
+    setDrawerOpen(false);
+    requestAnimationFrame(() => textareaRef.current?.focus());
+  }
+
+  async function send(raw?: string) {
+    const text = (raw ?? input).trim();
     if (!text || sending) return;
+    const optimisticId = `temp-${Date.now()}`;
     const optimistic: FinaMessage = {
-      id: `temp-${Date.now()}`,
+      id: optimisticId,
       role: "USER",
       content: text,
       createdAt: new Date().toISOString(),
@@ -193,285 +384,312 @@ export default function FinaPage() {
     setInput("");
     setSending(true);
     setError(null);
+    setFailedText(null);
     try {
       const response = await api.post<FinaChatResponse>("/api/v1/fina/chat", {
         message: text,
-        conversationId,
+        conversationId: activeId,
       });
       setMessages((current) => [
-        ...current.filter((message) => message.id !== optimistic.id),
+        ...current.filter((message) => message.id !== optimisticId),
         response.userMessage,
         response.message,
       ]);
-      setConversationId(response.conversationId);
-      const refreshed = await api.get<FinaOverview>("/api/v1/fina/overview");
-      setOverview(refreshed);
+      setActiveId(response.conversationId);
+      try {
+        await loadConversations();
+      } catch {
+        // A conversa já foi salva; a lista pode ser atualizada na próxima abertura.
+      }
+      requestAnimationFrame(() => textareaRef.current?.focus());
     } catch (err) {
-      setMessages((current) => current.filter((message) => message.id !== optimistic.id));
+      setMessages((current) => current.filter((message) => message.id !== optimisticId));
+      setFailedText(text);
       setError(errorMessage(err));
     } finally {
       setSending(false);
     }
   }
 
-  async function markRead(id: string) {
+  async function removeConversation(id: string) {
     try {
-      await api.post<FinaInsight>(`/api/v1/fina/insights/${id}/read`);
-      setOverview((current) =>
-        current
-          ? {
-              ...current,
-              unreadInsights: Math.max(0, current.unreadInsights - 1),
-              insights: current.insights.map((insight) =>
-                insight.id === id ? { ...insight, status: "READ", readAt: new Date().toISOString() } : insight,
-              ),
-            }
-          : current,
-      );
+      await api.delete(`/api/v1/fina/conversations/${id}`);
+      const remaining = conversations.filter((conversation) => conversation.id !== id);
+      setConversations(remaining);
+      setDeleteTarget(null);
+      if (activeId === id) {
+        if (remaining[0]) {
+          await loadConversation(remaining[0].id);
+        } else {
+          newConversation();
+        }
+      }
     } catch (err) {
       setError(errorMessage(err));
     }
   }
 
-  async function markAllRead() {
+  async function copyMessage(message: FinaMessage) {
     try {
-      await api.post<{ marked: number }>("/api/v1/fina/insights/read-all");
-      setOverview((current) =>
-        current
-          ? {
-              ...current,
-              unreadInsights: 0,
-              insights: current.insights.map((insight) => ({
-                ...insight,
-                status: "READ",
-                readAt: insight.readAt ?? new Date().toISOString(),
-              })),
-            }
-          : current,
-      );
-    } catch (err) {
-      setError(errorMessage(err));
+      await navigator.clipboard.writeText(message.content);
+      setCopiedId(message.id);
+      window.setTimeout(() => setCopiedId(null), 1500);
+    } catch {
+      // Sem permissão de clipboard: a conversa continua normalmente.
     }
   }
 
-  async function refreshInsights() {
-    setRefreshing(true);
-    setError(null);
-    try {
-      const response = await api.post<FinaRefreshResponse>("/api/v1/fina/insights/refresh");
-      setOverview((current) =>
-        current
-          ? { ...current, insights: response.insights, unreadInsights: response.unreadInsights }
-          : current,
-      );
-    } catch (err) {
-      setError(errorMessage(err));
-    } finally {
-      setRefreshing(false);
+  function handleKeyDown(event: React.KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+      event.preventDefault();
+      void send();
     }
   }
 
-  async function updatePreferences(patch: Partial<FinaPreferences>) {
-    if (!overview || savingPrefs) return;
-    const next = { ...overview.preferences, ...patch };
-    setSavingPrefs(true);
-    setOverview({ ...overview, preferences: next });
-    try {
-      const saved = await api.put<FinaPreferences>("/api/v1/fina/preferences", {
-        proactiveInsights: next.proactiveInsights,
-        pushEnabled: next.pushEnabled,
-        frequency: next.frequency,
-      });
-      setOverview((current) => (current ? { ...current, preferences: saved } : current));
-    } catch (err) {
-      setOverview((current) =>
-        current ? { ...current, preferences: overview.preferences } : current,
-      );
-      setError(errorMessage(err));
-    } finally {
-      setSavingPrefs(false);
-    }
-  }
-
-  const insights = (overview?.insights ?? []).filter(
-    (insight) => filter === "ALL" || insight.status === "NEW",
-  );
-
-  if (loading && !overview) {
-    return (
-      <main className="container-page py-10">
-        <Spinner label="Abrindo a Fina" />
-      </main>
-    );
-  }
+  const sidebarProps: SidebarProps = {
+    conversations,
+    grouped,
+    activeId,
+    loading: loadingList,
+    deleteTarget,
+    onNew: newConversation,
+    onSelect: (id) => void loadConversation(id),
+    onDelete: (id) => void removeConversation(id),
+    onDeleteTarget: setDeleteTarget,
+  };
 
   return (
-    <main className="container-page py-6 lg:py-8">
-      <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <div className="relative grid h-16 w-16 place-items-center rounded-2xl border border-accent/20 bg-[#121212] p-1.5">
-            <span className="absolute inset-x-2 bottom-1 h-7 rounded-full bg-accent/15 blur-xl" aria-hidden="true" />
-            <Fina pose="wave" size={52} priority />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-extrabold tracking-tight text-neutral-50">Fina</h1>
-              <span className="rounded border border-emerald-400/20 bg-emerald-400/10 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-emerald-300">
-                online
-              </span>
-            </div>
-            <p className="mt-0.5 text-sm text-neutral-400">
-              Sua assistente financeira. Contexto da sua jornada, sem julgamentos.
-            </p>
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
-          <Link href="/app/metas" className="btn-secondary px-3 py-2 text-xs">
-            <Target className="h-4 w-4" /> Metas
-          </Link>
-          <Link href="/app/paper" className="btn-secondary px-3 py-2 text-xs">
-            <Wallet className="h-4 w-4" /> Simulação
-          </Link>
-        </div>
-      </header>
+    <div className="relative flex h-[calc(100dvh-3.5rem-4.5rem)] w-full overflow-hidden bg-[#080808] lg:h-[calc(100dvh-3.5rem)]">
+      <aside className="hidden w-[300px] shrink-0 flex-col border-r border-white/[0.06] bg-[#0b0b0b] lg:flex">
+        <SidebarContent {...sidebarProps} />
+      </aside>
 
-      {error && (
-        <Alert tone="error" className="mb-4">
-          {error}
-        </Alert>
+      {drawerOpen && (
+        <div className="fixed inset-0 z-50 flex lg:hidden">
+          <button
+            type="button"
+            className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+            onClick={() => setDrawerOpen(false)}
+            aria-label="Fechar histórico"
+          />
+          <aside className="relative flex h-full w-[86%] max-w-[320px] flex-col border-r border-white/10 bg-[#0b0b0b] shadow-2xl">
+            <SidebarContent
+              {...sidebarProps}
+              onClose={() => setDrawerOpen(false)}
+            />
+          </aside>
+        </div>
       )}
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <section className="card flex min-h-[640px] flex-col overflow-hidden">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] px-4 py-3">
-            <div className="flex items-center gap-2">
-              <MessageCircle className="h-4 w-4 text-accent" />
-              <h2 className="text-[13px] font-bold text-neutral-100">Conversa</h2>
-              {overview && overview.conversations.length > 0 && (
-                <div className="relative ml-1">
-                  <select
-                    aria-label="Selecionar conversa"
-                    value={conversationId ?? ""}
-                    onChange={(event) => {
-                      if (event.target.value) {
-                        void loadConversation(event.target.value);
-                      } else {
-                        setConversationId(null);
-                        setMessages([]);
-                      }
-                    }}
-                    className="max-w-[180px] appearance-none rounded-md border border-white/10 bg-[#0d0d0d] py-1 pl-2 pr-7 text-[11px] text-neutral-300 outline-none focus:border-accent/40"
-                  >
-                    <option value="">Nova conversa</option>
-                    {overview.conversations.map((conversation) => (
-                      <option key={conversation.id} value={conversation.id}>
-                        {conversation.title}
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown className="pointer-events-none absolute right-2 top-1.5 h-3.5 w-3.5 text-neutral-500" />
-                </div>
-              )}
+      <section className="flex min-w-0 flex-1 flex-col bg-[radial-gradient(ellipse_at_top,rgba(250,204,21,0.055),transparent_52%)]">
+        <header className="flex h-16 shrink-0 items-center gap-3 border-b border-white/[0.06] bg-[#080808]/80 px-4 backdrop-blur-xl sm:px-6">
+          <button
+            type="button"
+            onClick={() => setDrawerOpen(true)}
+            className="grid h-9 w-9 place-items-center rounded-lg text-neutral-400 transition hover:bg-white/[0.05] hover:text-neutral-100 lg:hidden"
+            aria-label="Abrir histórico de conversas"
+          >
+            <PanelLeft className="h-4 w-4" />
+          </button>
+
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="relative">
+              <FinaAvatar size={30} pose="wave" />
+              <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#080808] bg-emerald-400" />
             </div>
-            <button
-              type="button"
-              onClick={() => {
-                setConversationId(null);
-                setMessages([]);
-                setInput("");
-              }}
-              className="btn-ghost px-2.5 py-1.5 text-[11px]"
-            >
-              <Plus className="h-3.5 w-3.5" /> Nova conversa
-            </button>
+            <div className="min-w-0">
+              <h1 className="truncate text-[13px] font-extrabold tracking-tight text-neutral-50">
+                Fina
+              </h1>
+              <p className="truncate text-[9px] text-neutral-600">
+                {activeId
+                  ? conversations.find((conversation) => conversation.id === activeId)?.title
+                  : "Nova conversa"}
+              </p>
+            </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto px-4 py-4">
-            {messages.length === 0 && !sending ? (
-              <div className="flex h-full flex-col items-center justify-center px-2 text-center">
-                <Fina pose="coin" size={120} />
-                <h3 className="mt-4 text-lg font-extrabold text-neutral-50">
-                  Oi, eu sou a Fina.
-                </h3>
-                <p className="mt-2 max-w-md text-sm leading-6 text-neutral-400">
-                  Posso olhar sua jornada no Invest Fácil: aportes, metas, carteira
-                  simulada, aprendizagem e os insights que já gerei. Se eu não tiver
-                  dados suficientes, vou dizer com clareza.
+          <div className="ml-auto flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={newConversation}
+              className="hidden items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-[11px] font-semibold text-neutral-300 transition hover:border-accent/25 hover:text-accent sm:inline-flex"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              Nova conversa
+            </button>
+            <button
+              type="button"
+              onClick={newConversation}
+              className="grid h-9 w-9 place-items-center rounded-lg border border-white/[0.08] bg-white/[0.03] text-neutral-300 transition hover:border-accent/25 hover:text-accent sm:hidden"
+              aria-label="Nova conversa"
+            >
+              <Plus className="h-4 w-4" />
+            </button>
+          </div>
+        </header>
+
+        <div ref={scrollRef} className="fina-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain">
+          <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col px-4 py-6 sm:px-6 sm:py-8">
+            {loadingMessages ? (
+              <div className="flex flex-1 items-center justify-center py-16">
+                <span className="inline-flex items-center gap-2 text-[11px] text-neutral-500">
+                  <Loader2 className="h-4 w-4 animate-spin text-accent" />
+                  Abrindo a conversa...
+                </span>
+              </div>
+            ) : messages.length === 0 ? (
+              <div className="flex flex-1 flex-col items-center justify-center py-8 text-center">
+                <div className="relative">
+                  <span className="absolute inset-0 rounded-full bg-accent/15 blur-3xl" aria-hidden="true" />
+                  <div className="relative grid h-24 w-24 place-items-center rounded-full border border-accent/20 bg-[#101010] p-3 shadow-glow">
+                    <Fina pose="wave" size={80} priority />
+                  </div>
+                </div>
+                <h2 className="mt-5 text-2xl font-extrabold tracking-tight text-neutral-50">
+                  {firstName ? `Oi, ${firstName}.` : "Oi."}{" "}
+                  <span className="text-neutral-400">Tudo bem?</span>
+                </h2>
+                <p className="mt-2 max-w-md text-[13px] leading-6 text-neutral-400">
+                  Pode me perguntar sobre seus aportes, suas metas, a simulação ou
+                  qualquer conceito de investimentos. Sem julgamentos e sem promessas.
                 </p>
-                <div className="mt-5 grid w-full max-w-lg gap-2 sm:grid-cols-2">
-                  {SUGGESTIONS.slice(0, 4).map((suggestion) => (
+                <div className="mt-7 flex max-w-lg flex-wrap justify-center gap-2">
+                  {SUGGESTIONS.map((suggestion) => (
                     <button
                       key={suggestion}
                       type="button"
                       onClick={() => void send(suggestion)}
-                      className="rounded-lg border border-white/[0.08] bg-[#151515] px-3 py-2.5 text-left text-[11px] font-medium text-neutral-300 transition hover:border-accent/30 hover:text-neutral-50"
+                      className="rounded-full border border-white/[0.08] bg-white/[0.03] px-3.5 py-2 text-left text-[11px] font-medium text-neutral-300 transition hover:border-accent/30 hover:bg-accent/[0.06] hover:text-neutral-50"
                     >
                       {suggestion}
                     </button>
                   ))}
                 </div>
+                <p className="mt-8 text-[10px] text-neutral-600">
+                  A Fina usa apenas os seus dados da plataforma.
+                </p>
               </div>
             ) : (
-              <div className="space-y-4">
-                {messages.map((message) =>
-                  message.role === "USER" ? (
-                    <div key={message.id} className="flex justify-end">
-                      <div className="max-w-[82%] rounded-2xl rounded-br-md bg-accent px-4 py-2.5 text-[13px] leading-5 text-ink-950">
-                        {message.content}
+              <div className="space-y-5">
+                {messages.map((message) => {
+                  const isUser = message.role === "USER";
+                  return (
+                    <div
+                      key={message.id}
+                      className={cn(
+                        "group flex animate-fade-up gap-2.5",
+                        isUser ? "justify-end" : "items-start justify-start",
+                      )}
+                    >
+                      {!isUser && <FinaAvatar size={26} />}
+                      <div className={cn("min-w-0 max-w-[86%] sm:max-w-[78%]", isUser && "flex flex-col items-end")}>
+                        <div
+                          className={cn(
+                            "px-4 py-3 text-[13px] leading-6",
+                            isUser
+                              ? "rounded-2xl rounded-br-md bg-accent font-medium text-ink-950"
+                              : "rounded-2xl rounded-tl-md border border-white/[0.07] bg-[#121212] text-neutral-200 shadow-[0_8px_30px_-24px_rgba(0,0,0,0.9)]",
+                          )}
+                        >
+                          <RichText text={message.content} />
+                        </div>
+                        <div
+                          className={cn(
+                            "mt-1 flex items-center gap-2 text-[9px] text-neutral-600",
+                            isUser ? "justify-end" : "justify-start",
+                          )}
+                        >
+                          <span>{formatTime(message.createdAt)}</span>
+                          {!isUser && (
+                            <button
+                              type="button"
+                              onClick={() => void copyMessage(message)}
+                              className="opacity-0 transition hover:text-neutral-300 group-hover:opacity-100"
+                              aria-label="Copiar resposta da Fina"
+                            >
+                              {copiedId === message.id ? (
+                                <Check className="h-3 w-3 text-emerald-300" />
+                              ) : (
+                                <Copy className="h-3 w-3" />
+                              )}
+                            </button>
+                          )}
+                        </div>
                       </div>
                     </div>
-                  ) : (
-                    <div key={message.id} className="flex items-start gap-2.5">
-                      <div className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-xl border border-accent/15 bg-[#121212] p-1">
-                        <Fina pose="book" size={26} animated={false} />
-                      </div>
-                      <div className="max-w-[86%] whitespace-pre-wrap rounded-2xl rounded-tl-md border border-white/[0.08] bg-[#141414] px-4 py-3 text-[13px] leading-6 text-neutral-200">
-                        {message.content}
-                      </div>
-                    </div>
-                  ),
-                )}
-                {sending && (
-                  <div className="flex items-center gap-2.5 text-[12px] text-neutral-500" role="status">
-                    <div className="grid h-8 w-8 place-items-center rounded-xl border border-accent/15 bg-[#121212] p-1">
-                      <Fina pose="book" size={26} animated={false} />
-                    </div>
-                    <span className="inline-flex items-center gap-1.5">
-                      <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />
-                      A Fina está organizando o contexto…
-                    </span>
-                  </div>
-                )}
-                <div ref={messagesEnd} />
+                  );
+                })}
+              </div>
+            )}
+
+            {sending && (
+              <div className="mt-5 flex items-start gap-2.5" role="status" aria-label="Fina digitando">
+                <FinaAvatar size={26} pose="book" />
+                <div className="rounded-2xl rounded-tl-md border border-white/[0.07] bg-[#121212] px-4 py-3.5">
+                  <span className="flex items-center gap-1.5">
+                    {[0, 1, 2].map((dot) => (
+                      <span
+                        key={dot}
+                        className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent"
+                        style={{ animationDelay: `${dot * 160}ms` }}
+                      />
+                    ))}
+                  </span>
+                </div>
               </div>
             )}
           </div>
+        </div>
 
-          <div className="border-t border-white/[0.07] p-3">
-            <div className="flex items-end gap-2 rounded-xl border border-white/10 bg-[#0d0d0d] p-2 focus-within:border-accent/35">
+        <div className="shrink-0 border-t border-white/[0.06] bg-[#080808]/95 px-4 pb-3 pt-3 backdrop-blur-xl sm:px-6">
+          <div className="mx-auto w-full max-w-3xl">
+            {error && (
+              <div className="mb-2 flex items-center justify-between gap-3 rounded-lg border border-red-500/20 bg-red-500/[0.06] px-3 py-2 text-[11px] text-red-200">
+                <span className="min-w-0">{error}</span>
+                {failedText && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setError(null);
+                      void send(failedText);
+                    }}
+                    className="shrink-0 font-bold text-accent hover:underline"
+                  >
+                    Tentar de novo
+                  </button>
+                )}
+              </div>
+            )}
+
+            <div className="relative flex items-end gap-2 rounded-2xl border border-white/10 bg-[#101010] p-2 shadow-[0_18px_50px_-28px_rgba(0,0,0,0.95)] focus-within:border-accent/35">
               <textarea
+                ref={textareaRef}
                 value={input}
                 onChange={(event) => setInput(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" && !event.shiftKey) {
-                    event.preventDefault();
-                    void send();
-                  }
-                }}
+                onKeyDown={handleKeyDown}
                 rows={1}
                 maxLength={2000}
-                placeholder="Pergunte sobre seus aportes, sua carteira, uma aula…"
+                placeholder={
+                  firstName
+                    ? `Pergunte algo à Fina, ${firstName}…`
+                    : "Pergunte sobre seus aportes, sua carteira, uma aula…"
+                }
                 aria-label="Mensagem para a Fina"
-                className="max-h-32 min-h-[38px] flex-1 resize-none bg-transparent px-2 py-2 text-[13px] text-neutral-100 outline-none placeholder:text-neutral-600"
+                className="max-h-40 min-h-[44px] flex-1 resize-none bg-transparent px-2 py-2.5 text-[13px] leading-5 text-neutral-100 outline-none placeholder:text-neutral-600"
               />
               <button
                 type="button"
                 onClick={() => void send()}
                 disabled={sending || !input.trim()}
-                className="btn-primary h-9 w-9 shrink-0 rounded-lg p-0"
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-accent text-ink-950 transition hover:bg-accent-400 disabled:cursor-not-allowed disabled:opacity-35"
                 aria-label="Enviar mensagem"
               >
-                {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                {sending ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Send className="h-4 w-4" />
+                )}
               </button>
             </div>
             <p className="mt-2 text-center text-[9px] leading-4 text-neutral-600">
@@ -479,209 +697,8 @@ export default function FinaPage() {
               uma recomendação profissional.
             </p>
           </div>
-        </section>
-
-        <aside className="space-y-4">
-          <section className="card p-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-[12px] font-bold uppercase tracking-[0.14em] text-neutral-400">
-                Sua jornada
-              </h2>
-              <Link href="/app/progresso" className="text-[10px] font-semibold text-accent hover:underline">
-                ver progresso
-              </Link>
-            </div>
-            {overview && !overview.profile.hasProfile && (
-              <Link
-                href="/comecar"
-                className="mt-3 flex items-center justify-between rounded-lg border border-accent/20 bg-accent/[0.06] px-3 py-2.5 text-[11px] text-accent transition hover:bg-accent/[0.1]"
-              >
-                Completar perfil financeiro <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            )}
-            <div className="mt-3 grid grid-cols-2 gap-2">
-              <div className="rounded-lg border border-white/[0.07] bg-[#151515] p-3">
-                <div className="flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-wider text-neutral-500">
-                  <Target className="h-3 w-3 text-accent" /> Aportes 90d
-                </div>
-                <div className="mt-1.5 text-lg font-extrabold text-neutral-50">
-                  {overview?.goals.contributions90d ?? 0}
-                </div>
-                <div className="text-[10px] text-neutral-500">
-                  {brl(overview?.goals.contributed90d)} em {overview?.goals.contributionMonths90d ?? 0} mês(es)
-                </div>
-              </div>
-              <div className="rounded-lg border border-white/[0.07] bg-[#151515] p-3">
-                <div className="flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-wider text-neutral-500">
-                  <Sparkles className="h-3 w-3 text-accent" /> Metas
-                </div>
-                <div className="mt-1.5 text-lg font-extrabold text-neutral-50">
-                  {overview?.goals.progressPercent ?? 0}%
-                </div>
-                <div className="text-[10px] text-neutral-500">
-                  {overview?.goals.active ?? 0} ativa(s) de {overview?.goals.total ?? 0}
-                </div>
-              </div>
-              <div className="rounded-lg border border-white/[0.07] bg-[#151515] p-3">
-                <div className="flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-wider text-neutral-500">
-                  <Wallet className="h-3 w-3 text-accent" /> Simulação
-                </div>
-                <div className="mt-1.5 text-lg font-extrabold text-neutral-50">
-                  {overview?.paper.positions ?? 0}
-                </div>
-                <div className="text-[10px] text-neutral-500">
-                  {brl(overview?.paper.equityAtCost)} ao custo
-                </div>
-              </div>
-              <div className="rounded-lg border border-white/[0.07] bg-[#151515] p-3">
-                <div className="flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-wider text-neutral-500">
-                  <BookOpen className="h-3 w-3 text-accent" /> Aulas
-                </div>
-                <div className="mt-1.5 text-lg font-extrabold text-neutral-50">
-                  {overview?.learning.completedLessons ?? 0}/{overview?.learning.totalLessons ?? 0}
-                </div>
-                <div className="text-[10px] text-neutral-500">
-                  {overview?.learning.percent ?? 0}% da trilha
-                </div>
-              </div>
-            </div>
-            {overview?.goals.lastContributionAt && (
-              <p className="mt-3 text-[10px] text-neutral-500">
-                Último aporte registrado em {shortDate(overview.goals.lastContributionAt)}.
-              </p>
-            )}
-          </section>
-
-          <section className="card p-4">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <Bell className="h-4 w-4 text-accent" />
-                <h2 className="text-[12px] font-bold uppercase tracking-[0.14em] text-neutral-400">
-                  Insights
-                </h2>
-                {(overview?.unreadInsights ?? 0) > 0 && (
-                  <span className="rounded-full bg-accent px-1.5 py-0.5 text-[9px] font-extrabold text-ink-950">
-                    {overview?.unreadInsights}
-                  </span>
-                )}
-              </div>
-              <button
-                type="button"
-                onClick={() => void refreshInsights()}
-                disabled={refreshing}
-                className="grid h-7 w-7 place-items-center rounded-md text-neutral-500 transition hover:bg-white/[0.05] hover:text-neutral-200 disabled:opacity-50"
-                aria-label="Atualizar análise"
-                title="Atualizar análise"
-              >
-                <RefreshCw className={cn("h-3.5 w-3.5", refreshing && "animate-spin")} />
-              </button>
-            </div>
-
-            <div className="mt-3 flex gap-1 rounded-lg border border-white/[0.07] bg-[#0d0d0d] p-1">
-              {(["ALL", "UNREAD"] as const).map((value) => (
-                <button
-                  key={value}
-                  type="button"
-                  onClick={() => setFilter(value)}
-                  className={cn(
-                    "flex-1 rounded-md px-2 py-1.5 text-[10px] font-semibold transition",
-                    filter === value
-                      ? "bg-white/[0.07] text-neutral-100"
-                      : "text-neutral-500 hover:text-neutral-300",
-                  )}
-                >
-                  {value === "ALL" ? "Todos" : "Não lidos"}
-                </button>
-              ))}
-            </div>
-
-            <div className="mt-3 space-y-2.5">
-              {insights.length === 0 ? (
-                <div className="rounded-lg border border-dashed border-white/10 px-3 py-6 text-center text-[11px] leading-5 text-neutral-500">
-                  {filter === "UNREAD"
-                    ? "Nenhum insight não lido."
-                    : "Ainda não há insights. Registre aportes, use a simulação ou conclua aulas para eu encontrar padrões."}
-                </div>
-              ) : (
-                insights.map((insight) => (
-                  <InsightCard key={insight.id} insight={insight} onRead={markRead} />
-                ))
-              )}
-            </div>
-
-            {(overview?.unreadInsights ?? 0) > 0 && (
-              <button
-                type="button"
-                onClick={() => void markAllRead()}
-                className="mt-3 w-full rounded-lg border border-white/[0.08] py-2 text-[10px] font-semibold text-neutral-400 transition hover:border-accent/20 hover:text-accent"
-              >
-                Marcar todos como lidos
-              </button>
-            )}
-          </section>
-
-          <section className="card p-4">
-            <h2 className="text-[12px] font-bold uppercase tracking-[0.14em] text-neutral-400">
-              Preferências
-            </h2>
-            <div className="mt-3 space-y-3">
-              <label className="flex items-center justify-between gap-3 text-[11px] text-neutral-300">
-                <span>
-                  Insights proativos
-                  <span className="mt-0.5 block text-[9px] text-neutral-500">
-                    Análises sem você precisar perguntar
-                  </span>
-                </span>
-                <input
-                  type="checkbox"
-                  checked={overview?.preferences.proactiveInsights ?? true}
-                  onChange={(event) => void updatePreferences({ proactiveInsights: event.target.checked })}
-                  className="h-4 w-4 accent-[#facc15]"
-                />
-              </label>
-              <label className="flex items-center justify-between gap-3 text-[11px] text-neutral-300">
-                <span>
-                  Notificações push
-                  <span className="mt-0.5 block text-[9px] text-neutral-500">
-                    {overview?.preferences.pushConfigured
-                      ? "Quando um insight importante surgir"
-                      : "Push ainda não configurado no servidor"}
-                  </span>
-                </span>
-                <input
-                  type="checkbox"
-                  checked={overview?.preferences.pushEnabled ?? true}
-                  disabled={!overview?.preferences.pushConfigured}
-                  onChange={(event) => void updatePreferences({ pushEnabled: event.target.checked })}
-                  className="h-4 w-4 accent-[#facc15] disabled:opacity-40"
-                />
-              </label>
-              <label className="block text-[11px] text-neutral-300">
-                Frequência
-                <select
-                  value={overview?.preferences.frequency ?? "WEEKLY"}
-                  onChange={(event) =>
-                    void updatePreferences({
-                      frequency: event.target.value as FinaPreferences["frequency"],
-                    })
-                  }
-                  className="mt-1.5 w-full rounded-lg border border-white/10 bg-[#0d0d0d] px-2.5 py-2 text-[11px] text-neutral-200 outline-none focus:border-accent/40"
-                >
-                  <option value="DAILY">Diária</option>
-                  <option value="WEEKLY">Semanal</option>
-                  <option value="OFF">Desligada</option>
-                </select>
-              </label>
-              {savingPrefs && <p className="text-[9px] text-neutral-500">Salvando…</p>}
-            </div>
-          </section>
-
-          <p className="px-1 text-[9px] leading-4 text-neutral-600">
-            {overview?.disclaimer ??
-              "A Fina é educacional. Não executa ordens, não garante retornos e não substitui uma recomendação profissional."}
-          </p>
-        </aside>
-      </div>
-    </main>
+        </div>
+      </section>
+    </div>
   );
 }

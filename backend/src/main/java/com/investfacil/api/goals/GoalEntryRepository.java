@@ -12,4 +12,6 @@ public interface GoalEntryRepository extends JpaRepository<GoalEntry, UUID> {
     List<GoalEntry> findByGoalIdAndUserIdOrderByOccurredAtDesc(UUID goalId, UUID userId);
 
     List<GoalEntry> findTop200ByUserIdOrderByOccurredAtDesc(UUID userId);
+
+    List<GoalEntry> findByUserIdOrderByOccurredAtDesc(UUID userId);
 }
