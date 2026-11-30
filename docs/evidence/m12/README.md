@@ -41,11 +41,17 @@ RECORD_AUDIO e permissões de badge de launchers.
 - Conta de teste: `m12.delete.*`, `m12.revoke.*` e `m12.final.*`
   (descartáveis, removidas).
 - Reteste após o deploy final (29/11/2026, página com limpeza do rascunho local):
-  - exclusão pela UI → “Solicitação concluída”;
+  - senha em branco em conta por e-mail → erro “Senha inválida” (401), conta
+    preservada;
+  - senha correta → “Solicitação concluída”;
   - `POST /api/v1/auth/refresh` com o cookie antigo → **401**;
+  - token de acesso anterior → **401**;
   - login após exclusão → **404**;
   - link “Ir para exclusão de conta” presente em `/privacidade` e apontando
     para `/excluir-conta`.
+- Contas criadas pelo Google: a UI permite deixar a senha em branco e o backend
+  ignora a checagem quando `googleSub` existe. Regra verificada no código; o
+  fluxo Google completo não foi testado por falta de credencial de teste.
 
 ## 3. Contrato de vídeos (após revisão da aula 07)
 
@@ -140,7 +146,7 @@ acima. Não há `CAMERA`, `RECORD_AUDIO`, `READ_EXTERNAL_STORAGE` nem
 - Mobile: **37/37** + `npx tsc --noEmit`.
 - Exclusão web: `DELETE` 204, token antigo 401, login após exclusão 404.
 - Vídeos: 8/8 endpoints 200 `EXTERNAL`, Range 206, poster/VTT 200.
-- CI `main`: **success** (run `46334200536`, todos os gates).
+- CI `main`: **success** (run `46334707066`, todos os gates).
 
 O AAB **não** foi enviado à Play Store.
 
