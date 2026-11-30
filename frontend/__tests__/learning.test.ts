@@ -218,11 +218,11 @@ describe("vídeos do Módulo 01 (local e externo)", () => {
       "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01",
     );
     expect(module01VideoAssets("como-o-dinheiro-surgiu")).toEqual({
-      mp4: "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/como-o-dinheiro-surgiu-v3.mp4",
+      mp4: "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/como-o-dinheiro-surgiu-v4.mp4",
       poster:
-        "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/como-o-dinheiro-surgiu-v3.jpg",
+        "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/como-o-dinheiro-surgiu-v4.jpg",
       captions:
-        "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/como-o-dinheiro-surgiu-v3.vtt",
+        "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/como-o-dinheiro-surgiu-v4.vtt",
     });
   });
 
