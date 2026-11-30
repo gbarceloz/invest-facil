@@ -135,8 +135,7 @@ public class FinaFallbackResponder {
     private String greeting(FinaContext context, String name) {
         if (!hasActivity(context)) {
             return "Oi, " + name + "! Tudo bem? Ainda estou começando a conhecer sua jornada "
-                    + "por aqui. Me conta: você quer organizar uma meta, entender seus "
-                    + "primeiros aportes ou tirar uma dúvida sobre investimentos?";
+                    + "por aqui. Me conta: o que você quer entender hoje?";
         }
         if (context.goals().lastContributionAt() != null) {
             long days = daysSince(context.goals().lastContributionAt());
@@ -526,6 +525,8 @@ public class FinaFallbackResponder {
             case "VOLATILITY" -> new Response(volatility(context), "VOLATILITY");
             case "FIXED_INCOME" -> new Response(fixedIncome(), "FIXED_INCOME");
             case "INSIGHT" -> new Response(insight(context), "INSIGHT");
+            case "HOW_ARE_YOU", "GREETING", "ABOUT" ->
+                    new Response(greeting(context, name), "GREETING");
             default -> null;
         };
     }
