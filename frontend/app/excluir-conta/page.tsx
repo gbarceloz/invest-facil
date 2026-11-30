@@ -31,7 +31,6 @@ export default function DeleteAccountPage() {
 
   const canSubmit =
     Boolean(user) &&
-    password.length >= 8 &&
     confirmation.trim().toUpperCase() === CONFIRMATION &&
     !busy;
 
@@ -82,7 +81,8 @@ export default function DeleteAccountPage() {
           </h1>
           <p className="mt-3 max-w-2xl text-[13px] leading-6 text-neutral-400">
             Esta página inicia a mesma exclusão disponível no aplicativo. A ação é
-            permanente e exige sua senha para confirmar que a conta pertence a você.
+            permanente. Contas por e-mail confirmam com a senha; contas criadas pelo
+            Google confirmam pela sessão autenticada.
           </p>
         </header>
 
@@ -179,10 +179,14 @@ export default function DeleteAccountPage() {
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
                     autoComplete="current-password"
+                    placeholder="Obrigatória para contas por e-mail"
                     className="mt-1.5 w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2.5 text-[13px] text-neutral-100 outline-none focus:border-accent/50"
-                    required
                   />
                 </label>
+                <p className="-mt-2 text-[10px] leading-4 text-neutral-500">
+                  Contas criadas pelo Google podem deixar em branco. O servidor valida a
+                  senha quando ela existe.
+                </p>
                 <label className="block text-[10px] font-medium text-neutral-400">
                   Digite <strong className="text-red-300">EXCLUIR</strong> para confirmar
                   <input

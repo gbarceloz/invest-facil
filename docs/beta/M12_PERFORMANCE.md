@@ -44,8 +44,9 @@ Nenhum identificado nos fluxos testados.
   `investfacil://...`. Também faltavam `pathPrefix` de App Link para
   `/app/metas`, `/app/paper`, `/app/renda-fixa` e `/app/mercado-financeiro`.
   Corrigido em `mobile/src/app/+native-intent.tsx` e
-  `mobile/plugins/with-m04-android.js`; reteste no AAB final registrado em
-  `docs/evidence/m12/README.md`.
+  `mobile/plugins/with-m04-android.js`; retestado no AAB final: custom scheme
+  (`metas`, `renda-fixa`, `paper`) e HTTPS `/app/metas` abriram as telas
+  corretas no AVD. Evidência em `docs/evidence/m12/README.md`.
 - **Observação:** push e Google OAuth nativo Android continuam desabilitados;
   não são apresentados como funcionalidade pronta. O OAuth web abre o Google,
   mas o login completo não foi testado.
