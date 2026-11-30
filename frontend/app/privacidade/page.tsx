@@ -56,7 +56,7 @@ const SECTIONS: { title: string; body: string[] }[] = [
     title: "Retenção e exclusão",
     body: [
       "Mantemos os dados enquanto a conta estiver ativa e pelo prazo necessário às finalidades acima, inclusive obrigações legais, prevenção a fraude e exercício regular de direitos.",
-      "Você pode excluir a conta no aplicativo em Perfil → Excluir minha conta. A exclusão anonimiza nome, e-mail, senha, foto, MFA e dados financeiros; revoga sessões, tokens e dispositivos de push. O histórico de aprendizagem pode permanecer pseudonimizado para preservar a integridade do progresso e métricas agregadas.",
+      "Você pode excluir a conta no aplicativo em Perfil → Excluir minha conta ou pelo website em /excluir-conta. A exclusão anonimiza nome, e-mail, senha, foto, MFA e dados financeiros; revoga sessões, tokens e dispositivos de push. O histórico de aprendizagem pode permanecer pseudonimizado para preservar a integridade do progresso e métricas agregadas.",
       "Registros de segurança podem ser retidos pelo prazo legal aplicável, sem uso para outras finalidades.",
     ],
   },
