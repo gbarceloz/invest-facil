@@ -267,7 +267,7 @@ class EmailOutboxIntegrationTest {
         assertEquals(EmailOutboxStatus.PENDING, outboxRepo.findAll().get(0).getStatus());
 
         // nova instância de serviço (estado 100% no DB) processa a linha persistida
-        EmailOutboxService restarted = new EmailOutboxService(store, email, properties, directExecutor());
+        EmailOutboxService restarted = new EmailOutboxService(store, email, properties, new EmailOutboxSchema(jdbc), directExecutor());
         restarted.processOnceSynchronously();
 
         assertEquals(EmailOutboxStatus.SENT, outboxRepo.findAll().get(0).getStatus());

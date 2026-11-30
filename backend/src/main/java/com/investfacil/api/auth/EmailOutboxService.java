@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Transactional Outbox persistente de e-mail (SEC-001-19).
@@ -36,14 +37,18 @@ public class EmailOutboxService {
     private final EmailService email;
     private final AppProperties properties;
     private final TaskExecutor executor;
+    private final EmailOutboxSchema schema;
+    private final AtomicBoolean schemaWarned = new AtomicBoolean(false);
 
     public EmailOutboxService(EmailOutboxStore store, EmailService email,
                               AppProperties properties,
+                              EmailOutboxSchema schema,
                               @org.springframework.beans.factory.annotation.Qualifier(
                                       EmailOutboxExecutorConfig.EXECUTOR_BEAN_NAME) TaskExecutor executor) {
         this.store = store;
         this.email = email;
         this.properties = properties;
+        this.schema = schema;
         this.executor = executor;
     }
 
@@ -66,6 +71,13 @@ public class EmailOutboxService {
         if (userId == null || type == null || emailTokenId == null) {
             return;
         }
+        if (!schema.isAvailable()) {
+            if (schemaWarned.compareAndSet(false, true)) {
+                log.warn("email-outbox table not available; enqueue skipped until V20 is applied");
+            }
+            return;
+        }
+        schemaWarned.set(false);
         String dedupeKey = type.name() + ":" + emailTokenId;
         int maxAttempts = properties.getMail().getOutbox().getMaxAttempts();
         store.enqueue(userId, type, emailTokenId, dedupeKey, maxAttempts, Instant.now());
@@ -84,6 +96,10 @@ public class EmailOutboxService {
         if (!properties.getMail().isEnabled() || !properties.getMail().getOutbox().isEnabled()) {
             return 0;
         }
+        if (!schema.isAvailable()) {
+            return 0;
+        }
+        schemaWarned.set(false);
         AppProperties.Outbox cfg = properties.getMail().getOutbox();
         Instant now = Instant.now();
         List<UUID> ids;
@@ -115,6 +131,10 @@ public class EmailOutboxService {
         if (!properties.getMail().isEnabled() || !properties.getMail().getOutbox().isEnabled()) {
             return 0;
         }
+        if (!schema.isAvailable()) {
+            return 0;
+        }
+        schemaWarned.set(false);
         AppProperties.Outbox cfg = properties.getMail().getOutbox();
         Instant now = Instant.now();
         List<UUID> ids;

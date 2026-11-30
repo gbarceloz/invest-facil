@@ -14,10 +14,12 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.boot.DefaultApplicationArguments;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.init.ScriptUtils;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.mock.env.MockEnvironment;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -850,6 +852,25 @@ class RlsIsolationIntegrationTest {
         assertEquals(20, adminJdbc.queryForObject(
                 "select count(*) from investfacil.flyway_schema_history"
                         + " where success = true and type = 'SQL'", Integer.class));
+    }
+
+    @Test
+    void guardAcceptsSchemaBeforeAndAfterEmailOutboxMigration() throws Exception {
+        assertDoesNotThrow(securityGuard::verify, "schema V20 deve passar no guard");
+
+        adminJdbc.execute("DROP TABLE investfacil.email_outbox CASCADE");
+        try {
+            assertDoesNotThrow(securityGuard::verify,
+                    "schema V19 sem email_outbox deve passar no guard");
+        } finally {
+            try (Connection connection = adminDataSource.getConnection();
+                 Statement statement = connection.createStatement()) {
+                statement.execute("SET ROLE investfacil_migrate");
+                ScriptUtils.executeSqlScript(connection,
+                        new ClassPathResource("db/migration/V20__email_outbox.sql"));
+            }
+        }
+        assertDoesNotThrow(securityGuard::verify, "schema V20 restaurado deve passar no guard");
     }
 
     @Test

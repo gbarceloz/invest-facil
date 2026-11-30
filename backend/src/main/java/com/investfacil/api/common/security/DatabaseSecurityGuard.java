@@ -12,9 +12,11 @@ import org.springframework.stereotype.Component;
 
 import javax.sql.DataSource;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Fail-fast local para configuração insegura do banco.
@@ -264,41 +266,69 @@ public class DatabaseSecurityGuard implements ApplicationRunner {
             violations.add("schema investfacil missing or duplicated");
         }
 
-        Integer tables = jdbc.queryForObject("""
-                select count(*)
-                  from pg_tables
+        Set<String> expected = expectedApplicationTables();
+        Set<String> actual = new HashSet<>(jdbc.queryForList("""
+                select tablename from pg_tables
                  where schemaname = 'investfacil'
                    and tablename <> 'flyway_schema_history'
-                """, Integer.class);
-        if (tables == null || tables != ALL_APP_TABLES.size()) {
-            violations.add("unexpected application table count: " + tables);
+                """, String.class));
+        if (!actual.equals(expected)) {
+            violations.add("unexpected application tables: missing="
+                    + difference(expected, actual) + " extra=" + difference(actual, expected));
         }
 
-        Integer ownedByMigrate = jdbc.queryForObject("""
-                select count(*)
-                  from pg_tables
+        Set<String> ownedByMigrate = new HashSet<>(jdbc.queryForList("""
+                select tablename from pg_tables
                  where schemaname = 'investfacil'
                    and tablename <> 'flyway_schema_history'
                    and tableowner = 'investfacil_migrate'
-                """, Integer.class);
-        if (ownedByMigrate == null || ownedByMigrate != ALL_APP_TABLES.size()) {
-            violations.add("application tables are not owned by investfacil_migrate");
+                """, String.class));
+        if (!ownedByMigrate.equals(expected)) {
+            violations.add("application tables are not owned by investfacil_migrate: missing="
+                    + difference(expected, ownedByMigrate)
+                    + " extra=" + difference(ownedByMigrate, expected));
         }
     }
 
+    private Set<String> expectedApplicationTables() {
+        Set<String> expected = new HashSet<>(ALL_APP_TABLES);
+        if (!emailOutboxExists()) {
+            expected.remove("email_outbox");
+        }
+        return expected;
+    }
+
+    private boolean emailOutboxExists() {
+        try {
+            Boolean exists = jdbc.queryForObject(
+                    "select to_regclass('investfacil.email_outbox') is not null",
+                    Boolean.class);
+            return Boolean.TRUE.equals(exists);
+        } catch (RuntimeException ex) {
+            return false;
+        }
+    }
+
+    private static Set<String> difference(Set<String> left, Set<String> right) {
+        Set<String> result = new HashSet<>(left);
+        result.removeAll(right);
+        return result;
+    }
+
     private void rowLevelSecurity(List<String> violations) {
-        Integer rls = jdbc.queryForObject("""
-                select count(*)
-                  from pg_class c
-                  join pg_namespace n on n.oid = c.relnamespace
+        Set<String> expected = expectedApplicationTables();
+        Set<String> actual = new HashSet<>(jdbc.queryForList("""
+                select c.relname from pg_class c
+                 join pg_namespace n on n.oid = c.relnamespace
                  where n.nspname = 'investfacil'
                    and c.relkind = 'r'
                    and c.relname <> 'flyway_schema_history'
                    and c.relrowsecurity
                    and c.relforcerowsecurity
-                """, Integer.class);
-        if (rls == null || rls != ALL_APP_TABLES.size()) {
-            violations.add("RLS/FORCE RLS missing on one or more application tables");
+                """, String.class));
+        if (!actual.equals(expected)) {
+            violations.add("RLS/FORCE RLS missing on one or more application tables: missing="
+                    + difference(expected, actual));
         }
     }
 
@@ -311,26 +341,31 @@ public class DatabaseSecurityGuard implements ApplicationRunner {
             violations.add("permissive app_rw policy still exists");
         }
 
-        Integer tablesWithPolicies = jdbc.queryForObject("""
-                select count(distinct tablename) from pg_policies
+        boolean outboxPresent = emailOutboxExists();
+        Set<String> expected = expectedApplicationTables();
+
+        Set<String> tablesWithPolicies = new HashSet<>(jdbc.queryForList("""
+                select distinct tablename from pg_policies
                  where schemaname = 'investfacil'
                    and (policyname like 's24_%' or policyname like 'v8_%'
                         or policyname like 'onb_%' or policyname like 'u19_%')
-                """, Integer.class);
-        if (tablesWithPolicies == null || tablesWithPolicies != ALL_APP_TABLES.size()) {
-            violations.add("V6/V8/V11/V19 policies missing on one or more application tables");
+                """, String.class));
+        if (!tablesWithPolicies.equals(expected)) {
+            violations.add("V6/V8/V11/V19 policies missing on one or more application tables: missing="
+                    + difference(expected, tablesWithPolicies));
         }
 
-        Integer migrationPolicies = jdbc.queryForObject("""
-                select count(*) from pg_policies
+        Set<String> migrationPolicies = new HashSet<>(jdbc.queryForList("""
+                select distinct tablename from pg_policies
                  where schemaname = 'investfacil'
                    and (policyname = 's24_migration_all'
                         or policyname like 'v8_%_migration_all'
                         or policyname like 'onb_%_migration_all'
                         or policyname = 'u19_migrate_all')
-                """, Integer.class);
-        if (migrationPolicies == null || migrationPolicies != ALL_APP_TABLES.size()) {
-            violations.add("migration policy missing on one or more application tables");
+                """, String.class));
+        if (!migrationPolicies.equals(expected)) {
+            violations.add("migration policy missing on one or more application tables: missing="
+                    + difference(expected, migrationPolicies));
         }
 
         Map<String, Integer> actualPolicyCounts = new HashMap<>();
@@ -349,15 +384,21 @@ public class DatabaseSecurityGuard implements ApplicationRunner {
             actualPolicyCounts.put((String) row.get("tablename"),
                     ((Number) row.get("total")).intValue());
         }
-        for (Map.Entry<String, Integer> expected : EXPECTED_APP_POLICY_COUNTS.entrySet()) {
-            int actual = actualPolicyCounts.getOrDefault(expected.getKey(), 0);
-            if (actual != expected.getValue()) {
-                violations.add("unexpected V6 policy count on " + expected.getKey()
-                        + " (expected " + expected.getValue() + ", got " + actual + ")");
+        for (Map.Entry<String, Integer> expectedCount : EXPECTED_APP_POLICY_COUNTS.entrySet()) {
+            if (!outboxPresent && "email_outbox".equals(expectedCount.getKey())) {
+                continue;
+            }
+            int actual = actualPolicyCounts.getOrDefault(expectedCount.getKey(), 0);
+            if (actual != expectedCount.getValue()) {
+                violations.add("unexpected V6 policy count on " + expectedCount.getKey()
+                        + " (expected " + expectedCount.getValue() + ", got " + actual + ")");
             }
         }
 
         for (String policy : REQUIRED_POLICIES) {
+            if (!outboxPresent && "s24_email_outbox_service".equals(policy)) {
+                continue;
+            }
             Integer count = jdbc.queryForObject("""
                     select count(*) from pg_policies
                      where schemaname = 'investfacil' and policyname = ?
@@ -468,10 +509,12 @@ public class DatabaseSecurityGuard implements ApplicationRunner {
         expectTable(violations, "user_avatars", "UPDATE", true);
         expectTable(violations, "user_avatars", "DELETE", true);
         // V20 - transactional outbox de e-mail: grants mínimos; sem DELETE
-        expectTable(violations, "email_outbox", "SELECT", true);
-        expectTable(violations, "email_outbox", "INSERT", true);
-        expectTable(violations, "email_outbox", "UPDATE", true);
-        expectTable(violations, "email_outbox", "DELETE", false);
+        if (emailOutboxExists()) {
+            expectTable(violations, "email_outbox", "SELECT", true);
+            expectTable(violations, "email_outbox", "INSERT", true);
+            expectTable(violations, "email_outbox", "UPDATE", true);
+            expectTable(violations, "email_outbox", "DELETE", false);
+        }
 
         expectTable(violations, "lesson_articles", "SELECT", false);
         expectTable(violations, "lesson_articles", "INSERT", false);
