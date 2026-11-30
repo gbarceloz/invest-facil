@@ -40,6 +40,6 @@ public final class PublicVideoCatalog {
                         15_644_829, 97),
                 new Entry("o-que-sao-juros", "o-que-sao-juros-v3", 17_086_199, 106),
                 new Entry("juros-simples-vs-compostos",
-                        "juros-simples-vs-compostos", 17_824_724, 87));
+                        "juros-simples-vs-compostos", 46_690_091, 120));
     }
 }
