@@ -23,6 +23,7 @@ nem seleção de frequência de análise.
 ```
 fina/
   FinaContextService         → monta o contexto limitado (sem e-mail/token)
+  FinaKnowledgeService       → indexa aulas/artigos e recupera trechos (RAG)
   FinaAnalysisService        → métricas e padrões determinísticos
   FinaInsightPeriod          → cadência DAILY / WEEKLY / MONTHLY
   FinaInsightService         → persiste análises, deduplica e enfileira push
@@ -31,12 +32,34 @@ fina/
   FinaScopeGuard             → bloqueia off-topic/jailbreak óbvio
   FinaPromptBuilder          → system prompt + contexto JSON
   OpenAiCompatibleFinaClient → endpoint OpenAI-compatible opcional
-  FinaFallbackResponder      → conversa determinística e contextual
+  FinaFallbackResponder      → conversa determinística, contextual e com RAG
   FinaService / Controller   → API autenticada
 ```
 
 A IA nunca calcula métricas. Ela recebe um JSON pequeno e interpreta. As métricas
 são calculadas no backend.
+
+## Base de conhecimento
+
+A Fina indexa o conteúdo editorial real da plataforma:
+
+- 48 aulas publicadas (`lessons`), com título, descrição, objetivos, conceitos,
+  `content_md` e `transcript_md`;
+- artigos publicados (`articles`);
+- títulos de módulos para contextualizar a aula.
+
+O índice é local, em memória, recarregado a cada 15 minutos. A busca usa
+normalização de acentos, remoção de stopwords, stem simples de plural e
+pontuação por título/conceitos/conteúdo. O resultado vira:
+
+- um trecho de resposta no fallback determinístico (ex.: “blockchain”, “fundos”,
+  “orçamento”, “dívidas”);
+- um bloco `CONTEÚDO DA PLATAFORMA RELEVANTE` no system prompt da LLM, para
+  respostas generativas ancoradas no material do Invest Fácil.
+
+Isso não é fine-tuning; é recuperação de conhecimento (RAG) sobre o conteúdo da
+própria plataforma. Quando uma chave de LLM estiver configurada, o modelo recebe
+esse material como fonte, reduzindo invenção e aumentando a utilidade.
 
 ## Interface
 
@@ -49,6 +72,12 @@ são calculadas no backend.
 - layout sem cards de jornada, insights ou preferências.
 
 A aba mobile “Fina” usa a mesma API e o mesmo modelo de conversa.
+
+Perguntas como “como está meu desempenho?”, “como estou na plataforma?” e
+“como está minha evolução?” geram um resumo com metas, aportes, simulação e
+aulas, destacando um ponto forte e um ponto de atenção. Perguntas de orçamento,
+dívidas, cartão, fundos, blockchain e outros temas do catálogo usam a base de
+conhecimento da plataforma.
 
 ## Cadências autônomas
 

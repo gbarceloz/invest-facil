@@ -29,11 +29,17 @@ public class FinaFallbackResponder {
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     public Response respond(FinaContext context, String message) {
-        return respond(context, message, List.of());
+        return respond(context, message, List.of(), List.of());
     }
 
     public Response respond(FinaContext context, String message,
                             List<FinaMessage> history) {
+        return respond(context, message, history, List.of());
+    }
+
+    public Response respond(FinaContext context, String message,
+                            List<FinaMessage> history,
+                            List<FinaKnowledgeService.KnowledgeHit> knowledge) {
         String text = normalize(message);
         String name = firstName(context.name());
 
@@ -63,13 +69,9 @@ public class FinaFallbackResponder {
             }
         }
 
-        if (conceptQuestion(text)) {
-            Response concept = concept(context, text, name);
-            if (concept != null) return concept;
-        }
-
         if (containsAny(text, "meta", "objetivo", "aposentadoria", "comprar uma casa",
-                "comprar casa", "viagem dos sonhos", "minha reserva")) {
+                "comprar casa", "viagem dos sonhos", "minha reserva", "quanto falta",
+                "quanto preciso")) {
             return new Response(goals(context), "GOALS");
         }
         if (containsAny(text, "aporte", "contribu", "guardei", "poupei", "deposito",
@@ -77,27 +79,30 @@ public class FinaFallbackResponder {
             return new Response(contributions(context), "CONTRIBUTIONS");
         }
         if (containsAny(text, "evolucao", "como estou", "progresso", "jornada",
-                "como vou", "resumo", "panorama", "como estou indo")) {
+                "como vou", "resumo", "panorama", "como estou indo", "desempenho",
+                "resultado", "estou indo", "desenvolvimento", "como estou na",
+                "minha situacao", "meu desempenho")) {
             return new Response(evolution(context), "EVOLUTION");
         }
         if (containsAny(text, "diversific", "concentra", "carteira", "posicoes",
                 "posicao", "alocacao")) {
             return new Response(diversification(context), "DIVERSIFICATION");
         }
+        if (containsAny(text, "ansioso", "ansiedade", "preocupado", "preocupada",
+                "medo", "triste", "desanimado", "desanimada", "frustrado",
+                "frustrada", "estressado", "estressada")) {
+            return new Response(empathy(), "EMPATHY");
+        }
         if (containsAny(text, "comportamento", "padrao", "compra", "venda", "fomo",
-                "impuls", "reagir", "medo", "ansiedade")) {
+                "impuls", "reagir")) {
             return new Response(behavior(context), "BEHAVIOR");
         }
         if (containsAny(text, "notificacao", "insight", "por que voce", "alerta",
                 "aviso", "analise que voce")) {
             return new Response(insight(context), "INSIGHT");
         }
-        if (containsAny(text, "melhorar", "organizar", "o que faco", "proximo passo",
-                "conselho", "orientacao", "comecar", "por onde")) {
-            return new Response(improve(context, name), "IMPROVE");
-        }
         if (containsAny(text, "modulo", "aula", "estudar", "aprender", "conteudo",
-                "trilha", "curso", "quiz")) {
+                "trilha", "curso", "quiz", "o que estudo", "estudar hoje")) {
             return new Response(learning(context), "LEARNING");
         }
         if (containsAny(text, "simulador", "paper", "carteira simulada", "simulacao",
@@ -111,19 +116,24 @@ public class FinaFallbackResponder {
                 "invest facil", "navegar", "pagina", "aba")) {
             return new Response(platform(), "PLATFORM");
         }
-        if (containsAny(text, "volatilidade", "risco", "oscilacao", "vai cair",
-                "vai subir")) {
-            return new Response(volatility(context), "VOLATILITY");
+        if (containsAny(text, "qual investimento", "melhor investimento",
+                "o que comprar", "onde investir", "onde invisto", "me recomenda",
+                "recomendacao", "qual acao comprar", "qual cripto comprar",
+                "o que faco com meu dinheiro", "qual o melhor")) {
+            return new Response(recommendation(), "RECOMMENDATION");
         }
-        if (containsAny(text, "cdi", "selic", "renda fixa", "juros", "tesouro",
-                "cdb", "lci", "lca")) {
-            return new Response(fixedIncome(), "FIXED_INCOME");
+
+        if (conceptQuestion(text)) {
+            Response concept = concept(context, text, name);
+            if (concept != null) return concept;
         }
-        if (containsAny(text, "bitcoin", "cripto", "ethereum", "moeda digital")) {
-            return new Response(crypto(), "CRYPTO");
+        if (knowledge != null && !knowledge.isEmpty() && knowledgeQuestion(text)) {
+            return new Response(knowledgeAnswer(knowledge, context), "KNOWLEDGE");
         }
-        if (containsAny(text, "acao", "acoes", "bolsa", "fii", "fundos imobiliarios")) {
-            return new Response(stocks(), "STOCKS");
+        if (containsAny(text, "melhorar", "organizar", "o que faco", "proximo passo",
+                "conselho", "orientacao", "comecar", "por onde", "me ajuda",
+                "me ajude", "dica")) {
+            return new Response(improve(context, name), "IMPROVE");
         }
         if (conceptQuestion(text)) {
             return new Response(conceptFallback(), "CONCEPT");
@@ -166,6 +176,19 @@ public class FinaFallbackResponder {
                 + "por aqui — metas, aportes, simulação e aulas — e tento transformar isso em "
                 + "conversa útil, sem promessa de retorno. Também posso explicar conceitos de "
                 + "investimento. O que você quer saber?";
+    }
+
+    private String empathy() {
+        return "Parece que isso está pesando. Respira. Finanças podem assustar, mas dá para "
+                + "olhar uma coisa de cada vez. Se quiser, começamos pelo que está mais "
+                + "urgente para você: uma dívida, uma meta ou só entender o que você tem hoje.";
+    }
+
+    private String recommendation() {
+        return "Não faço recomendação individual de investimento — isso depende dos seus "
+                + "objetivos, prazo, risco e liquidez. O que posso fazer é te ajudar a organizar "
+                + "esses critérios e entender o que cada produto faz. Quer começar pelo seu "
+                + "objetivo principal?";
     }
 
     private String thanks() {
@@ -238,60 +261,80 @@ public class FinaFallbackResponder {
 
     private String evolution(FinaContext context) {
         if (!hasAnyData(context)) {
-            return "Ainda tenho pouco para montar um panorama. Se você registrar uma meta, "
-                    + "um aporte ou concluir uma aula, eu começo a comparar sua evolução ao "
-                    + "longo do tempo. Quer começar por onde?";
+            return "Ainda tenho pouco para falar do seu desempenho. Se você registrar uma "
+                    + "meta, um aporte ou concluir uma aula, eu começo a acompanhar sua "
+                    + "evolução de verdade. Quer começar por onde?";
         }
         FinaContext.Goals goals = context.goals();
         FinaContext.Paper paper = context.paper();
         FinaContext.Learning learning = context.learning();
-        StringBuilder text = new StringBuilder("Vou te dar um panorama do que vejo por aqui, "
-                + "sem inventar: ");
+        StringBuilder data = new StringBuilder();
         if (goals.total() > 0) {
-            text.append("você tem ").append(plural(goals.total(), "meta", "metas"))
+            data.append("você tem ").append(plural(goals.total(), "meta", "metas"))
                     .append(", com ").append(goals.progressPercent())
                     .append("% do valor total; ");
         }
         if (goals.contributionsTotal() > 0) {
-            text.append(" foram ").append(plural(goals.contributionsTotal(),
+            data.append("foram ").append(plural(goals.contributionsTotal(),
                             "aporte", "aportes"))
-                    .append(" desde que você entrou, somando ")
+                    .append(" desde que entrou, somando ")
                     .append(money(goals.contributedTotal())).append("; ");
         } else {
-            text.append("ainda não há aportes registrados; ");
+            data.append("ainda não há aportes registrados; ");
         }
-        text.append("na simulação, são ")
+        data.append("na simulação, são ")
                 .append(plural(paper.positions(), "posição", "posições"));
         if (paper.ordersTotal() > 0) {
-            text.append(" e ").append(plural(paper.ordersTotal(),
+            data.append(" e ").append(plural(paper.ordersTotal(),
                     "operação", "operações"));
         }
         if (learning.totalLessons() > 0) {
-            text.append("; e você concluiu ").append(learning.completedLessons())
+            data.append("; e você concluiu ").append(learning.completedLessons())
                     .append(" de ")
                     .append(plural(learning.totalLessons(), "aula", "aulas"));
         }
-        text.append(". O ponto que mais chama atenção agora é ").append(highlight(context))
-                .append(". Quer que eu detalhe?");
-        return text.toString();
+        return "Seu desempenho por aqui está em construção. Pelo que os dados mostram, "
+                + data + ". O ponto mais forte é " + strength(context)
+                + ". O que pede mais atenção agora é " + attention(context)
+                + ". Quer que eu detalhe algum desses pontos?";
     }
 
-    private String highlight(FinaContext context) {
+    private String strength(FinaContext context) {
+        if (context.goals().contributionsTotal() >= 3
+                && context.goals().contributionMonthsTotal() >= 2) {
+            return "a constância dos seus aportes";
+        }
+        if (context.learning().completedLessons() > 0) {
+            return "o avanço na trilha de aulas";
+        }
+        if (context.goals().total() > 0) {
+            return "a clareza de ter uma meta cadastrada";
+        }
+        if (context.paper().ordersTotal() > 0) {
+            return "a prática na simulação";
+        }
+        return "o primeiro passo de olhar sua jornada";
+    }
+
+    private String attention(FinaContext context) {
+        if (context.goals().total() == 0) {
+            return "cadastrar uma meta para dar direção";
+        }
         if (context.goals().contributionsTotal() == 0) {
-            return "o primeiro passo da sua jornada";
+            return "começar a registrar seus aportes";
         }
         if (context.goals().lastContributionAt() != null
                 && daysSince(context.goals().lastContributionAt()) > 45) {
-            return "a pausa nos aportes";
+            return "retomar a rotina de aportes";
         }
         if (context.paper().topPercent() != null
                 && context.paper().topPercent().compareTo(BigDecimal.valueOf(60)) >= 0) {
-            return "a concentração da carteira simulada";
+            return "olhar a concentração da carteira simulada";
         }
         if (context.learning().completedLessons() == 0) {
-            return "o começo da trilha de aulas";
+            return "começar a trilha de aulas";
         }
-        return "a regularidade que você já construiu";
+        return "manter o ritmo e revisar as metas de tempos em tempos";
     }
 
     private String behavior(FinaContext context) {
@@ -548,6 +591,48 @@ public class FinaFallbackResponder {
         };
     }
 
+    private String knowledgeAnswer(List<FinaKnowledgeService.KnowledgeHit> hits,
+                                   FinaContext context) {
+        FinaKnowledgeService.KnowledgeHit top = hits.get(0);
+        String normalizedTitle = normalize(top.title());
+        StringBuilder text = new StringBuilder();
+        if (normalizedTitle.startsWith("o que") || normalizedTitle.startsWith("como")
+                || normalizedTitle.startsWith("por que")) {
+            text.append("Vou te explicar. ");
+        } else {
+            text.append("Sobre ").append(top.title()).append(": ");
+        }
+        text.append(top.excerpt().strip());
+        if (!text.toString().endsWith(".") && !text.toString().endsWith("!")
+                && !text.toString().endsWith("?")) {
+            text.append(".");
+        }
+        if ("AULA".equals(top.kind())) {
+            text.append(" Isso aparece na aula “").append(top.title()).append("”.");
+        } else if ("ARTIGO".equals(top.kind())) {
+            text.append(" Isso está no artigo “").append(top.title()).append("”.");
+        }
+        if ((normalizedTitle.contains("diversific") || normalizedTitle.contains("carteira"))
+                && context.paper().positions() > 0) {
+            text.append(" Na sua carteira simulada, a maior posição é ")
+                    .append(context.paper().topSymbol()).append(", com ")
+                    .append(percent(context.paper().topPercent()))
+                    .append(" do valor ao custo.");
+        }
+        text.append(" Quer que eu aprofunde ou veja como isso aparece na sua jornada?");
+        return text.toString();
+    }
+
+    private static boolean knowledgeQuestion(String text) {
+        return conceptQuestion(text) || containsAny(text, "aula", "conteudo", "aprender",
+                "estudar", "artigo", "livro", "blockchain", "fundo", "fundos",
+                "tesouro", "renda fixa", "bitcoin", "cripto", "acao", "acoes",
+                "fii", "inflacao", "juros", "reserva", "diversificacao",
+                "volatilidade", "risco", "cdi", "selic", "orcamento", "gasto",
+                "gastar", "divida", "cartao", "credito", "poupanca", "mesada",
+                "salario", "economizar", "economia");
+    }
+
     private Response concept(FinaContext context, String text, String name) {
         if (containsAny(text, "juros compostos", "compostos")) {
             return new Response(compoundInterest(), "COMPOUND_INTEREST");
@@ -583,7 +668,7 @@ public class FinaFallbackResponder {
         return null;
     }
 
-    private boolean conceptQuestion(String text) {
+    private static boolean conceptQuestion(String text) {
         return containsAny(text, "o que e", "o que sao", "como funciona", "me explica",
                 "significa", "diferenca entre");
     }
