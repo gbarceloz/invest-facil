@@ -12,7 +12,14 @@ public class QuizOption {
 
     private String text;
 
+    private String explanation;
+
     public QuizOption(String text) {
         this.text = text;
+    }
+
+    public QuizOption(String text, String explanation) {
+        this.text = text;
+        this.explanation = explanation;
     }
 }

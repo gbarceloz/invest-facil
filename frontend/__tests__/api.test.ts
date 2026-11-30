@@ -150,4 +150,28 @@ describe("lib/api", () => {
     ).rejects.toMatchObject({ status: 401, code: "INVALID_CREDENTIALS" });
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
+
+  it("sends DELETE with a JSON body for account deletion", async () => {
+    setAccessToken("token");
+    const fetchMock = vi.fn(
+      async (_input: RequestInfo | URL, _init: RequestInit = {}) =>
+        new Response(null, { status: 204 }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await api.deleteWithBody("/api/v1/users/me", {
+      password: "senha-forte",
+      confirmation: "EXCLUIR",
+    });
+
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe("/api/v1/users/me");
+    expect(init.method).toBe("DELETE");
+    expect(init.body).toBe(
+      JSON.stringify({ password: "senha-forte", confirmation: "EXCLUIR" }),
+    );
+    const headers = new Headers(init.headers);
+    expect(headers.get("Content-Type")).toContain("application/json");
+    expect(headers.get("Authorization")).toBe("Bearer token");
+  });
 });

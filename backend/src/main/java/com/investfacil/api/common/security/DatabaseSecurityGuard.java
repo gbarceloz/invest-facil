@@ -4,7 +4,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
-import org.springframework.context.annotation.Profile;
 import org.springframework.core.annotation.Order;
 import org.springframework.core.env.Environment;
 import org.springframework.core.env.Profiles;
@@ -31,9 +30,6 @@ import java.util.Map;
  */
 @Component
 @Order(0)
-// SEC-001-11: não roda no job `migrate`, que conecta com a identidade DDL
-// (investfacil_migrate); este guard valida a identidade de RUNTIME do web.
-@Profile("!migrate")
 public class DatabaseSecurityGuard implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(DatabaseSecurityGuard.class);
@@ -53,7 +49,14 @@ public class DatabaseSecurityGuard implements ApplicationRunner {
             "user_avatars",
             // V14 - push notifications
             "push_devices", "notification_preferences", "push_deliveries",
-            // V16 - transactional outbox de e-mail (SEC-001-19)
+            // V16 - metas financeiras
+            "financial_goals", "financial_goal_entries",
+            // V17 - paper trading
+            "paper_portfolios", "paper_positions", "paper_orders",
+            // V19 - plataforma de aprendizagem
+            "units", "lesson_resources", "lesson_exercises", "user_concept_stats",
+            "practice_completions", "learning_events", "recommendation_dismissals",
+            // V20 - transactional outbox de e-mail (SEC-001-19)
             "email_outbox");
 
     /**
@@ -93,7 +96,11 @@ public class DatabaseSecurityGuard implements ApplicationRunner {
             "onb_profile_select", "onb_profile_insert", "onb_profile_update",
             "onb_profile_migration_all",
             "s24_avatar_select", "s24_avatar_insert", "s24_avatar_update", "s24_avatar_delete",
-            // V16 - transactional outbox de e-mail (s24_migration_all já listada)
+            // V19 - plataforma de aprendizagem
+            "u19_units_select", "u19_resources_select", "u19_exercises_select",
+            "u19_concept_stats_select", "u19_practice_select", "u19_events_select",
+            "u19_dismissals_select", "u19_migrate_all",
+            // V20 - transactional outbox de e-mail
             "s24_email_outbox_service");
 
     private static final Map<String, Integer> EXPECTED_APP_POLICY_COUNTS = Map.ofEntries(
@@ -104,7 +111,7 @@ public class DatabaseSecurityGuard implements ApplicationRunner {
             Map.entry("categories", 3),
             Map.entry("modules", 3),
             Map.entry("lessons", 3),
-            Map.entry("video_assets", 3),
+            Map.entry("video_assets", 5),
             Map.entry("articles", 3),
             Map.entry("lesson_articles", 0),
             Map.entry("user_progress", 2),
@@ -123,7 +130,15 @@ public class DatabaseSecurityGuard implements ApplicationRunner {
             Map.entry("quiz_submissions", 3),
             Map.entry("onboarding_profiles", 3),
             Map.entry("user_avatars", 4),
-            // V16 - transactional outbox de e-mail (excl. s24_migration_all)
+            // V19 - plataforma de aprendizagem
+            Map.entry("units", 5),
+            Map.entry("lesson_resources", 5),
+            Map.entry("lesson_exercises", 5),
+            Map.entry("user_concept_stats", 3),
+            Map.entry("practice_completions", 2),
+            Map.entry("learning_events", 2),
+            Map.entry("recommendation_dismissals", 3),
+            // V20 - transactional outbox de e-mail (excl. s24_migration_all)
             Map.entry("email_outbox", 1));
 
     private final JdbcTemplate jdbc;
@@ -300,10 +315,10 @@ public class DatabaseSecurityGuard implements ApplicationRunner {
                 select count(distinct tablename) from pg_policies
                  where schemaname = 'investfacil'
                    and (policyname like 's24_%' or policyname like 'v8_%'
-                        or policyname like 'onb_%')
+                        or policyname like 'onb_%' or policyname like 'u19_%')
                 """, Integer.class);
         if (tablesWithPolicies == null || tablesWithPolicies != ALL_APP_TABLES.size()) {
-            violations.add("V6/V8/V11 policies missing on one or more application tables");
+            violations.add("V6/V8/V11/V19 policies missing on one or more application tables");
         }
 
         Integer migrationPolicies = jdbc.queryForObject("""
@@ -311,10 +326,11 @@ public class DatabaseSecurityGuard implements ApplicationRunner {
                  where schemaname = 'investfacil'
                    and (policyname = 's24_migration_all'
                         or policyname like 'v8_%_migration_all'
-                        or policyname like 'onb_%_migration_all')
+                        or policyname like 'onb_%_migration_all'
+                        or policyname = 'u19_migrate_all')
                 """, Integer.class);
         if (migrationPolicies == null || migrationPolicies != ALL_APP_TABLES.size()) {
-            violations.add("V6/V8/V11 migration policy missing on one or more application tables");
+            violations.add("migration policy missing on one or more application tables");
         }
 
         Map<String, Integer> actualPolicyCounts = new HashMap<>();
@@ -323,8 +339,9 @@ public class DatabaseSecurityGuard implements ApplicationRunner {
                   from pg_policies
                  where schemaname = 'investfacil'
                    and (policyname like 's24_%' or policyname like 'v8_%'
-                        or policyname like 'onb_%')
+                        or policyname like 'onb_%' or policyname like 'u19_%')
                    and policyname <> 's24_migration_all'
+                   and policyname <> 'u19_migrate_all'
                    and policyname not like 'v8_%_migration_all'
                    and policyname not like 'onb_%_migration_all'
                  group by tablename
@@ -358,8 +375,11 @@ public class DatabaseSecurityGuard implements ApplicationRunner {
                                      'xp_ledger','user_achievements','simulations',
                                      'user_streak_days','user_quiz_lives','quiz_lives_ledger',
                                      'lesson_video_progress','quiz_submissions',
-                                     'onboarding_profiles')
+                                     'onboarding_profiles','user_concept_stats',
+                                     'practice_completions','learning_events',
+                                     'recommendation_dismissals')
                    and policyname not like '%_migration_all'
+                   and policyname <> 'u19_migrate_all'
                    and (coalesce(qual, '') = 'true' or coalesce(with_check, '') = 'true')
                 """, Integer.class);
         if (permissivePrivate == null || permissivePrivate != 0) {
@@ -447,8 +467,7 @@ public class DatabaseSecurityGuard implements ApplicationRunner {
         expectTable(violations, "user_avatars", "INSERT", true);
         expectTable(violations, "user_avatars", "UPDATE", true);
         expectTable(violations, "user_avatars", "DELETE", true);
-
-        // V16 - transactional outbox de e-mail: grants mínimos; sem DELETE
+        // V20 - transactional outbox de e-mail: grants mínimos; sem DELETE
         expectTable(violations, "email_outbox", "SELECT", true);
         expectTable(violations, "email_outbox", "INSERT", true);
         expectTable(violations, "email_outbox", "UPDATE", true);

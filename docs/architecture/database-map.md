@@ -1,9 +1,17 @@
 # DATABASE MAP — INVEST FÁCIL
 
-**Banco:** PostgreSQL 17 · schema `investfacil` · Flyway V1–V7 · Hibernate `ddl-auto=validate`.
+**Banco:** PostgreSQL 17 · schema `investfacil` · Flyway V1–V19 · Hibernate `ddl-auto=validate`.
 **Evidência:** `backend/src/main/resources/db/migration/**`, entidades JPA,
 `FlywaySecurityIntegrationTest`.
 **Observação direta:** schema local/Testcontainers; banco remoto **NOT VERIFIED**.
+
+> **Atualização M13 (30/11/2026):** a migration `V19__learning_platform.sql`
+> adiciona `units`, `lesson_resources`, `lesson_exercises`, `user_concept_stats`,
+> `practice_completions`, `learning_events` e `recommendation_dismissals`, além
+> de metadados editoriais em `lessons` e `concept_key`/`explanation`/`difficulty`
+> em `quiz_questions`. Todas as novas tabelas têm RLS/FORCE e policies `u19_`.
+> Detalhes em `docs/learning/M13_CONTENT_PLATFORM.md` e
+> `docs/learning/M13_LEARNING_ENGINE.md`.
 
 ---
 

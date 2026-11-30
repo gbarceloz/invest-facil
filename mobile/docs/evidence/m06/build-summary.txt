@@ -1,0 +1,35 @@
+M06 — fechamento das pendências (28/11/2026)
+
+RESULTADO
+celular_fisico=BLOCKED (adb devices só emulator-5554; nenhum Android no PnP USB)
+app_links=PASS (assetlinks 200; estado verified; links abriram o app)
+render=PASS (deploy 6e5426c; health UP; OpenAPI 50 paths; mobile/notificações publicados)
+firebase_eas=BLOCKED (sem login/projeto/google-services.json; entrega real não testada)
+supabase_storage=BLOCKED (sem login/service role; sem video_assets)
+conta_teste=PASS parcial (fluxos autenticados; sessões revogadas; conta sem endpoint de exclusão)
+
+APP LINKS
+url=https://invest-facil-beige.vercel.app/.well-known/assetlinks.json
+http=200
+content_type=application/json; charset=utf-8
+package=br.com.investfacil.app
+fingerprint=80:F0:AE:C5:02:20:9B:14:EC:A7:81:82:47:FA:7C:67:08:5F:E1:6C:EA:E5:8C:F9:80:5F:F1:D9:6A:AB:FA:55
+domain_state=verified
+links_testados=/comecar, /app/aprender/aula/o-que-e-dinheiro, /app/aprender/quiz/o-que-e-dinheiro
+
+BACKEND
+commit=6e5426c (main avançou para d942c17, fix de contrato OpenAPI)
+branch=main e feat/mvp-completo
+migration=V14__push_notifications.sql
+tests=85/85 Maven
+novos_testes=MobileAuthFlowIntegrationTest, NotificationFlowIntegrationTest
+producao_openapi=50 paths; mobile=True; notifications=4
+producao_auth_mobile=200 (login/refresh; reuso 401)
+producao_notifications=preferences 200; device 201/204; test 200 enfileirado
+
+BLOQUEIOS HUMANOS
+1. Celular: cabo de dados/porta USB, MTP e autorização RSA.
+2. Firebase/EAS: autenticar, criar/reutilizar projeto, google-services.json, FCM_PROJECT_ID/service account e EAS projectId.
+3. Supabase: autenticar, bucket privado separado, service role no Render e registrar vídeos.
+4. Conta demo: remover via admin/DB se desejado; endpoint público de exclusão não existe.
+5. Vídeo real em uma aula para validar o fluxo completo de quiz.

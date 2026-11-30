@@ -82,7 +82,7 @@ function AprenderContent() {
         actions={
           progress?.nextLesson ? (
             <Link href={`/app/aprender/aula/${progress.nextLesson.slug}`} className="btn-primary text-[11px]">
-              Continuar: {progress.nextLesson.title} <ArrowRight className="h-3.5 w-3.5" />
+              Continuar <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           ) : undefined
         }

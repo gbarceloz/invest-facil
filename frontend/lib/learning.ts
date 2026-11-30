@@ -41,10 +41,13 @@ function module01VideoBaseUrl(): string | null {
  * arquivos locais e para as demais aulas; só a aula refeita ganha sufixo.
  */
 const EXTERNAL_VIDEO_REVISION: Record<string, string> = {
-  "o-que-e-dinheiro": "v11",
-  "por-que-o-dinheiro-tem-valor": "v3",
-  "como-o-dinheiro-surgiu": "v1",
-  "o-que-e-inflacao": "v1",
+  "o-que-e-dinheiro": "v12",
+  "por-que-o-dinheiro-tem-valor": "v4",
+  "como-o-dinheiro-surgiu": "v3",
+  "o-que-e-inflacao": "v6",
+  "por-que-100-hoje-nao-vale-o-mesmo-no-futuro": "v5",
+  "o-que-e-poder-de-compra": "v4",
+  "o-que-sao-juros": "v3",
 };
 
 /**
@@ -143,8 +146,10 @@ export function deriveLessonStates(
 export function canContinueLesson(input: {
   videoWatched?: boolean | null;
   completed?: boolean | null;
+  requiresVideo?: boolean | null;
 }): boolean {
   if (input.completed === true) return true;
+  if (input.requiresVideo === false) return true;
   return input.videoWatched === true;
 }
 
@@ -163,7 +168,7 @@ export function canStartQuiz(status: LessonStatus | null | undefined): boolean {
     return true;
   }
   if (status.completed) return true;
-  if (status.videoWatched === false) return false;
+  if (status.requiresVideo !== false && status.videoWatched === false) return false;
   return status.canStartQuiz !== false;
 }
 

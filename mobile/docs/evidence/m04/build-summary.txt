@@ -1,0 +1,50 @@
+M04 — resumo de build (25/11/2026)
+
+CONFIG
+versionName=0.4.0 versionCode=4 package=br.com.investfacil.app
+compileSdk=37 targetSdk=36 minSdk=24
+ABIs=arm64-v8a,x86_64
+EXPO_PUBLIC_APP_ENV=production
+EXPO_PUBLIC_API_URL=https://invest-facil.onrender.com
+APP_LINK_HOST= (vazio: somente custom scheme no artefato)
+
+ASSINATURA
+keystore=C:\Users\gabri\.investfacil-m04\keys\investfacil-upload.jks
+alias=investfacil-upload RSA 4096 validade 10000 dias
+cert SHA256=80:F0:AE:C5:02:20:9B:14:EC:A7:81:82:47:FA:7C:67:08:5F:E1:6C:EA:E5:8C:F9:80:5F:F1:D9:6A:AB:FA:55
+backup=C:\Users\gabri\.investfacil-m04\backup\
+release sem keystore: BUILD FAILED com mensagem explícita (guard validado)
+
+ARTEFATOS
+arm64 APK: 34427753 bytes
+SHA256 4D6F2EC13719D1DAF525D9453005955746C6CA8213DC1646643822813576EA1F
+universal APK: 58959394 bytes
+SHA256 BACA0E87F3111137037FA2B8D444B22B098F0AE5136C9EE5AD3BD87069D7EB94
+AAB: 41580228 bytes
+SHA256 434609CE38C03197279F813F5FC7290E7D6C0C5094A058479627D5147076A842
+AAB native libs: 26 arm64-v8a + 26 x86_64; bundle 4492696 bytes
+zipalign -P 16: Verification successful
+apksigner: CN=Invest Facil (upload), não debug
+
+TESTES
+mobile typecheck: PASS
+mobile Jest: 29/29 (6 suítes)
+backend Maven: 65/65 (NotificationFlowIntegrationTest, Flyway V1-V8, RLS 21 tabelas/76 policies)
+frontend Vitest: 12/12
+Next assetlinks: 200 application/json com fingerprint de upload
+
+MÍDIA
+Supabase Storage local, bucket privado videos, objeto videos/m04-test.mp4 (60 s, 21.672.427 B)
+API: source=SUPABASE, expiresAt presente
+URL assinada: 200 antes, inválida após TTL; player renovou e retomou em 00:08/01:00
+
+PERFORMANCE (emulador x86_64, release)
+cold start: 1854 ms (primeira instalação), 1265/1181 ms (execuções seguintes)
+PSS idle: 82.374 KB; PSS após render: 121.684 KB; CPU idle 0,0%
+gfxinfo curto: 8 frames, 5 janky (62,5%), p50 85 ms, p90 200 ms (amostra insuficiente)
+
+PENDÊNCIAS
+backend https://invest-facil.onrender.com/actuator/health = 404 na auditoria
+domínio oficial/App Links/assetlinks não publicado
+Firebase/EAS para push real
+smartphone ARM64 físico

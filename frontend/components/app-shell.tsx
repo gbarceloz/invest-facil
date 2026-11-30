@@ -5,14 +5,17 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   Bitcoin,
+  Briefcase,
   Calculator,
   ChevronRight,
   Flame,
   Home,
+  Landmark,
   Library,
   LineChart,
   LogOut,
   Search,
+  Target,
   Ticket,
   Trophy,
   User as UserIcon,
@@ -37,11 +40,14 @@ const NAV = [
     icon: LineChart,
   },
   { href: "/app/bitcoin", label: "Cripto", shortLabel: "Cripto", icon: Bitcoin },
+  { href: "/app/metas", label: "Metas financeiras", shortLabel: "Metas", icon: Target },
   { href: "/app/progresso", label: "Meu progresso", shortLabel: "Progresso", icon: Trophy },
 ];
 
 const SECONDARY = [
   { href: "/app/biblioteca", label: "Biblioteca", icon: Library },
+  { href: "/app/renda-fixa", label: "Renda fixa", icon: Landmark },
+  { href: "/app/paper", label: "Paper trading", icon: Briefcase },
   { href: "/app/simulador", label: "Simulador", icon: Calculator },
   { href: "/app/perfil", label: "Perfil", icon: UserIcon },
 ];

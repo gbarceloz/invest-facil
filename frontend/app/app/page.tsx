@@ -29,7 +29,7 @@ import { api } from "@/lib/api";
 import { cn, compactUsd, dateLong, dayCount, money, relativeTime, signedPercent, usd } from "@/lib/format";
 import { moneyCents } from "@/lib/onboarding";
 import { resolveFichas, resolveFichasMax, resolveStreak } from "@/lib/learning";
-import type { BitcoinMarketResponse } from "@/lib/types";
+import type { BitcoinMarketResponse, GoalSummary, LearningDashboard } from "@/lib/types";
 import { Fina } from "@/components/onboarding/fina";
 import { FinancialHealthPanel } from "@/components/onboarding/health-result";
 import { ProgressBar } from "@/components/progress";
@@ -53,6 +53,8 @@ export default function DashboardPage() {
   const { gamification, progress, onboarding, onboardingError, loading, reload } = useAppData();
   const [market, setMarket] = useState<BitcoinMarketResponse | null>(null);
   const [marketLoading, setMarketLoading] = useState(true);
+  const [goals, setGoals] = useState<GoalSummary | null>(null);
+  const [learning, setLearning] = useState<LearningDashboard | null>(null);
   const [today, setToday] = useState("");
   const [reveal, setReveal] = useState(false);
   const [financialDialogOpen, setFinancialDialogOpen] = useState(false);
@@ -69,6 +71,33 @@ export default function DashboardPage() {
     }
   }, []);
 
+  const loadLearning = useCallback(async () => {
+    try {
+      setLearning(await api.get<LearningDashboard>("/api/v1/learning/dashboard"));
+    } catch {
+      setLearning(null);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (user) void loadLearning();
+  }, [user, loadLearning, progress?.completedLessons]);
+
+  const snoozeRecommendation = useCallback(
+    async (key: string) => {
+      try {
+        const encodedKey = encodeURIComponent(key);
+        await api.post(`/api/v1/learning/recommendations/${encodedKey}/snooze`, {
+          days: 7,
+        });
+        await loadLearning();
+      } catch {
+        // A recomendação continua visível se o adiamento falhar.
+      }
+    },
+    [loadLearning],
+  );
+
   useEffect(() => {
     setToday(dateLong());
     setReveal(new URLSearchParams(window.location.search).get("revelar") === "1");
@@ -78,6 +107,12 @@ export default function DashboardPage() {
       }
     }, 2200);
     return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    void api.get<GoalSummary>("/api/v1/goals/summary")
+      .then(setGoals)
+      .catch(() => setGoals(null));
   }, []);
 
   useEffect(() => {
@@ -406,6 +441,23 @@ export default function DashboardPage() {
               poupança e despesas essenciais — e só considera o que você respondeu.
             </div>
           )}
+
+          {goals && goals.total > 0 ? (
+            <div className="mt-5 border-t border-white/[0.07] pt-4">
+              <div className="flex items-center justify-between gap-3">
+                <p className="flex items-center gap-1.5 text-[11px] font-semibold text-neutral-100">
+                  <Target className="h-3.5 w-3.5 text-accent" /> Metas financeiras
+                </p>
+                <Link href="/app/metas" className="text-[10px] font-medium text-accent hover:underline">
+                  Ver metas
+                </Link>
+              </div>
+              <p className="mt-1 text-[10px] text-neutral-500">
+                {money(goals.currentAmount)} de {money(goals.targetAmount)} · {goals.completed} concluídas
+              </p>
+              <ProgressBar value={goals.progressPercent} className="mt-2" />
+            </div>
+          ) : null}
         </section>
 
         <section
@@ -572,6 +624,114 @@ export default function DashboardPage() {
           )}
         </section>
       </div>
+
+      {learning && (
+        <section
+          data-reveal-auto="up"
+          className="dashboard-card rounded-xl border border-white/[0.08] bg-[#111111] p-5 sm:p-6"
+          style={revealStyle(315)}
+        >
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 className="text-[13px] font-semibold text-neutral-100">Aprendizagem</h2>
+              <p className="mt-1 text-[10px] text-neutral-500">
+                {learning.track.completedLessons} de {learning.track.totalLessons} aulas ·{" "}
+                {learning.mastery.mastered} conceitos dominados · {learning.mastery.needsReview} para revisar
+              </p>
+            </div>
+            <Link href="/app/progresso" className="text-[10px] font-medium text-accent hover:underline">
+              Ver histórico
+            </Link>
+          </div>
+
+          <div className="mt-4 rounded-lg border border-accent/20 bg-accent/[0.04] p-4">
+            <p className="text-[9px] font-semibold uppercase tracking-[0.14em] text-accent">
+              {learning.nextActivity.type === "REVIEW"
+                ? "Revisão recomendada"
+                : learning.nextActivity.type === "PRACTICE"
+                  ? "Prática recomendada"
+                  : "Próxima atividade"}
+            </p>
+            <p className="mt-1.5 text-[14px] font-medium text-neutral-100">
+              {learning.nextActivity.title}
+            </p>
+            <p className="mt-1 text-[11px] leading-5 text-neutral-400">
+              {learning.nextActivity.reason}
+            </p>
+            <Link href={learning.nextActivity.href} className="btn-primary mt-3 text-[10px]">
+              Continuar <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+
+          {(learning.reviews.length > 0 || learning.concepts.length > 0) && (
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-3">
+                <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-neutral-500">
+                  Precisa de reforço
+                </p>
+                {learning.reviews.length > 0 ? (
+                  <ul className="mt-2 space-y-2">
+                    {learning.reviews.slice(0, 3).map((review) => (
+                      <li key={review.key} className="text-[10px]">
+                        <div className="flex items-start justify-between gap-2">
+                          <Link
+                            href={`/app/aprender/aula/${review.lessonSlug}`}
+                            className="font-medium text-neutral-200 hover:text-accent"
+                          >
+                            {review.label}
+                          </Link>
+                          <button
+                            type="button"
+                            onClick={() => void snoozeRecommendation(review.key)}
+                            className="shrink-0 text-[9px] text-neutral-500 hover:text-accent"
+                          >
+                            adiar 7d
+                          </button>
+                        </div>
+                        <p className="mt-0.5 text-neutral-500">
+                          domínio {review.masteryPercent}% · {review.reason}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="mt-2 text-[10px] text-neutral-500">
+                    Nenhum conceito com baixo domínio agora.
+                  </p>
+                )}
+              </div>
+
+              <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-3">
+                <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-neutral-500">
+                  Conceitos
+                </p>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {learning.concepts.slice(0, 6).map((concept) => (
+                    <span
+                      key={concept.conceptKey}
+                      className={cn(
+                        "rounded border px-1.5 py-0.5 text-[9px]",
+                        concept.status === "MASTERED"
+                          ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-300"
+                          : concept.status === "NEEDS_REVIEW"
+                            ? "border-amber-500/25 bg-amber-500/10 text-amber-200"
+                            : "border-white/10 bg-white/[0.03] text-neutral-400",
+                      )}
+                    >
+                      {concept.label} · {concept.masteryPercent}%
+                    </span>
+                  ))}
+                  {learning.concepts.length === 0 && (
+                    <span className="text-[10px] text-neutral-500">
+                      Faça um quiz para começar a medir domínio.
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+        </section>
+      )}
 
       <div className="grid gap-5 lg:grid-cols-[1.08fr_0.92fr]">
         <section

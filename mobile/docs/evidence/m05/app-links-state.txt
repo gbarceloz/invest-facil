@@ -1,0 +1,5 @@
+﻿  br.com.investfacil.app:
+    ID: d39b6850-9e62-4760-b7c0-4fcc31f07f3a
+    Signatures: [80:F0:AE:C5:02:20:9B:14:EC:A7:81:82:47:FA:7C:67:08:5F:E1:6C:EA:E5:8C:F9:80:5F:F1:D9:6A:AB:FA:55]
+    Domain verification state:
+      invest-facil-beige.vercel.app: verified

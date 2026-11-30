@@ -46,3 +46,11 @@ app:
     enabled: false
   push:
     enabled: false
+
+management:
+  endpoint:
+    health:
+      group:
+        readiness:
+          include: readinessState
+

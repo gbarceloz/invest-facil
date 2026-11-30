@@ -107,6 +107,7 @@ describe("gate do CONTINUAR e do quiz", () => {
     expect(canContinueLesson({ videoWatched: false, completed: false })).toBe(false);
     expect(canContinueLesson({ videoWatched: true, completed: false })).toBe(true);
     expect(canContinueLesson({ videoWatched: false, completed: true })).toBe(true);
+    expect(canContinueLesson({ videoWatched: false, completed: false, requiresVideo: false })).toBe(true);
   });
 
   it("quiz libera com vídeo assistido e fichas", () => {
@@ -117,6 +118,11 @@ describe("gate do CONTINUAR e do quiz", () => {
   it("quiz bloqueia sem vídeo ou sem fichas", () => {
     expect(canStartQuiz(status({ videoWatched: false, fichas: 3 }))).toBe(false);
     expect(canStartQuiz(status({ videoWatched: true, fichas: 0, canStartQuiz: false }))).toBe(false);
+    expect(
+      canStartQuiz(
+        status({ videoWatched: false, fichas: 3, requiresVideo: false, contentType: "TEXT" }),
+      ),
+    ).toBe(true);
   });
 
   it("aula concluída com 0 fichas não abre nova tentativa de quiz", () => {
@@ -175,77 +181,105 @@ describe("vídeos do Módulo 01 (local e externo)", () => {
       "NEXT_PUBLIC_VIDEO_BASE_URL",
       "https://projeto.supabase.co/storage/v1/object/public/lessons/module-01/",
     );
-    expect(module01VideoAssets("o-que-e-poder-de-compra")).toEqual({
-      mp4: "https://projeto.supabase.co/storage/v1/object/public/lessons/module-01/o-que-e-poder-de-compra.mp4",
+    expect(module01VideoAssets("o-que-sao-juros")).toEqual({
+      mp4: "https://projeto.supabase.co/storage/v1/object/public/lessons/module-01/o-que-sao-juros-v3.mp4",
       poster:
-        "https://projeto.supabase.co/storage/v1/object/public/lessons/module-01/o-que-e-poder-de-compra.jpg",
+        "https://projeto.supabase.co/storage/v1/object/public/lessons/module-01/o-que-sao-juros-v3.jpg",
       captions:
-        "https://projeto.supabase.co/storage/v1/object/public/lessons/module-01/o-que-e-poder-de-compra.vtt",
+        "https://projeto.supabase.co/storage/v1/object/public/lessons/module-01/o-que-sao-juros-v3.vtt",
     });
   });
 
-  it("usa a revisão v11 da aula 01 somente no storage externo", () => {
+  it("usa a revisão v12 da aula 01 somente no storage externo", () => {
     vi.stubEnv(
       "NEXT_PUBLIC_VIDEO_BASE_URL",
       "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01",
     );
     expect(module01VideoAssets("o-que-e-dinheiro")).toEqual({
-      mp4: "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/o-que-e-dinheiro-v11.mp4",
+      mp4: "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/o-que-e-dinheiro-v12.mp4",
       poster:
-        "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/o-que-e-dinheiro-v11.jpg",
+        "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/o-que-e-dinheiro-v12.jpg",
       captions:
-        "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/o-que-e-dinheiro-v11.vtt",
+        "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/o-que-e-dinheiro-v12.vtt",
     });
   });
 
-  it("usa a revisão v3 da aula 02 somente no storage externo", () => {
+  it("usa a revisão v4 da aula 02 somente no storage externo", () => {
     vi.stubEnv(
       "NEXT_PUBLIC_VIDEO_BASE_URL",
       "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01",
     );
     expect(module01VideoAssets("por-que-o-dinheiro-tem-valor")).toEqual({
-      mp4: "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/por-que-o-dinheiro-tem-valor-v3.mp4",
+      mp4: "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/por-que-o-dinheiro-tem-valor-v4.mp4",
       poster:
-        "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/por-que-o-dinheiro-tem-valor-v3.jpg",
+        "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/por-que-o-dinheiro-tem-valor-v4.jpg",
       captions:
-        "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/por-que-o-dinheiro-tem-valor-v3.vtt",
+        "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/por-que-o-dinheiro-tem-valor-v4.vtt",
     });
   });
 
-  it("usa a revisão v1 da aula 03 somente no storage externo", () => {
+  it("usa a revisão v3 da aula 03 somente no storage externo", () => {
     vi.stubEnv(
       "NEXT_PUBLIC_VIDEO_BASE_URL",
       "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01",
     );
     expect(module01VideoAssets("como-o-dinheiro-surgiu")).toEqual({
-      mp4: "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/como-o-dinheiro-surgiu-v1.mp4",
+      mp4: "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/como-o-dinheiro-surgiu-v3.mp4",
       poster:
-        "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/como-o-dinheiro-surgiu-v1.jpg",
+        "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/como-o-dinheiro-surgiu-v3.jpg",
       captions:
-        "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/como-o-dinheiro-surgiu-v1.vtt",
+        "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/como-o-dinheiro-surgiu-v3.vtt",
     });
   });
 
-  it("usa a revisão v1 da aula 04 somente no storage externo", () => {
+  it("usa a revisão v5 da aula 04 somente no storage externo", () => {
     vi.stubEnv(
       "NEXT_PUBLIC_VIDEO_BASE_URL",
       "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01",
     );
     expect(module01VideoAssets("o-que-e-inflacao")).toEqual({
-      mp4: "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/o-que-e-inflacao-v1.mp4",
+      mp4: "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/o-que-e-inflacao-v6.mp4",
       poster:
-        "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/o-que-e-inflacao-v1.jpg",
+        "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/o-que-e-inflacao-v6.jpg",
       captions:
-        "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/o-que-e-inflacao-v1.vtt",
+        "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/o-que-e-inflacao-v6.vtt",
+    });
+  });
+
+  it("usa a revisão v3 da aula 05 somente no storage externo", () => {
+    vi.stubEnv(
+      "NEXT_PUBLIC_VIDEO_BASE_URL",
+      "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01",
+    );
+    expect(module01VideoAssets("por-que-100-hoje-nao-vale-o-mesmo-no-futuro")).toEqual({
+      mp4: "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/por-que-100-hoje-nao-vale-o-mesmo-no-futuro-v5.mp4",
+      poster:
+        "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/por-que-100-hoje-nao-vale-o-mesmo-no-futuro-v5.jpg",
+      captions:
+        "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/por-que-100-hoje-nao-vale-o-mesmo-no-futuro-v5.vtt",
+    });
+  });
+
+  it("usa a revisão v3 da aula 06 somente no storage externo", () => {
+    vi.stubEnv(
+      "NEXT_PUBLIC_VIDEO_BASE_URL",
+      "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01",
+    );
+    expect(module01VideoAssets("o-que-e-poder-de-compra")).toEqual({
+      mp4: "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/o-que-e-poder-de-compra-v4.mp4",
+      poster:
+        "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/o-que-e-poder-de-compra-v4.jpg",
+      captions:
+        "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/o-que-e-poder-de-compra-v4.vtt",
     });
   });
 
   it("aceita base externa sem barra final e com espaços", () => {
     vi.stubEnv("NEXT_PUBLIC_VIDEO_BASE_URL", "  https://cdn.exemplo.com/module-01  ");
     expect(module01VideoAssets("o-que-sao-juros")).toEqual({
-      mp4: "https://cdn.exemplo.com/module-01/o-que-sao-juros.mp4",
-      poster: "https://cdn.exemplo.com/module-01/o-que-sao-juros.jpg",
-      captions: "https://cdn.exemplo.com/module-01/o-que-sao-juros.vtt",
+      mp4: "https://cdn.exemplo.com/module-01/o-que-sao-juros-v3.mp4",
+      poster: "https://cdn.exemplo.com/module-01/o-que-sao-juros-v3.jpg",
+      captions: "https://cdn.exemplo.com/module-01/o-que-sao-juros-v3.vtt",
     });
   });
 

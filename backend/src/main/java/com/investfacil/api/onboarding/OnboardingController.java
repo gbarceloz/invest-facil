@@ -43,4 +43,11 @@ public class OnboardingController {
                                           @Valid @RequestBody CompleteRequest request) {
         return onboarding.complete(principal.id(), request);
     }
+
+    @PostMapping("/start")
+    public org.springframework.http.ResponseEntity<Void> start(
+            @AuthenticationPrincipal CurrentUser principal) {
+        onboarding.start(principal.id());
+        return org.springframework.http.ResponseEntity.noContent().build();
+    }
 }

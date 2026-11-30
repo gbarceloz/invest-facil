@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  * <p>Reproduz o que o perfil {@code migrate} + {@link MigrationApplication} +
  * {@link MigrationRunner} fazem: Flyway conectado com a identidade de migration
- * ({@code SPRING_FLYWAY_*}), aplica V1–V16 em banco limpo, valida o histórico,
+ * ({@code SPRING_FLYWAY_*}), aplica V1–V20 em banco limpo, valida o histórico,
  * e o job retorna código 0. Reexecução é idempotente (nada pendente).
  *
  * <p>Requer Docker. Sem Docker, o teste é pulado e a omissão é registrada
@@ -29,13 +29,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @Testcontainers(disabledWithoutDocker = true)
 class MigrationJobTestcontainersTest {
 
-    private static final int TOTAL_MIGRATIONS = 16;
+    private static final int TOTAL_MIGRATIONS = 20;
 
     @Container
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:17-alpine");
 
     @Test
-    void migrateJobAplicaV1aV16EEncerraZero() throws Exception {
+    void migrateJobAplicaV1aV20EEncerraZero() throws Exception {
         Flyway flyway = Flyway.configure()
                 // credencial de MIGRATION, separada da identidade de runtime do web
                 .dataSource(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword())
@@ -57,7 +57,7 @@ class MigrationJobTestcontainersTest {
                     "SELECT count(*) FROM investfacil.flyway_schema_history "
                             + "WHERE success = true AND type = 'SQL'");
             ok.next();
-            assertEquals(TOTAL_MIGRATIONS, ok.getInt(1), "V1–V16 devem ser aplicadas");
+            assertEquals(TOTAL_MIGRATIONS, ok.getInt(1), "V1–V20 devem ser aplicadas");
 
             ResultSet failed = st.executeQuery(
                     "SELECT count(*) FROM investfacil.flyway_schema_history WHERE success = false");
@@ -68,7 +68,7 @@ class MigrationJobTestcontainersTest {
                     "SELECT max(CAST(version AS integer)) FROM investfacil.flyway_schema_history "
                             + "WHERE success = true AND type = 'SQL'");
             version.next();
-            assertEquals(TOTAL_MIGRATIONS, version.getInt(1), "versão atual deve ser 16");
+            assertEquals(TOTAL_MIGRATIONS, version.getInt(1), "versão atual deve ser 20");
 
             // schema da aplicação foi criado pelo Flyway
             ResultSet schema = st.executeQuery(

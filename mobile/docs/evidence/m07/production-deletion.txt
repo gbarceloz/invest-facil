@@ -1,0 +1,10 @@
+﻿M07 production account deletion (28/11/2026)
+endpoint=DELETE /api/v1/users/me
+login=200
+delete=204
+relogin_original_email=401
+old_access_token=401
+account_email=deleted+<uuid>@anon.invalid
+name=Conta removida
+sessions=revoked
+onboarding_financial_data=scrubbed

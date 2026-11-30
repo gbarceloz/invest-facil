@@ -103,7 +103,7 @@ public class AppProperties {
         private long connectTimeoutMs = 2000L;
         /** Timeout de leitura da resposta do provedor de e-mail, em ms (SEC-001-19; default 5s). */
         private long readTimeoutMs = 5000L;
-        /** Transactional outbox persistente de e-mail (SEC-001-19 / V16). */
+        /** Transactional outbox persistente de e-mail (SEC-001-19 / V20). */
         private Outbox outbox = new Outbox();
     }
 
@@ -147,6 +147,8 @@ public class AppProperties {
         private String demoUrl = "";
         /** Limite alinhado ao plano gratuito do Supabase Storage (50 MB). */
         private long maxUploadBytes = 52_428_800L;
+        /** Registra o catálogo público do Módulo 01 em video_assets. */
+        private boolean publicCatalogEnabled = true;
     }
 
     @Getter

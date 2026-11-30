@@ -16,7 +16,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * Linha da transactional outbox persistente de e-mail (SEC-001-19, V16).
+ * Linha da transactional outbox persistente de e-mail (SEC-001-19, V20).
  *
  * <p>NÃO armazena token cru nem PII além da referência ao {@code email_tokens}
  * (o worker regenera o link no momento do envio). {@code lastError} é

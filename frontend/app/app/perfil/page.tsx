@@ -237,9 +237,16 @@ export default function ProfilePage() {
         title="Perfil"
         description="Gerencie seus dados, segurança e sessões. Nenhuma informação financeira real é armazenada."
         actions={
-          <button type="button" onClick={handleLogout} className="btn-secondary text-xs">
-            <LogOut className="h-4 w-4" /> Sair
-          </button>
+          <div className="flex flex-wrap gap-2">
+            {user?.role === "ADMIN" && (
+              <Link href="/app/admin/conteudo" className="btn-secondary text-xs">
+                <ShieldCheck className="h-4 w-4" /> Conteúdo
+              </Link>
+            )}
+            <button type="button" onClick={handleLogout} className="btn-secondary text-xs">
+              <LogOut className="h-4 w-4" /> Sair
+            </button>
+          </div>
         }
       />
 

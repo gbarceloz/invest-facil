@@ -116,6 +116,7 @@ class RlsIsolationIntegrationTest {
         registry.add("app.auth.cookie-secure", () -> "false");
         registry.add("app.rate-limit.enabled", () -> "false");
         registry.add("app.seed.content", () -> "true");
+        registry.add("app.videos.public-catalog-enabled", () -> "false");
         registry.add("app.demo.enabled", () -> "true");
         registry.add("app.demo.email", () -> "demo-s24@example.com");
         registry.add("app.demo.password", () -> "Demo@1234");
@@ -190,9 +191,9 @@ class RlsIsolationIntegrationTest {
     void seedContentAndAnonymousAccessRemainAvailable() throws Exception {
         // Sem contexto, conteúdo global é legível e dados privados são negados.
         assertEquals(8, count("select count(*) from investfacil.categories"));
-        assertEquals(13, count("select count(*) from investfacil.modules"));
-        assertEquals(39, count("select count(*) from investfacil.lessons"));
-        assertEquals(86, count("select count(*) from investfacil.quiz_questions"));
+        assertEquals(14, count("select count(*) from investfacil.modules"));
+        assertEquals(48, count("select count(*) from investfacil.lessons"));
+        assertEquals(113, count("select count(*) from investfacil.quiz_questions"));
         assertEquals(6, count("select count(*) from investfacil.articles"));
         assertEquals(7, count("select count(*) from investfacil.achievements"));
 
@@ -304,7 +305,6 @@ class RlsIsolationIntegrationTest {
         assertNotNull(json(refreshed).get("refreshToken").asText());
 
         // Falha de login sem usuário grava auth_event com user_id NULL.
-        // SEC-001-01: e-mail inexistente => 401 genérico (sem enumeração), não 404/423.
         mvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"unknown-" + UUID.randomUUID()
@@ -753,11 +753,11 @@ class RlsIsolationIntegrationTest {
         assertEquals(0, adminJdbc.queryForObject(
                 "select count(*) from pg_tables where schemaname = 'investfacil'"
                         + " and tableowner = 'investfacil_runtime'", Integer.class));
-        assertEquals(29, adminJdbc.queryForObject(
+        assertEquals(41, adminJdbc.queryForObject(
                 "select count(*) from pg_tables where schemaname = 'investfacil'"
                         + " and tableowner = 'investfacil_migrate'"
                         + " and tablename <> 'flyway_schema_history'", Integer.class));
-        assertEquals(29, adminJdbc.queryForObject(
+        assertEquals(41, adminJdbc.queryForObject(
                 "select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace"
                         + " where n.nspname = 'investfacil' and c.relkind = 'r'"
                         + " and c.relrowsecurity and c.relforcerowsecurity"
@@ -847,7 +847,7 @@ class RlsIsolationIntegrationTest {
                         + " where oid = to_regprocedure("
                         + " 'investfacil.apply_table_security()')::regprocedure",
                 Integer.class), "função legada deve ter sido removida");
-        assertEquals(16, adminJdbc.queryForObject(
+        assertEquals(20, adminJdbc.queryForObject(
                 "select count(*) from investfacil.flyway_schema_history"
                         + " where success = true and type = 'SQL'", Integer.class));
     }
@@ -864,7 +864,7 @@ class RlsIsolationIntegrationTest {
         assertEquals(0, adminJdbc.queryForObject(
                 "select count(*) from pg_policies where schemaname = 'investfacil'"
                         + " and policyname = 'app_rw'", Integer.class));
-        assertEquals(83, adminJdbc.queryForObject(
+        assertEquals(95, adminJdbc.queryForObject(
                 "select count(*) from pg_policies where schemaname = 'investfacil'"
                         + " and policyname like 's24_%'", Integer.class));
         assertEquals(18, adminJdbc.queryForObject(
@@ -873,7 +873,7 @@ class RlsIsolationIntegrationTest {
         assertEquals(4, adminJdbc.queryForObject(
                 "select count(*) from pg_policies where schemaname = 'investfacil'"
                         + " and policyname like 'onb_%'", Integer.class));
-        assertEquals(29, adminJdbc.queryForObject(
+        assertEquals(41, adminJdbc.queryForObject(
                 "select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace"
                         + " where n.nspname = 'investfacil' and c.relkind = 'r'"
                         + " and c.relrowsecurity and c.relforcerowsecurity"

@@ -4,6 +4,10 @@
 # ============================================================================
 
 spring:
+  cache:
+    # Cache de conteudo: simple por padrao para nao depender de Redis;
+    # use CACHE_TYPE=redis somente com Redis provisionado e serializacao validada.
+    type: ${CACHE_TYPE:simple}
   application:
     name: investfacil-api
 
@@ -78,12 +82,15 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,metrics
   endpoint:
     health:
       probes:
         enabled: true
       show-details: never
+      group:
+        readiness:
+          include: readinessState,db
   health:
     # SEC-001-07: app funciona sem Redis (fallback in-memory); não derrubar
     # readiness por indisponibilidade do store de rate limit.
@@ -136,7 +143,7 @@ app:
     # SEC-001-19 — timeouts do provedor (ms); sem timeout = pool esgotável.
     connect-timeout-ms: ${MAIL_CONNECT_TIMEOUT_MS:2000}
     read-timeout-ms: ${MAIL_READ_TIMEOUT_MS:5000}
-    # SEC-001-19 — transactional outbox persistente (V16). NÃO aplicar V16 em
+    # SEC-001-19 — transactional outbox persistente (V20). NÃO aplicar V20 em
     # produção sem autorização. MAIL_ENABLED=false => nada é enfileirado.
     outbox:
       enabled: ${MAIL_OUTBOX_ENABLED:true}
@@ -160,6 +167,7 @@ app:
   videos:
     demo-url: ${VIDEO_DEMO_URL:}
     max-upload-bytes: ${VIDEO_MAX_UPLOAD_BYTES:52428800}
+    public-catalog-enabled: ${VIDEO_PUBLIC_CATALOG_ENABLED:true}
 
   demo:
     enabled: ${APP_DEMO_ENABLED:false}

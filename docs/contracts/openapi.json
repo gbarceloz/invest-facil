@@ -189,6 +189,34 @@
         }
       }
     },
+    "/api/v1/simulator/fixed-income/calculate" : {
+      "post" : {
+        "tags" : [ "simulator-controller" ],
+        "operationId" : "calculateFixedIncome",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FixedIncomeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FixedIncomeResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/simulator/calculate" : {
       "post" : {
         "tags" : [ "simulator-controller" ],
@@ -375,6 +403,128 @@
         }
       }
     },
+    "/api/v1/paper/portfolios" : {
+      "get" : {
+        "tags" : [ "paper-trading-controller" ],
+        "operationId" : "list_1",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/PortfolioView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "paper-trading-controller" ],
+        "operationId" : "create",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreatePortfolioRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PortfolioView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/paper/portfolios/{id}/reset" : {
+      "post" : {
+        "tags" : [ "paper-trading-controller" ],
+        "operationId" : "reset",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PortfolioView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/paper/portfolios/{id}/orders" : {
+      "post" : {
+        "tags" : [ "paper-trading-controller" ],
+        "operationId" : "trade",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TradeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PortfolioView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/onboarding/start" : {
+      "post" : {
+        "tags" : [ "onboarding-controller" ],
+        "operationId" : "start",
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
+      }
+    },
     "/api/v1/onboarding/estimate" : {
       "post" : {
         "tags" : [ "onboarding-controller" ],
@@ -442,6 +592,268 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/DeviceView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/learning/recommendations/{key}/snooze" : {
+      "post" : {
+        "tags" : [ "learning-controller" ],
+        "operationId" : "snooze",
+        "parameters" : [ {
+          "name" : "key",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SnoozeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/learning/lessons/{lessonId}/exercises/{slug}/complete" : {
+      "post" : {
+        "tags" : [ "learning-controller" ],
+        "operationId" : "completePractice",
+        "parameters" : [ {
+          "name" : "lessonId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "slug",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PracticeCompleteRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PracticeCompleteResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/learning/events" : {
+      "post" : {
+        "tags" : [ "learning-controller" ],
+        "operationId" : "event",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LearningEventRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/labs/reserve/evaluate" : {
+      "post" : {
+        "tags" : [ "lab-controller" ],
+        "operationId" : "reserve",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReserveRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReserveResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/labs/budget/evaluate" : {
+      "post" : {
+        "tags" : [ "lab-controller" ],
+        "operationId" : "budget",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BudgetRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BudgetResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/goals" : {
+      "get" : {
+        "tags" : [ "goal-controller" ],
+        "operationId" : "list_2",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/GoalView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "goal-controller" ],
+        "operationId" : "create_1",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateGoalRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GoalView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/goals/{id}/entries" : {
+      "get" : {
+        "tags" : [ "goal-controller" ],
+        "operationId" : "entries",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/GoalEntryView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "goal-controller" ],
+        "operationId" : "addEntry",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EntryRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GoalView"
                 }
               }
             }
@@ -994,6 +1406,123 @@
         }
       }
     },
+    "/api/v1/goals/{id}" : {
+      "get" : {
+        "tags" : [ "goal-controller" ],
+        "operationId" : "get",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GoalDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "goal-controller" ],
+        "operationId" : "delete_1",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
+      },
+      "patch" : {
+        "tags" : [ "goal-controller" ],
+        "operationId" : "update_1",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateGoalRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GoalView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/content/lessons/{id}" : {
+      "patch" : {
+        "tags" : [ "content-admin-controller" ],
+        "operationId" : "update_2",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateLessonRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminLessonView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/users/{userId}/avatar" : {
       "get" : {
         "tags" : [ "user-avatar-controller" ],
@@ -1040,6 +1569,33 @@
         }
       }
     },
+    "/api/v1/paper/portfolios/{id}" : {
+      "get" : {
+        "tags" : [ "paper-trading-controller" ],
+        "operationId" : "get_1",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PortfolioView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/market/assets" : {
       "get" : {
         "tags" : [ "market-controller" ],
@@ -1051,6 +1607,42 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/MarketResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/learning/dashboard" : {
+      "get" : {
+        "tags" : [ "learning-controller" ],
+        "operationId" : "dashboard",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LearningDashboard"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/goals/summary" : {
+      "get" : {
+        "tags" : [ "goal-controller" ],
+        "operationId" : "summary_1",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GoalSummary"
                 }
               }
             }
@@ -1082,7 +1674,7 @@
     "/api/v1/gamification/summary" : {
       "get" : {
         "tags" : [ "gamification-controller" ],
-        "operationId" : "summary_1",
+        "operationId" : "summary_2",
         "responses" : {
           "200" : {
             "description" : "OK",
@@ -1361,7 +1953,7 @@
     "/api/v1/admin/videos" : {
       "get" : {
         "tags" : [ "video-controller" ],
-        "operationId" : "list_1",
+        "operationId" : "list_3",
         "responses" : {
           "200" : {
             "description" : "OK",
@@ -1379,10 +1971,49 @@
         }
       }
     },
+    "/api/v1/admin/content/lessons" : {
+      "get" : {
+        "tags" : [ "content-admin-controller" ],
+        "operationId" : "lessons",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/AdminLessonView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/analytics/overview" : {
+      "get" : {
+        "tags" : [ "analytics-controller" ],
+        "operationId" : "overview",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminAnalyticsView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/simulator/scenarios/{id}" : {
       "delete" : {
         "tags" : [ "simulator-controller" ],
-        "operationId" : "delete_1",
+        "operationId" : "delete_2",
         "parameters" : [ {
           "name" : "id",
           "in" : "path",
@@ -1851,6 +2482,190 @@
           }
         }
       },
+      "FixedIncomeRequest" : {
+        "type" : "object",
+        "properties" : {
+          "product" : {
+            "type" : "string",
+            "enum" : [ "CDI", "SELIC", "SAVINGS", "CDB", "TREASURY_SELIC", "PREFIXED" ]
+          },
+          "initialAmount" : {
+            "type" : "number",
+            "minimum" : 0
+          },
+          "monthlyContribution" : {
+            "type" : "number",
+            "minimum" : 0
+          },
+          "months" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 600,
+            "minimum" : 1
+          },
+          "annualRatePercent" : {
+            "type" : "number",
+            "maximum" : 100,
+            "minimum" : -50
+          },
+          "percentOfRate" : {
+            "type" : "number",
+            "maximum" : 300,
+            "minimum" : 0
+          },
+          "inflationPercent" : {
+            "type" : "number",
+            "maximum" : 100,
+            "minimum" : 0
+          },
+          "costsAmount" : {
+            "type" : "number",
+            "minimum" : 0
+          },
+          "startDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "endDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "trPercent" : {
+            "type" : "number",
+            "maximum" : 100,
+            "minimum" : 0
+          }
+        },
+        "required" : [ "annualRatePercent", "initialAmount", "monthlyContribution", "product" ]
+      },
+      "FixedIncomePoint" : {
+        "type" : "object",
+        "properties" : {
+          "month" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "invested" : {
+            "type" : "number"
+          },
+          "grossBalance" : {
+            "type" : "number"
+          },
+          "netBalance" : {
+            "type" : "number"
+          }
+        }
+      },
+      "FixedIncomeResult" : {
+        "type" : "object",
+        "properties" : {
+          "product" : {
+            "type" : "string",
+            "enum" : [ "CDI", "SELIC", "SAVINGS", "CDB", "TREASURY_SELIC", "PREFIXED" ]
+          },
+          "effectiveAnnualRate" : {
+            "type" : "number"
+          },
+          "monthlyRate" : {
+            "type" : "number"
+          },
+          "investedAmount" : {
+            "type" : "number"
+          },
+          "grossAmount" : {
+            "type" : "number"
+          },
+          "grossYield" : {
+            "type" : "number"
+          },
+          "taxRatePercent" : {
+            "type" : "number"
+          },
+          "taxAmount" : {
+            "type" : "number"
+          },
+          "costsAmount" : {
+            "type" : "number"
+          },
+          "netAmount" : {
+            "type" : "number"
+          },
+          "netYield" : {
+            "type" : "number"
+          },
+          "realNetAmount" : {
+            "type" : "number"
+          },
+          "series" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FixedIncomePoint"
+            }
+          },
+          "assumptions" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "rateSource" : {
+            "type" : "string"
+          },
+          "disclaimer" : {
+            "type" : "string"
+          },
+          "termDays" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "dayCountConvention" : {
+            "type" : "string"
+          },
+          "iofAmount" : {
+            "type" : "number"
+          },
+          "iofRatePercent" : {
+            "type" : "number"
+          },
+          "effectiveTaxRatePercent" : {
+            "type" : "number"
+          },
+          "taxBrackets" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TaxBracket"
+            }
+          },
+          "productTreatment" : {
+            "type" : "string"
+          }
+        }
+      },
+      "TaxBracket" : {
+        "type" : "object",
+        "properties" : {
+          "label" : {
+            "type" : "string"
+          },
+          "fromDays" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "toDays" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "ratePercent" : {
+            "type" : "number"
+          },
+          "yieldAmount" : {
+            "type" : "number"
+          },
+          "taxAmount" : {
+            "type" : "number"
+          }
+        }
+      },
       "ScenarioPoint" : {
         "type" : "object",
         "properties" : {
@@ -2020,6 +2835,18 @@
           "correctIndex" : {
             "type" : "integer",
             "format" : "int32"
+          },
+          "explanation" : {
+            "type" : "string"
+          },
+          "selectedOptionExplanation" : {
+            "type" : "string"
+          },
+          "correctOptionExplanation" : {
+            "type" : "string"
+          },
+          "conceptKey" : {
+            "type" : "string"
           }
         }
       },
@@ -2076,6 +2903,219 @@
             "type" : "boolean"
           }
         }
+      },
+      "CreatePortfolioRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "initialBalance" : {
+            "type" : "number",
+            "minimum" : 100.0
+          }
+        },
+        "required" : [ "initialBalance", "name" ]
+      },
+      "EquityPoint" : {
+        "type" : "object",
+        "properties" : {
+          "at" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "equity" : {
+            "type" : "number"
+          },
+          "cash" : {
+            "type" : "number"
+          }
+        }
+      },
+      "OrderView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "symbol" : {
+            "type" : "string"
+          },
+          "assetName" : {
+            "type" : "string"
+          },
+          "side" : {
+            "type" : "string"
+          },
+          "quantity" : {
+            "type" : "number"
+          },
+          "price" : {
+            "type" : "number"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "priceSource" : {
+            "type" : "string"
+          },
+          "priceAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "fees" : {
+            "type" : "number"
+          },
+          "realizedPnl" : {
+            "type" : "number"
+          },
+          "cashAfter" : {
+            "type" : "number"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "PortfolioView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "initialBalance" : {
+            "type" : "number"
+          },
+          "cashBalance" : {
+            "type" : "number"
+          },
+          "investedValue" : {
+            "type" : "number"
+          },
+          "marketValue" : {
+            "type" : "number"
+          },
+          "totalEquity" : {
+            "type" : "number"
+          },
+          "totalPnl" : {
+            "type" : "number"
+          },
+          "totalPnlPercent" : {
+            "type" : "number"
+          },
+          "positions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PositionView"
+            }
+          },
+          "recentOrders" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OrderView"
+            }
+          },
+          "equitySeries" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/EquityPoint"
+            }
+          },
+          "equityBasis" : {
+            "type" : "string"
+          },
+          "priceStatus" : {
+            "type" : "string"
+          },
+          "priceUpdatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "resetAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "disclaimer" : {
+            "type" : "string"
+          }
+        }
+      },
+      "PositionView" : {
+        "type" : "object",
+        "properties" : {
+          "symbol" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "quantity" : {
+            "type" : "number"
+          },
+          "avgPrice" : {
+            "type" : "number"
+          },
+          "currentPrice" : {
+            "type" : "number"
+          },
+          "marketValue" : {
+            "type" : "number"
+          },
+          "unrealizedPnl" : {
+            "type" : "number"
+          },
+          "realizedPnl" : {
+            "type" : "number"
+          },
+          "changePercent" : {
+            "type" : "number"
+          }
+        }
+      },
+      "TradeRequest" : {
+        "type" : "object",
+        "properties" : {
+          "symbol" : {
+            "type" : "string",
+            "maxLength" : 16,
+            "minLength" : 0
+          },
+          "side" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "quantity" : {
+            "type" : "number",
+            "minimum" : 1.0E-8
+          },
+          "fees" : {
+            "type" : "number",
+            "minimum" : 0
+          },
+          "idempotencyKey" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "idempotencyKey", "quantity", "side", "symbol" ]
       },
       "TestPushResponse" : {
         "type" : "object",
@@ -2149,6 +3189,347 @@
             "format" : "date-time"
           }
         }
+      },
+      "SnoozeRequest" : {
+        "type" : "object",
+        "properties" : {
+          "days" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 30,
+            "minimum" : 1
+          }
+        }
+      },
+      "PracticeCompleteRequest" : {
+        "type" : "object",
+        "properties" : {
+          "result" : {
+            "type" : "string"
+          },
+          "reflection" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0
+          }
+        }
+      },
+      "PracticeCompleteResponse" : {
+        "type" : "object",
+        "properties" : {
+          "alreadyCompleted" : {
+            "type" : "boolean"
+          },
+          "xpAwarded" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalXp" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "result" : {
+            "type" : "string"
+          }
+        }
+      },
+      "LearningEventRequest" : {
+        "type" : "object",
+        "properties" : {
+          "eventType" : {
+            "type" : "string"
+          },
+          "lessonId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "exerciseId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "conceptKey" : {
+            "type" : "string"
+          },
+          "value" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 0
+          }
+        }
+      },
+      "ReserveRequest" : {
+        "type" : "object",
+        "properties" : {
+          "monthlyExpenses" : {
+            "type" : "number",
+            "maximum" : 1.0E9,
+            "minimum" : 1.0
+          },
+          "months" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 24,
+            "minimum" : 1
+          },
+          "currentReserve" : {
+            "type" : "number",
+            "minimum" : 0.0
+          }
+        }
+      },
+      "ReserveResult" : {
+        "type" : "object",
+        "properties" : {
+          "monthlyExpenses" : {
+            "type" : "number"
+          },
+          "months" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "target" : {
+            "type" : "number"
+          },
+          "currentReserve" : {
+            "type" : "number"
+          },
+          "gap" : {
+            "type" : "number"
+          },
+          "progressPercent" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "suggestedGoal" : {
+            "type" : "number"
+          },
+          "disclaimer" : {
+            "type" : "string"
+          }
+        }
+      },
+      "BudgetItem" : {
+        "type" : "object",
+        "properties" : {
+          "category" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "kind" : {
+            "type" : "string",
+            "maxLength" : 16,
+            "minLength" : 0
+          },
+          "amount" : {
+            "type" : "number",
+            "maximum" : 1.0E9,
+            "minimum" : 0.0
+          },
+          "essential" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "BudgetRequest" : {
+        "type" : "object",
+        "properties" : {
+          "monthlyIncome" : {
+            "type" : "number",
+            "maximum" : 1.0E9,
+            "minimum" : 0.0
+          },
+          "expenses" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BudgetItem"
+            },
+            "maxItems" : 30,
+            "minItems" : 0
+          },
+          "savingsGoal" : {
+            "type" : "number",
+            "minimum" : 0.0
+          }
+        },
+        "required" : [ "expenses" ]
+      },
+      "BudgetResult" : {
+        "type" : "object",
+        "properties" : {
+          "income" : {
+            "type" : "number"
+          },
+          "totalExpenses" : {
+            "type" : "number"
+          },
+          "fixedExpenses" : {
+            "type" : "number"
+          },
+          "variableExpenses" : {
+            "type" : "number"
+          },
+          "essentialExpenses" : {
+            "type" : "number"
+          },
+          "nonEssentialExpenses" : {
+            "type" : "number"
+          },
+          "surplus" : {
+            "type" : "number"
+          },
+          "savingsCapacity" : {
+            "type" : "number"
+          },
+          "savingsRatePercent" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "classification" : {
+            "type" : "string"
+          },
+          "suggestions" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "disclaimer" : {
+            "type" : "string"
+          }
+        }
+      },
+      "CreateGoalRequest" : {
+        "type" : "object",
+        "properties" : {
+          "title" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "category" : {
+            "type" : "string",
+            "enum" : [ "EMERGENCY", "SAVINGS", "PURCHASE", "EDUCATION", "TRAVEL", "DEBT", "INVESTMENT", "CUSTOM" ]
+          },
+          "targetAmount" : {
+            "type" : "number",
+            "minimum" : 0.01
+          },
+          "initialAmount" : {
+            "type" : "number",
+            "minimum" : 0
+          },
+          "targetDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "priority" : {
+            "type" : "string",
+            "enum" : [ "LOW", "MEDIUM", "HIGH" ]
+          },
+          "notes" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "category", "targetAmount", "title" ]
+      },
+      "GoalView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "category" : {
+            "type" : "string",
+            "enum" : [ "EMERGENCY", "SAVINGS", "PURCHASE", "EDUCATION", "TRAVEL", "DEBT", "INVESTMENT", "CUSTOM" ]
+          },
+          "targetAmount" : {
+            "type" : "number"
+          },
+          "initialAmount" : {
+            "type" : "number"
+          },
+          "currentAmount" : {
+            "type" : "number"
+          },
+          "remainingAmount" : {
+            "type" : "number"
+          },
+          "progressPercent" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "targetDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "priority" : {
+            "type" : "string",
+            "enum" : [ "LOW", "MEDIUM", "HIGH" ]
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "ACTIVE", "PAUSED", "COMPLETED" ]
+          },
+          "notes" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "completedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "projectedCompletionDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "projectionBasis" : {
+            "type" : "string"
+          },
+          "disclaimer" : {
+            "type" : "string"
+          }
+        }
+      },
+      "EntryRequest" : {
+        "type" : "object",
+        "properties" : {
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "CONTRIBUTION", "WITHDRAWAL" ]
+          },
+          "amount" : {
+            "type" : "number",
+            "minimum" : 0.01
+          },
+          "occurredAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "note" : {
+            "type" : "string",
+            "maxLength" : 300,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "amount", "kind" ]
       },
       "VerifyEmailRequest" : {
         "type" : "object",
@@ -2422,6 +3803,178 @@
           }
         }
       },
+      "UpdateGoalRequest" : {
+        "type" : "object",
+        "properties" : {
+          "title" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 2
+          },
+          "category" : {
+            "type" : "string",
+            "enum" : [ "EMERGENCY", "SAVINGS", "PURCHASE", "EDUCATION", "TRAVEL", "DEBT", "INVESTMENT", "CUSTOM" ]
+          },
+          "targetAmount" : {
+            "type" : "number",
+            "minimum" : 0.01
+          },
+          "initialAmount" : {
+            "type" : "number",
+            "minimum" : 0
+          },
+          "targetDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "priority" : {
+            "type" : "string",
+            "enum" : [ "LOW", "MEDIUM", "HIGH" ]
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "ACTIVE", "PAUSED", "COMPLETED" ]
+          },
+          "notes" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          }
+        }
+      },
+      "UpdateLessonRequest" : {
+        "type" : "object",
+        "properties" : {
+          "title" : {
+            "type" : "string",
+            "maxLength" : 150,
+            "minLength" : 0
+          },
+          "description" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          },
+          "contentMd" : {
+            "type" : "string"
+          },
+          "objectives" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            },
+            "maxItems" : 20,
+            "minItems" : 0
+          },
+          "concepts" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            },
+            "maxItems" : 20,
+            "minItems" : 0
+          },
+          "prerequisites" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            },
+            "maxItems" : 20,
+            "minItems" : 0
+          },
+          "level" : {
+            "type" : "string"
+          },
+          "contentType" : {
+            "type" : "string"
+          },
+          "estimatedMin" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 120,
+            "minimum" : 1
+          },
+          "contentStatus" : {
+            "type" : "string"
+          },
+          "reviewed" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "AdminLessonView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "slug" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "moduleSlug" : {
+            "type" : "string"
+          },
+          "moduleTitle" : {
+            "type" : "string"
+          },
+          "unitSlug" : {
+            "type" : "string"
+          },
+          "contentType" : {
+            "type" : "string"
+          },
+          "level" : {
+            "type" : "string"
+          },
+          "contentStatus" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "estimatedMin" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "reviewedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "publishedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "hasVideo" : {
+            "type" : "boolean"
+          },
+          "hasQuiz" : {
+            "type" : "boolean"
+          },
+          "resourceCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "exerciseCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "validationIssues" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
       "CategoryProgress" : {
         "type" : "object",
         "properties" : {
@@ -2589,6 +4142,30 @@
           "passPercent" : {
             "type" : "integer",
             "format" : "int32"
+          },
+          "videoPositionSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "videoDurationSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "contentType" : {
+            "type" : "string"
+          },
+          "requiresVideo" : {
+            "type" : "boolean"
+          },
+          "hasQuiz" : {
+            "type" : "boolean"
+          },
+          "completedExerciseIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
           }
         }
       },
@@ -2653,6 +4230,13 @@
           },
           "volume24hBrl" : {
             "type" : "number"
+          },
+          "source" : {
+            "type" : "string"
+          },
+          "quotedAt" : {
+            "type" : "string",
+            "format" : "date-time"
           }
         }
       },
@@ -2673,6 +4257,356 @@
             "format" : "date-time"
           },
           "disclaimer" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ConceptMasteryView" : {
+        "type" : "object",
+        "properties" : {
+          "conceptKey" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "attempts" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "correct" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "masteryPercent" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "lastSeen" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "HistoryItem" : {
+        "type" : "object",
+        "properties" : {
+          "eventType" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "lessonSlug" : {
+            "type" : "string"
+          },
+          "lessonTitle" : {
+            "type" : "string"
+          },
+          "occurredAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "LearningDashboard" : {
+        "type" : "object",
+        "properties" : {
+          "nextActivity" : {
+            "$ref" : "#/components/schemas/NextActivity"
+          },
+          "nextLesson" : {
+            "$ref" : "#/components/schemas/LessonRefView"
+          },
+          "reviews" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReviewItem"
+            }
+          },
+          "concepts" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ConceptMasteryView"
+            }
+          },
+          "practice" : {
+            "$ref" : "#/components/schemas/PracticeRecommendation"
+          },
+          "track" : {
+            "$ref" : "#/components/schemas/TrackProgress"
+          },
+          "history" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/HistoryItem"
+            }
+          },
+          "mastery" : {
+            "$ref" : "#/components/schemas/MasterySummary"
+          }
+        }
+      },
+      "LessonRefView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "slug" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "moduleTitle" : {
+            "type" : "string"
+          },
+          "categoryName" : {
+            "type" : "string"
+          },
+          "estimatedMin" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "contentType" : {
+            "type" : "string"
+          }
+        }
+      },
+      "MasterySummary" : {
+        "type" : "object",
+        "properties" : {
+          "mastered" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "learning" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "needsReview" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "ModuleProgress" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "slug" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "totalLessons" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "completedLessons" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "percent" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "NextActivity" : {
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "reason" : {
+            "type" : "string"
+          },
+          "href" : {
+            "type" : "string"
+          },
+          "lessonSlug" : {
+            "type" : "string"
+          },
+          "exerciseSlug" : {
+            "type" : "string"
+          },
+          "key" : {
+            "type" : "string"
+          }
+        }
+      },
+      "PracticeRecommendation" : {
+        "type" : "object",
+        "properties" : {
+          "exerciseId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "slug" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "kind" : {
+            "type" : "string"
+          },
+          "lessonSlug" : {
+            "type" : "string"
+          },
+          "lessonTitle" : {
+            "type" : "string"
+          },
+          "reason" : {
+            "type" : "string"
+          },
+          "key" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ReviewItem" : {
+        "type" : "object",
+        "properties" : {
+          "key" : {
+            "type" : "string"
+          },
+          "conceptKey" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "lessonSlug" : {
+            "type" : "string"
+          },
+          "lessonTitle" : {
+            "type" : "string"
+          },
+          "masteryPercent" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "reason" : {
+            "type" : "string"
+          },
+          "priority" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "TrackProgress" : {
+        "type" : "object",
+        "properties" : {
+          "totalLessons" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "completedLessons" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "percent" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "modules" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ModuleProgress"
+            }
+          }
+        }
+      },
+      "GoalDetail" : {
+        "type" : "object",
+        "properties" : {
+          "goal" : {
+            "$ref" : "#/components/schemas/GoalView"
+          },
+          "entries" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/GoalEntryView"
+            }
+          }
+        }
+      },
+      "GoalEntryView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "CONTRIBUTION", "WITHDRAWAL" ]
+          },
+          "amount" : {
+            "type" : "number"
+          },
+          "occurredAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "note" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "GoalSummary" : {
+        "type" : "object",
+        "properties" : {
+          "total" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "active" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "paused" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "completed" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "targetAmount" : {
+            "type" : "number"
+          },
+          "currentAmount" : {
+            "type" : "number"
+          },
+          "progressPercent" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "nextGoalId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nextGoalTitle" : {
             "type" : "string"
           }
         }
@@ -2868,6 +4802,9 @@
           "title" : {
             "type" : "string"
           },
+          "description" : {
+            "type" : "string"
+          },
           "estimatedMin" : {
             "type" : "integer",
             "format" : "int32"
@@ -2879,6 +4816,25 @@
           "moduleId" : {
             "type" : "string",
             "format" : "uuid"
+          },
+          "unitSlug" : {
+            "type" : "string"
+          },
+          "contentType" : {
+            "type" : "string"
+          },
+          "level" : {
+            "type" : "string"
+          },
+          "hasVideo" : {
+            "type" : "boolean"
+          },
+          "hasQuiz" : {
+            "type" : "boolean"
+          },
+          "exerciseCount" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },
@@ -2921,11 +4877,78 @@
           "categoryName" : {
             "type" : "string"
           },
+          "units" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/UnitView"
+            }
+          },
           "lessons" : {
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/LessonSummary"
             }
+          }
+        }
+      },
+      "UnitView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "slug" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "order" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "lessons" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LessonSummary"
+            }
+          }
+        }
+      },
+      "ExerciseView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "slug" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "kind" : {
+            "type" : "string"
+          },
+          "config" : {
+            "type" : "object",
+            "additionalProperties" : { }
+          },
+          "passingScore" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "order" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },
@@ -2940,6 +4963,9 @@
             "type" : "string"
           },
           "title" : {
+            "type" : "string"
+          },
+          "description" : {
             "type" : "string"
           },
           "contentMd" : {
@@ -2963,16 +4989,113 @@
           "moduleTitle" : {
             "type" : "string"
           },
+          "unitSlug" : {
+            "type" : "string"
+          },
+          "unitTitle" : {
+            "type" : "string"
+          },
           "categorySlug" : {
             "type" : "string"
           },
           "categoryName" : {
             "type" : "string"
           },
+          "contentType" : {
+            "type" : "string"
+          },
+          "level" : {
+            "type" : "string"
+          },
+          "objectives" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "prerequisites" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "concepts" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "reviewedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "thumbnailUrl" : {
+            "type" : "string"
+          },
+          "transcriptMd" : {
+            "type" : "string"
+          },
+          "hasVideo" : {
+            "type" : "boolean"
+          },
+          "hasQuiz" : {
+            "type" : "boolean"
+          },
+          "resources" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ResourceView"
+            }
+          },
+          "exercises" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ExerciseView"
+            }
+          },
           "relatedArticles" : {
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/ArticleSummary"
+            }
+          }
+        }
+      },
+      "ResourceView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kind" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "institution" : {
+            "type" : "string"
+          },
+          "url" : {
+            "type" : "string"
+          },
+          "accessedAt" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "reviewedAt" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "concepts" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
             }
           }
         }
@@ -3183,6 +5306,94 @@
           },
           "current" : {
             "type" : "boolean"
+          }
+        }
+      },
+      "AdminAnalyticsView" : {
+        "type" : "object",
+        "properties" : {
+          "totalStudents" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "activeStudents7d" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "onboardingStarted" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "onboardingCompleted" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "firstLessonStarted" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "firstLessonCompleted" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "lessonsCompleted" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "quizzesSubmitted" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "labsCompleted" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "events7d" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "funnel" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FunnelStep"
+            }
+          },
+          "topEvents" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/EventCount"
+            }
+          }
+        }
+      },
+      "EventCount" : {
+        "type" : "object",
+        "properties" : {
+          "eventType" : {
+            "type" : "string"
+          },
+          "count" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "FunnelStep" : {
+        "type" : "object",
+        "properties" : {
+          "key" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "count" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "percent" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },

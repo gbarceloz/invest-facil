@@ -39,7 +39,7 @@ Vercel (Next.js)  --/api rewrite-->  Render (Spring Boot)  -->  Supabase Postgre
 6. Aplique o schema ANTES do web, com um **job separado** (ver seção 3), que é
    o único a receber `SPRING_FLYWAY_URL` / `SPRING_FLYWAY_USER` /
    `SPRING_FLYWAY_PASSWORD` da identidade de migration (`investfacil_migrate`
-   ou owner). O job aplica V1–V16 e encerra; o seed de conteúdo roda no web
+   ou owner). O job aplica V1–V20 e encerra; o seed de conteúdo roda no web
    (`app.seed.content=true`). **Nunca** passe `SPRING_FLYWAY_*` ao web service.
 
 > **Nunca** use `ddl-auto=update`. O schema é exclusivamente Flyway
@@ -62,7 +62,7 @@ recebe a credencial de migration:
   (`investfacil_migrate` ou owner), `SPRING_FLYWAY_PASSWORD`, além da conexão
   do datasource que o job precisar — **nunca** `SPRING_FLYWAY_*` no web;
 - o job é **não-web** (`spring.main.web-application-type=none`), aplica
-  V1–V16, valida o histórico e **encerra com código 0** (falha = código 1).
+  V1–V20, valida o histórico e **encerra com código 0** (falha = código 1).
   O deploy do web deve depender do sucesso do job (job → web).
 
 O Render **não** declara one-off jobs no Blueprint (não existe `type: job`). Crie o job pelo painel/API do Render a partir de um serviço dedicado de migration (não do web), ou execute a migration em CI antes do deploy. Um one-off job herda as variáveis do serviço-base e a API não permite override de env; por isso o serviço-base do job precisa ter `SPRING_FLYWAY_*`. O web continua sem essas variáveis.

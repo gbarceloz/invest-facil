@@ -10,7 +10,8 @@ public final class MarketDtos {
     }
 
     public record AssetView(String symbol, String name, BigDecimal priceBrl,
-                            BigDecimal change24hPercent, BigDecimal volume24hBrl) {
+                            BigDecimal change24hPercent, BigDecimal volume24hBrl,
+                            String source, Instant quotedAt) {
     }
 
     public record MarketResponse(List<AssetView> assets, String status, Instant updatedAt,

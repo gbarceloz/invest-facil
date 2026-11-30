@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * contra PostgreSQL REAL (Testcontainers, nunca H2).
  *
  * <p>Sobe o app NÃO-WEB no perfil {@code migrate}, injeta a credencial de
- * migration SOMENTE por {@code SPRING_FLYWAY_*}, aplica V1–V16 em banco limpo,
+ * migration SOMENTE por {@code SPRING_FLYWAY_*}, aplica V1–V20 em banco limpo,
  * e o código de saída ({@code SpringApplication.exit}) é <b>0</b>. Não chama
  * {@code System.exit} aqui; testamos o {@code app.run(...)} diretamente. Não
  * requer {@code SPRING_DATASOURCE_*} nem {@code JWT_SECRET}.
@@ -32,13 +32,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @Testcontainers(disabledWithoutDocker = true)
 class MigrationApplicationTestcontainersTest {
 
-    private static final int TOTAL_MIGRATIONS = 16;
+    private static final int TOTAL_MIGRATIONS = 20;
 
     @Container
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:17-alpine");
 
     @Test
-    void migrationApplicationSeparadoAplicaV1aV16EEncerraZero() {
+    void migrationApplicationSeparadoAplicaV1aV20EEncerraZero() {
         SpringApplication app = new SpringApplication(MigrationApplication.class);
         app.setWebApplicationType(WebApplicationType.NONE);
         app.setBannerMode(Banner.Mode.OFF);
@@ -60,13 +60,13 @@ class MigrationApplicationTestcontainersTest {
             assertEquals(com.investfacil.api.migration.MigrationRunner.class,
                     context.getBean(MigrationRunner.class).getClass());
 
-            // job aplicou V1–V16 e validou
+            // job aplicou V1–V20 e validou
             JdbcTemplate jdbc = new JdbcTemplate(new DriverManagerDataSource(
                     postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword()));
             Integer applied = jdbc.queryForObject(
                     "SELECT count(*) FROM investfacil.flyway_schema_history WHERE success = true AND type = 'SQL'",
                     Integer.class);
-            assertEquals(TOTAL_MIGRATIONS, applied, "V1–V16 devem ser aplicadas pelo job migrate");
+            assertEquals(TOTAL_MIGRATIONS, applied, "V1–V20 devem ser aplicadas pelo job migrate");
             Integer version = jdbc.queryForObject(
                     "SELECT max(CAST(version AS integer)) FROM investfacil.flyway_schema_history "
                             + "WHERE success = true AND type = 'SQL'",
