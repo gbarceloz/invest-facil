@@ -82,12 +82,16 @@ public class ProgressService {
         boolean hasQuiz = questions.countByLessonId(lessonId) > 0;
         boolean videoWatched = videoWatched(userId, lessonId);
         boolean quizPassed = bestPercent(userId, lessonId) >= lives.passThresholdPercent();
-        if ((requiresVideo && !videoWatched) || (hasQuiz && !quizPassed)) {
+        boolean practiceDone = practiceCompletions.existsByUserIdAndLessonId(userId, lessonId);
+        if ((requiresVideo && !videoWatched)
+                || (hasQuiz && !quizPassed)
+                || (!hasQuiz && !practiceDone)) {
             throw new BusinessException(HttpStatus.CONFLICT, "LESSON_NOT_READY",
                     "Conclua as etapas obrigatórias desta aula antes de marcá-la como concluída.",
                     Map.<String, Object>of("requiresVideo", requiresVideo,
                             "videoWatched", videoWatched,
-                            "hasQuiz", hasQuiz, "quizPassed", quizPassed));
+                            "hasQuiz", hasQuiz, "quizPassed", quizPassed,
+                            "practiceDone", practiceDone));
         }
         boolean created = markCompleted(userId, lessonId, true);
         return completeResponse(userId, created);

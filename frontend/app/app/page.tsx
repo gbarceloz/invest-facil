@@ -667,7 +667,7 @@ export default function DashboardPage() {
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-3">
                 <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-neutral-500">
-                  Precisa de reforço
+                  Revisões sugeridas
                 </p>
                 {learning.reviews.length > 0 ? (
                   <ul className="mt-2 space-y-2">

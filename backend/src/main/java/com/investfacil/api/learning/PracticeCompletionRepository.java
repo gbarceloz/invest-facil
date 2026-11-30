@@ -9,6 +9,8 @@ public interface PracticeCompletionRepository extends JpaRepository<PracticeComp
 
     boolean existsByUserIdAndExerciseId(UUID userId, UUID exerciseId);
 
+    boolean existsByUserIdAndLessonId(UUID userId, UUID lessonId);
+
     List<PracticeCompletion> findByUserIdOrderByCompletedAtDesc(UUID userId);
 
     List<PracticeCompletion> findByUserIdAndLessonIdOrderByCompletedAtDesc(UUID userId,

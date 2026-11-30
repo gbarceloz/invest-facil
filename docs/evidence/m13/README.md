@@ -64,7 +64,7 @@ O AAB **não** foi enviado à Play Store.
 - E2E Playwright: **12/12** (após ajuste de heading duplicado).
 - Mobile: **38/38** + `npx tsc --noEmit`.
 - Contrato frontend/OpenAPI: 69 paths, 35 DTOs mapeados, PASS.
-- CI `main`: verificar run após o push final.
+- CI `main`: **success** (run `46417125843`) após o ajuste de E2E.
 - Hardware físico: não testado (ADB lista apenas `emulator-5554`).
 
 ## 6. Status por camada

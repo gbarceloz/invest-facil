@@ -1,4 +1,4 @@
-﻿import { useMemo } from "react";
+import { useMemo } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Flame, Sparkles } from "lucide-react-native";
@@ -246,7 +246,7 @@ function LearningCard({
       {data.reviews.length > 0 ? (
         <View style={styles.reviewRow}>
           <AppText variant="caption" color={palette.textMuted}>
-            REFORÇO
+            REVISÕES
           </AppText>
           {data.reviews.slice(0, 2).map((review) => (
             <Pressable
