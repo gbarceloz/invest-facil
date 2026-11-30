@@ -1,5 +1,4 @@
-import { useMemo, useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { useEffect, useMemo, useState } from "react";import { Pressable, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { Check, Sparkles } from "lucide-react-native";
@@ -99,6 +98,12 @@ export default function OnboardingScreen() {
   const queryClient = useQueryClient();
   const user = useAuthStore((state) => state.user);
   const setUser = useAuthStore((state) => state.setUser);
+  useEffect(() => {
+    if (!user) return;
+    void api.post("/api/v1/onboarding/start").catch(() => {
+      // Analytics é melhor esforço.
+    });
+  }, [user]);
   const [step, setStep] = useState(0);
   const [name, setName] = useState(user?.name ?? "");
   const [selectedGoals, setGoals] = useState<OnboardingGoal[]>([]);

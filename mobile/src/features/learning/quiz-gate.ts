@@ -18,7 +18,7 @@ export function canStartQuiz(status: LessonStatus | null | undefined): boolean {
     return true;
   }
   if (status.completed) return true;
-  if (status.videoWatched === false) return false;
+  if (status.requiresVideo !== false && status.videoWatched === false) return false;
   return status.canStartQuiz !== false;
 }
 

@@ -31,9 +31,25 @@ export interface LessonSummary {
   id: string;
   slug: string;
   title: string;
+  description: string | null;
   estimatedMin: number;
   order: number;
   moduleId: string;
+  unitSlug: string | null;
+  contentType: "VIDEO" | "TEXT" | "PRACTICE";
+  level: "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
+  hasVideo: boolean;
+  hasQuiz: boolean;
+  exerciseCount: number;
+}
+
+export interface UnitView {
+  id: string;
+  slug: string;
+  title: string;
+  description: string | null;
+  order: number;
+  lessons: LessonSummary[];
 }
 
 export interface ModuleDetail {
@@ -43,6 +59,7 @@ export interface ModuleDetail {
   description: string;
   categorySlug: string;
   categoryName: string;
+  units: UnitView[];
   lessons: LessonSummary[];
 }
 
@@ -63,18 +80,56 @@ export interface ArticleDetail extends ArticleSummary {
   sourceUrl: string | null;
 }
 
+export interface LessonResource {
+  id: string;
+  kind: "REFERENCE" | "MATERIAL";
+  title: string;
+  institution: string | null;
+  url: string;
+  accessedAt: string | null;
+  reviewedAt: string | null;
+  concepts: string[];
+}
+
+export interface LessonExercise {
+  id: string;
+  slug: string;
+  title: string;
+  description: string | null;
+  kind: "REFLECTION" | "BUDGET_LAB" | "RESERVE_LAB" | "FIXED_INCOME_LAB" | "PAPER_TRADING_LAB";
+  config: Record<string, unknown>;
+  passingScore: number;
+  order: number;
+}
+
 export interface LessonDetail {
   id: string;
   slug: string;
   title: string;
+  description: string | null;
   contentMd: string;
   estimatedMin: number;
   order: number;
   moduleId: string;
   moduleSlug: string;
   moduleTitle: string;
+  unitSlug: string | null;
+  unitTitle: string | null;
   categorySlug: string;
   categoryName: string;
+  contentType: "VIDEO" | "TEXT" | "PRACTICE";
+  level: "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
+  objectives: string[];
+  prerequisites: string[];
+  concepts: string[];
+  version: number;
+  reviewedAt: string | null;
+  thumbnailUrl: string | null;
+  transcriptMd: string | null;
+  hasVideo: boolean;
+  hasQuiz: boolean;
+  resources: LessonResource[];
+  exercises: LessonExercise[];
   relatedArticles: ArticleSummary[];
 }
 
@@ -106,6 +161,10 @@ export interface QuizQuestionResult {
   correct: boolean;
   selectedIndex: number;
   correctIndex: number;
+  explanation?: string | null;
+  selectedOptionExplanation?: string | null;
+  correctOptionExplanation?: string | null;
+  conceptKey?: string | null;
 }
 
 export interface QuizResult {
@@ -222,6 +281,10 @@ export interface LessonStatus {
   passPercent?: number;
   videoPositionSeconds?: number;
   videoDurationSeconds?: number | null;
+  contentType?: "VIDEO" | "TEXT" | "PRACTICE";
+  requiresVideo?: boolean;
+  hasQuiz?: boolean;
+  completedExerciseIds?: string[];
 }
 
 export interface VideoProgressResponse {
@@ -600,4 +663,119 @@ export interface PaperPortfolio {
   updatedAt: string;
   resetAt: string | null;
   disclaimer: string;
+}
+
+export interface LearningNextActivity {
+  type: "LESSON" | "REVIEW" | "PRACTICE";
+  title: string;
+  reason: string;
+  href: string;
+  lessonSlug: string | null;
+  exerciseSlug: string | null;
+  key: string;
+}
+
+export interface LearningLessonRef {
+  id: string;
+  slug: string;
+  title: string;
+  moduleTitle: string | null;
+  categoryName: string | null;
+  estimatedMin: number;
+  contentType: string;
+}
+
+export interface LearningReviewItem {
+  key: string;
+  conceptKey: string;
+  label: string;
+  lessonSlug: string;
+  lessonTitle: string;
+  masteryPercent: number;
+  reason: string;
+  priority: number;
+}
+
+export interface LearningConcept {
+  conceptKey: string;
+  label: string;
+  attempts: number;
+  correct: number;
+  masteryPercent: number;
+  status: "MASTERED" | "LEARNING" | "NEEDS_REVIEW" | "NOT_STARTED";
+  lastSeen: string;
+}
+
+export interface LearningPractice {
+  exerciseId: string;
+  slug: string;
+  title: string;
+  kind: string;
+  lessonSlug: string;
+  lessonTitle: string;
+  reason: string;
+  key: string;
+}
+
+export interface LearningDashboard {
+  nextActivity: LearningNextActivity;
+  nextLesson: LearningLessonRef | null;
+  reviews: LearningReviewItem[];
+  concepts: LearningConcept[];
+  practice: LearningPractice | null;
+  track: {
+    totalLessons: number;
+    completedLessons: number;
+    percent: number;
+    modules: Array<{
+      id: string;
+      slug: string;
+      title: string;
+      totalLessons: number;
+      completedLessons: number;
+      percent: number;
+    }>;
+  };
+  history: Array<{
+    eventType: string;
+    label: string;
+    lessonSlug: string | null;
+    lessonTitle: string | null;
+    occurredAt: string;
+  }>;
+  mastery: { mastered: number; learning: number; needsReview: number };
+}
+
+export interface BudgetResult {
+  income: number;
+  totalExpenses: number;
+  fixedExpenses: number;
+  variableExpenses: number;
+  essentialExpenses: number;
+  nonEssentialExpenses: number;
+  surplus: number;
+  savingsCapacity: number;
+  savingsRatePercent: number;
+  classification: "DEFICIT" | "TIGHT" | "BALANCED" | "HEALTHY";
+  suggestions: string[];
+  disclaimer: string;
+}
+
+export interface ReserveResult {
+  monthlyExpenses: number;
+  months: number;
+  target: number;
+  currentReserve: number;
+  gap: number;
+  progressPercent: number;
+  status: "COMPLETE" | "PARTIAL" | "START";
+  suggestedGoal: number;
+  disclaimer: string;
+}
+
+export interface PracticeCompleteResult {
+  alreadyCompleted: boolean;
+  xpAwarded: number;
+  totalXp: number;
+  result: "COMPLETED" | "NEEDS_REVIEW";
 }

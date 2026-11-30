@@ -37,6 +37,20 @@ describe("quiz gate", () => {
     expect(canStartQuiz({ ...ready, fichas: 0 })).toBe(false);
   });
 
+  it("libera aula textual sem video, respeitando fichas", () => {
+    const text: LessonStatus = {
+      ...legacy,
+      videoWatched: false,
+      canStartQuiz: true,
+      requiresVideo: false,
+      contentType: "TEXT",
+      hasQuiz: true,
+      fichas: 2,
+    };
+    expect(canStartQuiz(text)).toBe(true);
+    expect(canStartQuiz({ ...text, fichas: 0 })).toBe(false);
+  });
+
   it("mantém revisão bloqueada sem fichas mesmo com aula concluída", () => {
     expect(
       canStartQuiz({

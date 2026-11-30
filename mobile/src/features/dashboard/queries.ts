@@ -17,6 +17,7 @@ export const queryKeys = {
   xpHistory: ["gamification", "xp"] as const,
   profile: ["users", "me"] as const,
   sessions: ["auth", "sessions"] as const,
+  learning: ["learning", "dashboard"] as const,
 };
 
 function useAuthenticated(): boolean {
@@ -85,6 +86,17 @@ export function useXpHistory() {
     queryFn: () => api.get<XpEntry[]>("/api/v1/gamification/xp"),
     enabled: authenticated,
     staleTime: 60_000,
+    refetchInterval: 60_000,
+  });
+}
+
+export function useLearningDashboard() {
+  const authenticated = useAuthenticated();
+  return useQuery({
+    queryKey: queryKeys.learning,
+    queryFn: () => api.get<import("@/types/api").LearningDashboard>("/api/v1/learning/dashboard"),
+    enabled: authenticated,
+    staleTime: 30_000,
     refetchInterval: 60_000,
   });
 }

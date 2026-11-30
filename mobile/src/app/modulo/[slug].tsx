@@ -103,6 +103,9 @@ export default function ModuleScreen() {
         <View style={styles.lessons}>
           {module.lessons.map((lesson, index) => {
             const isDone = completed.has(lesson.id);
+            const unitTitle = lesson.unitSlug
+              ? module.units.find((unit) => unit.slug === lesson.unitSlug)?.title
+              : null;
             return (
               <Pressable
                 key={lesson.id}
@@ -137,6 +140,11 @@ export default function ModuleScreen() {
                     <AppText variant="caption" color={palette.textMuted} style={styles.lessonMinutes}>
                       {lesson.estimatedMin} min
                     </AppText>
+                    {unitTitle ? (
+                      <AppText variant="caption" color={palette.textMuted} style={styles.doneLabel}>
+                        {unitTitle}
+                      </AppText>
+                    ) : null}
                     {isDone ? (
                       <AppText variant="caption" color={palette.success} style={styles.doneLabel}>
                         concluída

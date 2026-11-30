@@ -1,5 +1,5 @@
 ﻿import { useMemo } from "react";
-import { StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Flame, Sparkles } from "lucide-react-native";
 import { AppText } from "@/components/ui/AppText";
@@ -16,12 +16,14 @@ import { ProgressCard } from "@/components/dashboard/ProgressCard";
 import {
   useBitcoinMarket,
   useGamification,
+  useLearningDashboard,
   useOnboardingProfile,
   useProgressSummary,
 } from "@/features/dashboard/queries";
 import { useAuthStore } from "@/stores/auth-store";
 import { palette, spacing } from "@/theme";
 import { dateLong, dayCount, firstName, money } from "@/utils/format";
+import type { LearningDashboard } from "@/types/api";
 
 export default function DashboardScreen() {
   const router = useRouter();
@@ -30,6 +32,7 @@ export default function DashboardScreen() {
   const progressQuery = useProgressSummary();
   const marketQuery = useBitcoinMarket();
   const onboardingQuery = useOnboardingProfile();
+  const learningQuery = useLearningDashboard();
 
   const today = useMemo(() => dateLong(), []);
   const gamification = gamificationQuery.data;
@@ -55,6 +58,7 @@ export default function DashboardScreen() {
       gamificationQuery.refetch(),
       progressQuery.refetch(),
       marketQuery.refetch(),
+      learningQuery.refetch(),
     ]);
   };
 
@@ -103,6 +107,19 @@ export default function DashboardScreen() {
             onExplore={() => router.navigate("/(tabs)/aprender")}
             onSeeProgress={() => router.navigate("/(tabs)/progresso")}
           />
+
+          {learningQuery.data ? (
+            <LearningCard
+              data={learningQuery.data}
+              onOpen={(slug) =>
+                router.push({ pathname: "/aula/[slug]", params: { slug } })
+              }
+              onOpenPractice={(kind, lesson, exercise) => {
+                const path = kind === "BUDGET_LAB" ? "/labs/orcamento" : "/labs/reserva";
+                router.push({ pathname: path, params: { lesson, exercise } } as never);
+              }}
+            />
+          ) : null}
 
           <ProgressCard
             gamification={gamification}
@@ -179,6 +196,76 @@ export default function DashboardScreen() {
   );
 }
 
+function LearningCard({
+  data,
+  onOpen,
+  onOpenPractice,
+}: {
+  data: LearningDashboard;
+  onOpen: (slug: string) => void;
+  onOpenPractice: (kind: string, lesson: string, exercise: string) => void;
+}) {
+  const activity = data.nextActivity;
+  const practice = data.practice;
+  return (
+    <Card tone="accent">
+      <View style={styles.learningHeader}>
+        <Sparkles size={15} color={palette.accent} />
+        <AppText variant="caption" color={palette.accent} style={styles.learningEyebrow}>
+          APRENDIZAGEM
+        </AppText>
+        <AppText variant="caption" color={palette.textMuted} style={styles.learningCounts}>
+          {data.mastery.mastered} dominados · {data.mastery.needsReview} revisar
+        </AppText>
+      </View>
+      <AppText variant="title" style={styles.learningTitle}>
+        {activity.title}
+      </AppText>
+      <AppText variant="small" color={palette.textSecondary} style={styles.learningReason}>
+        {activity.reason}
+      </AppText>
+      {activity.lessonSlug ? (
+        <Button
+          label={activity.type === "REVIEW" ? "Revisar agora" : "Continuar"}
+          size="sm"
+          onPress={() => onOpen(activity.lessonSlug as string)}
+          fullWidth
+          style={styles.learningButton}
+        />
+      ) : practice ? (
+        <Button
+          label="Abrir prática"
+          size="sm"
+          onPress={() =>
+            onOpenPractice(practice.kind, practice.lessonSlug, practice.slug)
+          }
+          fullWidth
+          style={styles.learningButton}
+        />
+      ) : null}
+      {data.reviews.length > 0 ? (
+        <View style={styles.reviewRow}>
+          <AppText variant="caption" color={palette.textMuted}>
+            REFORÇO
+          </AppText>
+          {data.reviews.slice(0, 2).map((review) => (
+            <Pressable
+              key={review.key}
+              accessibilityRole="button"
+              onPress={() => onOpen(review.lessonSlug)}
+              style={styles.reviewChip}
+            >
+              <AppText variant="caption" color={palette.textSecondary}>
+                {review.label} · {review.masteryPercent}%
+              </AppText>
+            </Pressable>
+          ))}
+        </View>
+      ) : null}
+    </Card>
+  );
+}
+
 const styles = StyleSheet.create({
   header: {
     paddingTop: spacing.sm,
@@ -234,5 +321,39 @@ const styles = StyleSheet.create({
   },
   healthMetric: { flex: 1, gap: 2 },
   healthButton: { marginTop: spacing.sm },
+  learningHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.xs,
+    flexWrap: "wrap",
+  },
+  learningEyebrow: {
+    fontSize: 9,
+    letterSpacing: 1,
+  },
+  learningCounts: {
+    marginLeft: "auto",
+    fontSize: 9,
+  },
+  learningTitle: {
+    marginTop: spacing.xs,
+  },
+  learningReason: {
+    marginTop: 3,
+    lineHeight: 18,
+  },
+  learningButton: {
+    marginTop: spacing.sm,
+  },
+  reviewRow: {
+    marginTop: spacing.sm,
+    borderTopWidth: 1,
+    borderTopColor: palette.border,
+    paddingTop: spacing.xs,
+    gap: spacing.xxs,
+  },
+  reviewChip: {
+    paddingVertical: 2,
+  },
 });
 

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   AppState,
+  Linking,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -21,12 +22,14 @@ import { GlowBackdrop } from "@/components/brand/GlowBackdrop";
 import { AppText } from "@/components/ui/AppText";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
 import { Disclaimer } from "@/components/ui/Disclaimer";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { LessonVideo, VideoUnavailable } from "@/components/learning/LessonVideo";
 import { MarkdownLite } from "@/components/learning/MarkdownLite";
+import { PracticeExercises } from "@/components/learning/PracticeExercises";
 import { useProgressSummary } from "@/features/dashboard/queries";
 import {
   canStartQuiz,
@@ -79,7 +82,7 @@ export default function LessonScreen() {
   const videoQuery = useQuery({
     queryKey: ["content", "lesson", slug, "video"],
     queryFn: () => api.get<VideoInfo>(`/api/v1/content/lessons/${slug}/video`),
-    enabled: !!slug,
+    enabled: !!slug && (lesson?.hasVideo ?? false),
     retry: false,
     staleTime: 10 * 60_000,
     // Renova a URL assinada antes do vencimento informado pelo backend. Sem
@@ -142,6 +145,18 @@ export default function LessonScreen() {
 
   useEffect(() => {
     if (!lesson?.id) return;
+    void api
+      .post("/api/v1/learning/events", {
+        eventType: "LESSON_STARTED",
+        lessonId: lesson.id,
+      })
+      .catch(() => {
+        // Analytics é melhor esforço; não bloqueia a aula.
+      });
+  }, [lesson?.id]);
+
+  useEffect(() => {
+    if (!lesson?.id) return;
     const lessonId = lesson.id;
     const savePosition = () => {
       const position = Math.round(videoPosition.current);
@@ -178,20 +193,23 @@ export default function LessonScreen() {
   const nextLesson = progressQuery.data?.nextLesson;
   const hasNext = !!nextLesson && nextLesson.slug !== slug;
   const status = statusQuery.data;
+  const requiresVideo = lesson?.contentType === "VIDEO";
   const advancedProgress = hasAdvancedProgress(status);
   const legacyWithoutVideo = !!status && !advancedProgress && videoQuery.isError;
   const videoWatched =
+    !requiresVideo ||
     videoWatchedLocal ||
     completed ||
     status?.videoWatched === true ||
     legacyWithoutVideo;
   const quizPassed = completed || status?.quizPassed === true;
-  const quizUnlocked = canStartQuiz(status);
+  const quizUnlocked =
+    !requiresVideo ? (status?.fichas ?? 1) > 0 && (lesson?.hasQuiz ?? false) : canStartQuiz(status);
   const fichas = status?.fichas;
   const noFichas = fichas === 0;
-  const showCompleteButton = advancedProgress
+  const showCompleteButton = requiresVideo && (advancedProgress
     ? quizPassed && !completed
-    : !completed;
+    : !completed);
   const quizLabel = completed
     ? "Revisar quiz"
     : noFichas
@@ -296,67 +314,92 @@ export default function LessonScreen() {
           </View>
 
           <View style={styles.videoBlock}>
-            {videoQuery.isLoading ? (
-              <Skeleton width="100%" height={200} radius={radii.md} />
-            ) : video?.url ? (
-              <>
-                {videoError ? (
-                  <>
-                    <Alert>
-                      A sessão do vídeo expirou ou a conexão falhou. Tente renovar.
-                    </Alert>
-                    <Button
-                      label="Tentar novamente"
-                      variant="secondary"
-                      size="sm"
-                      onPress={() => {
-                        setVideoError(false);
-                        videoRetry.current = 0;
-                        void videoQuery.refetch();
-                      }}
-                      fullWidth
-                    />
-                  </>
-                ) : (
-                  <LessonVideo
-                    key={video.url}
-                    url={video.url}
-                    initialPositionSec={
-                      status?.videoPositionSeconds && status.videoPositionSeconds > 1
-                        ? status.videoPositionSeconds
-                        : videoPosition.current
-                    }
-                    onProgress={(seconds, duration) => {
-                      videoPosition.current = seconds;
-                      videoDuration.current = duration;
-                    }}
-                    onEnded={(position, duration) => {
-                      setVideoWatchedLocal(true);
-                      if (status && !advancedProgress) return;
-                      const payload = {
-                        position,
-                        duration: duration || video.durationSeconds || 0,
-                      };
-                      setPendingVideo(payload);
-                      videoProgressMutation.mutate(payload);
-                    }}
-                    onError={() => {
-                      if (videoRetry.current >= 2) {
-                        setVideoError(true);
-                        return;
+            {requiresVideo ? (
+              videoQuery.isLoading ? (
+                <Skeleton width="100%" height={200} radius={radii.md} />
+              ) : video?.url ? (
+                <>
+                  {videoError ? (
+                    <>
+                      <Alert>
+                        A sessão do vídeo expirou ou a conexão falhou. Tente renovar.
+                      </Alert>
+                      <Button
+                        label="Tentar novamente"
+                        variant="secondary"
+                        size="sm"
+                        onPress={() => {
+                          setVideoError(false);
+                          videoRetry.current = 0;
+                          void videoQuery.refetch();
+                        }}
+                        fullWidth
+                      />
+                    </>
+                  ) : (
+                    <LessonVideo
+                      key={video.url}
+                      url={video.url}
+                      initialPositionSec={
+                        status?.videoPositionSeconds && status.videoPositionSeconds > 1
+                          ? status.videoPositionSeconds
+                          : videoPosition.current
                       }
-                      videoRetry.current += 1;
-                      void videoQuery.refetch().then((result) => {
-                        if (result.isError) setVideoError(true);
-                      });
-                    }}
-                  />
-                )}
-              </>
+                      onProgress={(seconds, duration) => {
+                        videoPosition.current = seconds;
+                        videoDuration.current = duration;
+                      }}
+                      onEnded={(position, duration) => {
+                        setVideoWatchedLocal(true);
+                        if (status && !advancedProgress) return;
+                        const payload = {
+                          position,
+                          duration: duration || video.durationSeconds || 0,
+                        };
+                        setPendingVideo(payload);
+                        videoProgressMutation.mutate(payload);
+                      }}
+                      onError={() => {
+                        if (videoRetry.current >= 2) {
+                          setVideoError(true);
+                          return;
+                        }
+                        videoRetry.current += 1;
+                        void videoQuery.refetch().then((result) => {
+                          if (result.isError) setVideoError(true);
+                        });
+                      }}
+                    />
+                  )}
+                </>
+              ) : (
+                <VideoUnavailable />
+              )
             ) : (
-              <VideoUnavailable />
+              <Card>
+                <AppText variant="small" color={palette.textSecondary}>
+                  Esta é uma aula de leitura e prática. Leia o conteúdo e conclua o quiz para
+                  registrar a aula e o XP. Não há vídeo obrigatório.
+                </AppText>
+              </Card>
             )}
           </View>
+
+          {lesson.objectives.length > 0 ? (
+            <Card style={styles.objectives}>
+              <AppText variant="caption" color={palette.accent} style={styles.sectionEyebrow}>
+                OBJETIVOS
+              </AppText>
+              {lesson.objectives.map((objective) => (
+                <View key={objective} style={styles.objectiveRow}>
+                  <View style={styles.bullet} />
+                  <AppText variant="small" color={palette.textSecondary} style={styles.objectiveText}>
+                    {objective}
+                  </AppText>
+                </View>
+              ))}
+            </Card>
+          ) : null}
 
           {lesson.contentMd ? (
             <View style={styles.markdown}>
@@ -369,6 +412,42 @@ export default function LessonScreen() {
               </AppText>
             </View>
           )}
+
+          {lesson.resources.length > 0 ? (
+            <Card style={styles.resources}>
+              <AppText variant="caption" color={palette.textMuted} style={styles.sectionEyebrow}>
+                FONTES E MATERIAIS
+              </AppText>
+              {lesson.resources.map((resource) => (
+                <Pressable
+                  key={resource.id}
+                  accessibilityRole="link"
+                  onPress={() => void Linking.openURL(resource.url)}
+                  style={styles.resourceRow}
+                >
+                  <AppText variant="small" color={palette.text} style={styles.resourceTitle}>
+                    {resource.title}
+                  </AppText>
+                  <AppText variant="caption" color={palette.textMuted}>
+                    {resource.institution ?? "Fonte"}
+                    {resource.reviewedAt ? ` · revisado em ${resource.reviewedAt}` : ""}
+                  </AppText>
+                </Pressable>
+              ))}
+            </Card>
+          ) : null}
+
+          <PracticeExercises
+            lessonId={lesson.id}
+            lessonSlug={lesson.slug}
+            exercises={lesson.exercises}
+            completedExerciseIds={status?.completedExerciseIds ?? []}
+            onCompleted={() => {
+              void queryClient.invalidateQueries({ queryKey: ["progress", "lesson", lesson.id] });
+              void queryClient.invalidateQueries({ queryKey: ["progress"] });
+              void queryClient.invalidateQueries({ queryKey: ["learning"] });
+            }}
+          />
 
           <Disclaimer />
         </View>
@@ -617,6 +696,42 @@ const styles = StyleSheet.create({
   },
   videoBlock: {
     marginTop: spacing.lg,
+  },
+  objectives: {
+    marginTop: spacing.lg,
+    gap: spacing.xs,
+  },
+  sectionEyebrow: {
+    fontSize: 9,
+    letterSpacing: 1,
+  },
+  objectiveRow: {
+    flexDirection: "row",
+    gap: spacing.xs,
+    alignItems: "flex-start",
+  },
+  bullet: {
+    width: 4,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: palette.accent,
+    marginTop: 7,
+  },
+  objectiveText: {
+    flex: 1,
+    lineHeight: 18,
+  },
+  resources: {
+    marginTop: spacing.lg,
+    gap: spacing.xs,
+  },
+  resourceRow: {
+    paddingVertical: spacing.xs,
+    borderTopWidth: 1,
+    borderTopColor: palette.border,
+  },
+  resourceTitle: {
+    textDecorationLine: "underline",
   },
   markdown: {
     marginTop: spacing.xl,

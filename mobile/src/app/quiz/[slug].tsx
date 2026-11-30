@@ -172,7 +172,7 @@ export default function QuizScreen() {
   const retryAllowed = result
     ? canRetryQuiz({ passed: result.passed, fichas: result.fichas })
     : false;
-  const videoBlocked = status?.videoWatched === false && !status.completed;
+  const videoBlocked = status?.requiresVideo !== false && status?.videoWatched === false && !status.completed;
   const quizBlocked = noFichas || (!!status && !canStartQuiz(status));
 
   if (statusQuery.isLoading && !status) {
@@ -413,6 +413,25 @@ export default function QuizScreen() {
                       {!correct && itemResult ? (
                         <AppText variant="small" color={palette.success} style={styles.reviewAnswer}>
                           Correta: {item.options[itemResult.correctIndex]}
+                        </AppText>
+                      ) : null}
+                      {itemResult?.explanation ? (
+                        <AppText
+                          variant="caption"
+                          color={palette.textSecondary}
+                          style={styles.reviewExplanation}
+                        >
+                          {itemResult.explanation}
+                        </AppText>
+                      ) : null}
+                      {!correct && itemResult?.selectedOptionExplanation ? (
+                        <AppText variant="caption" color={palette.textMuted} style={styles.reviewExplanation}>
+                          Sua escolha: {itemResult.selectedOptionExplanation}
+                        </AppText>
+                      ) : null}
+                      {!correct && itemResult?.correctOptionExplanation ? (
+                        <AppText variant="caption" color={palette.success} style={styles.reviewExplanation}>
+                          Correta: {itemResult.correctOptionExplanation}
                         </AppText>
                       ) : null}
                     </View>
@@ -874,6 +893,11 @@ const styles = StyleSheet.create({
   reviewAnswer: {
     marginTop: 3,
     lineHeight: 17,
+  },
+  reviewExplanation: {
+    marginTop: 4,
+    lineHeight: 16,
+    fontSize: 10,
   },
   resultActions: {
     gap: spacing.xs,
