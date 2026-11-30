@@ -525,8 +525,13 @@ public class FinaFallbackResponder {
             case "VOLATILITY" -> new Response(volatility(context), "VOLATILITY");
             case "FIXED_INCOME" -> new Response(fixedIncome(), "FIXED_INCOME");
             case "INSIGHT" -> new Response(insight(context), "INSIGHT");
-            case "HOW_ARE_YOU", "GREETING", "ABOUT" ->
-                    new Response(greeting(context, name), "GREETING");
+            case "HOW_ARE_YOU", "GREETING" -> new Response(
+                    "Agora podemos olhar o que você quiser da sua jornada. Me diz o que "
+                            + "está mais presente: uma meta, seus aportes, a simulação ou "
+                            + "alguma dúvida?", "GREETING_FOLLOWUP");
+            case "ABOUT" -> new Response(
+                    "Se quiser, podemos começar por algo concreto da sua jornada. "
+                            + "O que você quer olhar?", "ABOUT_FOLLOWUP");
             default -> null;
         };
     }
