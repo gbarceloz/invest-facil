@@ -21,6 +21,7 @@ import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Disclaimer } from "@/components/ui/Disclaimer";
+import { LabCompletion } from "@/components/learning/LabCompletion";
 import { Screen } from "@/components/ui/Screen";
 import { StackHeader } from "@/components/ui/StackHeader";
 import { TextField } from "@/components/ui/TextField";
@@ -429,6 +430,7 @@ export default function SimulatorScreen() {
         )}
       </View>
 
+      <LabCompletion ready={Boolean(result)} />
       <Disclaimer />
     </Screen>
   );

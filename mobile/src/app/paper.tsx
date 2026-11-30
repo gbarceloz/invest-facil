@@ -11,6 +11,7 @@ import { StackHeader } from "@/components/ui/StackHeader";
 import { TextField } from "@/components/ui/TextField";
 import { api, ApiError } from "@/services/api/client";
 import { palette, spacing } from "@/theme";
+import { LabCompletion } from "@/components/learning/LabCompletion";
 import type { MarketResponse, PaperEquityPoint, PaperPortfolio } from "@/types/api";
 
 function money(value: number): string {
@@ -30,6 +31,11 @@ export default function PaperTradingScreen() {
   const [fees, setFees] = useState("0");
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [practiceReady, setPracticeReady] = useState(false);
+
+  useEffect(() => {
+    if (notice?.includes("simulada")) setPracticeReady(true);
+  }, [notice]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
 
@@ -313,6 +319,7 @@ export default function PaperTradingScreen() {
         </>
       ) : null}
 
+      <LabCompletion ready={practiceReady} />
       <Button label="Voltar" variant="ghost" onPress={() => router.back()} fullWidth />
     </Screen>
   );

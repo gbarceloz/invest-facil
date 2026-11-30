@@ -28,9 +28,15 @@ function questions(exercise: LessonExercise): Question[] {
   });
 }
 
-function labRoute(kind: LessonExercise["kind"]): "/labs/orcamento" | "/labs/reserva" | null {
+function labRoute(kind: LessonExercise["kind"], config: Record<string, unknown>): "/labs/orcamento" | "/labs/reserva" | "/simulador" | "/renda-fixa" | "/paper" | null {
+  const target = typeof config?.target === "string" ? config.target : null;
+  if (target === "simulador") return "/simulador";
+  if (target === "renda-fixa") return "/renda-fixa";
+  if (target === "paper") return "/paper";
   if (kind === "BUDGET_LAB") return "/labs/orcamento";
   if (kind === "RESERVE_LAB") return "/labs/reserva";
+  if (kind === "FIXED_INCOME_LAB") return "/renda-fixa";
+  if (kind === "PAPER_TRADING_LAB") return "/paper";
   return null;
 }
 
@@ -95,7 +101,7 @@ function PracticeExercise({
   const [done, setDone] = useState(completed);
   const [xp, setXp] = useState(0);
   const list = questions(exercise);
-  const route = labRoute(exercise.kind);
+  const route = labRoute(exercise.kind, exercise.config);
   const canSubmit = list.length > 0 && list.every((item) => (answers[item.id] ?? "").trim());
 
   async function complete() {

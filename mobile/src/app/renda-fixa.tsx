@@ -11,6 +11,7 @@ import { StackHeader } from "@/components/ui/StackHeader";
 import { TextField } from "@/components/ui/TextField";
 import { api, ApiError } from "@/services/api/client";
 import { palette, spacing } from "@/theme";
+import { LabCompletion } from "@/components/learning/LabCompletion";
 import type { FixedIncomeProduct, FixedIncomeResult } from "@/types/api";
 
 const products: { value: FixedIncomeProduct; label: string }[] = [
@@ -118,6 +119,7 @@ export default function FixedIncomeScreen() {
         </>
       ) : null}
 
+      <LabCompletion ready={Boolean(result)} />
       <Button label="Voltar" variant="ghost" onPress={() => router.back()} fullWidth />
     </Screen>
   );

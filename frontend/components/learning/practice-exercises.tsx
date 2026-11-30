@@ -30,7 +30,11 @@ function questions(exercise: LessonExercise): Question[] {
 }
 
 function labHref(exercise: LessonExercise, lessonSlug: string): string | null {
+  const target = typeof exercise.config?.target === "string" ? exercise.config.target : null;
   const query = `?lesson=${encodeURIComponent(lessonSlug)}&exercise=${encodeURIComponent(exercise.slug)}`;
+  if (target === "simulador") return `/app/simulador${query}`;
+  if (target === "renda-fixa") return `/app/renda-fixa${query}`;
+  if (target === "paper") return `/app/paper${query}`;
   switch (exercise.kind) {
     case "BUDGET_LAB":
       return `/app/labs/orcamento${query}`;

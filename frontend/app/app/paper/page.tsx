@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { PageHeader, Stat } from "@/components/page";
 import { Alert, Disclaimer } from "@/components/ui";
+import { LabCompletion } from "@/components/learning/lab-completion";
 import { api, ApiError } from "@/lib/api";
 import { money } from "@/lib/format";
 import type { MarketResponse, PaperEquityPoint, PaperPortfolio, PaperPosition } from "@/lib/types";
@@ -37,6 +38,7 @@ export default function PaperTradingPage() {
   const [notice, setNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [practiceReady, setPracticeReady] = useState(false);
 
   const selected = useMemo(
     () => portfolios.find((item) => item.id === selectedId) ?? portfolios[0] ?? null,
@@ -106,6 +108,7 @@ export default function PaperTradingPage() {
       setNotice(
         `${side === "BUY" ? "Compra" : "Venda"} simulada de ${symbol} registrada com preço de referência.`,
       );
+      setPracticeReady(true);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Não foi possível registrar a operação.");
     } finally {
@@ -403,6 +406,7 @@ export default function PaperTradingPage() {
         </div>
       )}
 
+      <LabCompletion ready={practiceReady} />
       <Disclaimer text="Paper trading educativo. Cotações podem estar atrasadas ou indisponíveis; operações são bloqueadas quando a fonte não está atualizada. Não há recomendação individual de compra ou venda." />
     </div>
   );

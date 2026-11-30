@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Calculator, Landmark, Percent, TrendingUp } from "lucide-react";
 import { PageHeader, Stat } from "@/components/page";
 import { Alert, Disclaimer } from "@/components/ui";
+import { LabCompletion } from "@/components/learning/lab-completion";
 import { api, ApiError } from "@/lib/api";
 import { money } from "@/lib/format";
 import type { FixedIncomeProduct, FixedIncomeResult } from "@/lib/types";
@@ -186,6 +187,7 @@ export default function FixedIncomePage() {
         </section>
       </div>
 
+      <LabCompletion ready={Boolean(result)} />
       <Disclaimer text="Ferramenta educativa com taxas informadas pelo usuário. Não há cotação automática, recomendação, oferta ou garantia de retorno. Regras tributárias e custos variam por produto e instituição." />
     </div>
   );

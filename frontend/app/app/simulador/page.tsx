@@ -20,6 +20,7 @@ import { money, percent } from "@/lib/format";
 import type { SavedScenario, ScenarioInput, ScenarioResult } from "@/lib/types";
 import { PageHeader, Stat } from "@/components/page";
 import { Alert, Disclaimer } from "@/components/ui";
+import { LabCompletion } from "@/components/learning/lab-completion";
 
 const SimulationChart = dynamic(
   () => import("@/components/charts/simulation-chart").then((mod) => mod.SimulationChart),
@@ -402,6 +403,7 @@ export default function SimulatorPage() {
               resultado até um novo cálculo — evitando salvar um cenário diferente do exibido.
             </p>
           )}
+          <LabCompletion ready={Boolean(result)} />
           <Disclaimer text={result?.disclaimer} />
         </section>
       </div>

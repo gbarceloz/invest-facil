@@ -283,6 +283,21 @@
                   ],
                   "correctIndex": 2
                 }
+              ],
+              "exercises": [
+                {
+                  "slug": "laboratorio-juros-compostos",
+                  "title": "Laboratório de juros compostos",
+                  "description": "Abra o simulador, altere as variáveis e compare cenários antes de concluir.",
+                  "kind": "FIXED_INCOME_LAB",
+                  "passingScore": 1,
+                  "order": 1,
+                  "config": {
+                    "lab": "compound-interest",
+                    "target": "simulador",
+                    "prompt": "Simule um cenário educativo e compare resultados."
+                  }
+                }
               ]
             },
             {
@@ -483,6 +498,21 @@
                   ],
                   "correctIndex": 1
                 }
+              ],
+              "exercises": [
+                {
+                  "slug": "laboratorio-renda-fixa",
+                  "title": "Laboratório de renda fixa",
+                  "description": "Compare CDI, Selic e poupança com premissas explícitas.",
+                  "kind": "FIXED_INCOME_LAB",
+                  "passingScore": 1,
+                  "order": 1,
+                  "config": {
+                    "lab": "fixed-income",
+                    "target": "renda-fixa",
+                    "prompt": "Rode um cenário e explique as limitações."
+                  }
+                }
               ]
             },
             {
@@ -511,6 +541,21 @@
                     "Ausência de custos"
                   ],
                   "correctIndex": 1
+                }
+              ],
+              "exercises": [
+                {
+                  "slug": "laboratorio-paper-trading",
+                  "title": "Laboratório de paper trading",
+                  "description": "Experimente uma operação fictícia e observe o resultado.",
+                  "kind": "PAPER_TRADING_LAB",
+                  "passingScore": 1,
+                  "order": 1,
+                  "config": {
+                    "lab": "paper",
+                    "target": "paper",
+                    "prompt": "Use apenas dinheiro fictício."
+                  }
                 }
               ]
             },
