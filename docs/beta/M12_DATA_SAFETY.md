@@ -20,6 +20,9 @@ página de privacidade.
 | Informações financeiras | metas, faixa de renda, poupança, despesas, dívidas, reserva | Sim, informado pelo usuário | Não | funcionalidade educativa e projeções | Não | anonimizado |
 | Informações financeiras | carteira fictícia, ordens simuladas | Sim | Não | Paper Trading educativo | Não | removido/anonimizado |
 | Atividade no app | aulas, vídeos, quiz, XP, conquistas, sequência | Sim | Sim | progresso educacional | Não | pseudonimizado |
+| Atividade no app | eventos de aprendizagem e funil (aula iniciada/concluída, quiz, prática) | Sim | Sim | melhoria do produto e histórico | Não | pseudonimizado |
+| Atividade no app | domínio por conceito e revisões recomendadas | Sim | Não | personalização educacional | Não | pseudonimizado |
+| Atividade no app | atividades práticas concluídas | Sim | Não | histórico e XP | Não | anonimizado/removido |
 | Atividade no app | preferências de notificação | Sim | Não | entrega de notificações | Não | removido |
 | Informações e desempenho do app | logs de erro, traceId, status HTTP | Sim (servidor) | Sim | segurança e operação | Não | retenção de segurança |
 | IDs de dispositivo | token push / device ID | **Não no beta** | Não | push, quando habilitado | Não | removido |
@@ -35,7 +38,9 @@ página de privacidade.
 - **Venda de dados:** não.
 - **Publicidade:** não há SDK de anúncios; não há Advertising ID.
 - **Analytics de terceiros:** não há Sentry/Firebase Analytics/Amplitude/
-  Mixpanel/Segment.
+  Mixpanel/Segment. A M13 adiciona um analytics próprio, pseudônimo e agregado,
+  sem respostas financeiras detalhadas, senhas ou conteúdo de reflexões.
+- **Painel interno:** métricas agregadas acessíveis apenas por ADMIN.
 - **Rastreamento entre apps/sites:** não.
 - **Criptografia em trânsito:** HTTPS/TLS em website, API e Storage.
 - **Criptografia em repouso:** depende do provedor (PostgreSQL/Render,

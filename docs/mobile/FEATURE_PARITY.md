@@ -1,8 +1,8 @@
-# Matriz de paridade website ↔ Android — M11
+# Matriz de paridade website ↔ Android — M13
 
-**Data:** 29/11/2026
+**Data:** 30/11/2026
 **Website:** `frontend/` (`https://invest-facil-beige.vercel.app`)
-**Android:** `mobile/` (`br.com.investfacil.app`, 0.9.0)
+**Android:** `mobile/` (`br.com.investfacil.app`, 1.0.0 RC)
 **Backend:** API única no Render; Android e website usam os mesmos endpoints.
 
 Estados: **NATIVO E COMPLETO**, **EXISTE MAS PRECISA DE ADAPTAÇÃO**,
@@ -43,6 +43,7 @@ Estados: **NATIVO E COMPLETO**, **EXISTE MAS PRECISA DE ADAPTAÇÃO**,
 | Conquistas | Sim | Sim | — | **NATIVO E COMPLETO** |
 | Saúde financeira | Sim | Sim | — | **NATIVO E COMPLETO** |
 | Resumo de metas | Sim | Sim | — | **NATIVO E COMPLETO** |
+| Dashboard educacional (próxima atividade, revisões, domínio) | Sim | Sim | — | **NATIVO E COMPLETO** |
 | Cotação/mercado | Sim | Sim | — | **NATIVO E COMPLETO** |
 | Atalhos educacionais | Sim | Sim | — | **NATIVO E COMPLETO** |
 
@@ -72,6 +73,13 @@ Estados: **NATIVO E COMPLETO**, **EXISTE MAS PRECISA DE ADAPTAÇÃO**,
 | XP/conquistas/conclusão | Sim | Sim | — | **NATIVO E COMPLETO** |
 | Biblioteca e artigos | Sim | Sim | — | **NATIVO E COMPLETO** |
 | Busca | Sim | Sim | — | **NATIVO E COMPLETO** |
+| Unidades e metadados de aula (objetivos, nível, fontes, versão) | Sim | Sim | — | **NATIVO E COMPLETO** — website e app consomem o mesmo catálogo |
+| Aulas textuais com quiz e prática | Sim | Sim | — | **NATIVO E COMPLETO** — Módulo 02 |
+| Atividades práticas (reflexão, orçamento, reserva) | Sim | Sim | — | **NATIVO E COMPLETO** — conclusão idempotente e XP |
+| Histórico e domínio de conceitos | Sim | Sim | — | **NATIVO E COMPLETO** — dashboard educacional |
+| Recomendação de revisão e adiamento | Sim | Parcial | — | **PARCIAL** — app exibe recomendação; adiar é feito no website |
+| Laboratório de orçamento | Sim (`/app/labs/orcamento`) | Sim (`/labs/orcamento`) | — | **NATIVO E COMPLETO** |
+| Laboratório de reserva | Sim (`/app/labs/reserva`) | Sim (`/labs/reserva`) | — | **NATIVO E COMPLETO** — cria meta via API existente |
 
 ## Simuladores
 
@@ -115,6 +123,7 @@ Estados: **NATIVO E COMPLETO**, **EXISTE MAS PRECISA DE ADAPTAÇÃO**,
 | Cripto/Bitcoin | Sim | Sim | — | **NATIVO E COMPLETO** |
 | Landing page | Sim | — | Aquisição web | **NÃO APLICÁVEL AO ANDROID** |
 | Admin de vídeos | Backend/admin web | — | Operação interna | **NÃO APLICÁVEL AO ANDROID** |
+| Admin de conteúdo e analytics | `/app/admin/conteudo`, `/app/admin/analytics` | — | Operação interna | **NÃO APLICÁVEL AO ANDROID** — apenas ADMIN web |
 | Termos/privacidade | Sim | Link externo | Conteúdo legal | **NÃO APLICÁVEL AO ANDROID** |
 
 ## Itens ainda não concluídos
