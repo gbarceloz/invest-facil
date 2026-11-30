@@ -148,6 +148,9 @@ function startBackend(): ChildProcess {
     MARKET_ENABLED: "false",
     BITCOIN_MARKET_ENABLED: "false",
     APP_DEMO_ENABLED: "false",
+    FINA_SCHEDULER_ENABLED: "false",
+    FINA_FREE_LLM_ENABLED: "false",
+    FINA_EXTERNAL_RESEARCH_ENABLED: "false",
     CORS_ALLOWED_ORIGINS: "http://127.0.0.1:3100,http://localhost:3100",
     NEXT_TELEMETRY_DISABLED: "1",
   };

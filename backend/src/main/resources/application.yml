@@ -179,6 +179,13 @@ app:
     max-history-messages: ${FINA_MAX_HISTORY_MESSAGES:16}
     max-insights-per-week: ${FINA_MAX_INSIGHTS_PER_WEEK:4}
     request-timeout-ms: ${FINA_REQUEST_TIMEOUT_MS:20000}
+    free-llm-enabled: ${FINA_FREE_LLM_ENABLED:true}
+    free-llm-base-url: ${FINA_FREE_LLM_BASE_URL:https://text.pollinations.ai/openai}
+    free-llm-model: ${FINA_FREE_LLM_MODEL:openai}
+    free-llm-api-key: ${FINA_FREE_LLM_API_KEY:}
+    free-llm-timeout-ms: ${FINA_FREE_LLM_TIMEOUT_MS:12000}
+    external-research-enabled: ${FINA_EXTERNAL_RESEARCH_ENABLED:true}
+    external-research-timeout-ms: ${FINA_EXTERNAL_RESEARCH_TIMEOUT_MS:5000}
 
 logging:
   level:

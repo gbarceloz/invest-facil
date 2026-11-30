@@ -186,5 +186,20 @@ public class AppProperties {
         private int maxHistoryMessages = 16;
         private int maxInsightsPerWeek = 4;
         private int requestTimeoutMs = 20_000;
+        /**
+         * Provedor público OpenAI-compatible usado quando não há chave própria.
+         * O contexto enviado é anonimizado; pode ser desligado em produção.
+         */
+        private boolean freeLlmEnabled = true;
+        private String freeLlmBaseUrl = "https://text.pollinations.ai/openai";
+        private String freeLlmModel = "openai";
+        private String freeLlmApiKey = "";
+        private int freeLlmTimeoutMs = 12_000;
+        /**
+         * Consulta fontes externas confiáveis (Banco Central e Wikipédia) quando
+         * o catálogo interno não cobre o tema. Nunca faz scraping de sites aleatórios.
+         */
+        private boolean externalResearchEnabled = true;
+        private int externalResearchTimeoutMs = 5_000;
     }
 }

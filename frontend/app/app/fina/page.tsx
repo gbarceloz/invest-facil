@@ -67,23 +67,94 @@ function formatTime(iso: string) {
   });
 }
 
+function renderInline(text: string, keyPrefix: string) {
+  const parts = text.split(
+    /(\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\)|https?:\/\/[^\s)]+)/g,
+  );
+  return parts.map((part, index) => {
+    const key = `${keyPrefix}-${index}`;
+    if (part.startsWith("**") && part.endsWith("**")) {
+      return (
+        <strong key={key} className="font-semibold text-neutral-50">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    const markdownLink = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+    if (markdownLink) {
+      return (
+        <a
+          key={key}
+          href={markdownLink[2]}
+          target="_blank"
+          rel="noreferrer"
+          className="text-accent underline decoration-accent/40 underline-offset-2 hover:decoration-accent"
+        >
+          {markdownLink[1]}
+        </a>
+      );
+    }
+    if (/^https?:\/\//.test(part)) {
+      return (
+        <a
+          key={key}
+          href={part}
+          target="_blank"
+          rel="noreferrer"
+          className="break-words text-accent underline decoration-accent/40 underline-offset-2 hover:decoration-accent"
+        >
+          {part}
+        </a>
+      );
+    }
+    return <span key={key}>{part}</span>;
+  });
+}
+
 function RichText({ text }: { text: string }) {
   return (
-    <div className="space-y-2">
+    <div className="space-y-1.5">
       {text.split("\n").map((line, lineIndex) => {
-        if (!line.trim()) return <div key={lineIndex} className="h-0.5" />;
-        const parts = line.split(/(\*\*[^*]+\*\*)/g);
+        const trimmed = line.trim();
+        if (!trimmed) return <div key={lineIndex} className="h-1" />;
+        if (/^#{1,4}\s+/.test(trimmed)) {
+          return (
+            <p
+              key={lineIndex}
+              className="pt-1 text-[14px] font-bold leading-5 text-neutral-50"
+            >
+              {renderInline(trimmed.replace(/^#{1,4}\s+/, ""), `h${lineIndex}`)}
+            </p>
+          );
+        }
+        if (/^[-*•]\s+/.test(trimmed)) {
+          return (
+            <div key={lineIndex} className="flex gap-2 pl-0.5">
+              <span className="mt-0.5 shrink-0 text-accent" aria-hidden="true">
+                •
+              </span>
+              <p className="min-w-0 flex-1">
+                {renderInline(trimmed.replace(/^[-*•]\s+/, ""), `b${lineIndex}`)}
+              </p>
+            </div>
+          );
+        }
+        const numbered = trimmed.match(/^(\d+)\.\s+(.*)$/);
+        if (numbered) {
+          return (
+            <div key={lineIndex} className="flex gap-2 pl-0.5">
+              <span className="min-w-[1.1rem] shrink-0 font-semibold text-accent">
+                {numbered[1]}.
+              </span>
+              <p className="min-w-0 flex-1">
+                {renderInline(numbered[2], `n${lineIndex}`)}
+              </p>
+            </div>
+          );
+        }
         return (
           <p key={lineIndex} className="whitespace-pre-wrap">
-            {parts.map((part, partIndex) =>
-              part.startsWith("**") && part.endsWith("**") ? (
-                <strong key={partIndex} className="font-semibold text-neutral-50">
-                  {part.slice(2, -2)}
-                </strong>
-              ) : (
-                <span key={partIndex}>{part}</span>
-              ),
-            )}
+            {renderInline(line, `p${lineIndex}`)}
           </p>
         );
       })}

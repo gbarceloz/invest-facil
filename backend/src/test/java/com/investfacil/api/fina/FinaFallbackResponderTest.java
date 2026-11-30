@@ -65,6 +65,35 @@ class FinaFallbackResponderTest {
     }
 
     @Test
+    void adaptsCdiExplanationToChildlikeStyle() {
+        var response = responder.respond(context(),
+                "Me explique CDI como se eu fosse uma criança");
+        assertEquals("FIXED_INCOME", response.intent());
+        assertTrue(response.content().contains("empresta R$ 100"), response.content());
+        assertTrue(response.content().contains("régua"), response.content());
+    }
+
+    @Test
+    void appliesStyleToPreviousConceptOnFollowUp() {
+        FinaMessage previous = new FinaMessage();
+        previous.setRole("ASSISTANT");
+        previous.setContent("O CDI é uma taxa de referência da renda fixa.");
+        previous.setMetadata(Map.of("intent", "FIXED_INCOME"));
+
+        var response = responder.respond(context(),
+                "agora explique como se eu fosse uma criança", List.of(previous));
+        assertEquals("FIXED_INCOME", response.intent());
+        assertTrue(response.content().contains("empresta R$ 100"), response.content());
+    }
+
+    @Test
+    void answersCasualRapportNaturally() {
+        var response = responder.respond(context(), "tu é daora, vlw");
+        assertEquals("RAPPORT", response.intent());
+        assertTrue(response.content().contains("tamo junto"), response.content());
+    }
+
+    @Test
     void followUpAfterGreetingDoesNotRepeatTheGreeting() {
         FinaMessage greeting = new FinaMessage();
         greeting.setRole("ASSISTANT");

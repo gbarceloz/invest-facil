@@ -25,6 +25,7 @@ public class FinaService {
     private final FinaMessageRepository messages;
     private final FinaPreferenceService preferences;
     private final PushNotificationService push;
+    private final FinaLlmRouter llm;
     private final AppProperties properties;
 
     public FinaService(FinaContextService contextService,
@@ -33,6 +34,7 @@ public class FinaService {
                        FinaMessageRepository messages,
                        FinaPreferenceService preferences,
                        PushNotificationService push,
+                       FinaLlmRouter llm,
                        AppProperties properties) {
         this.contextService = contextService;
         this.insightService = insightService;
@@ -40,6 +42,7 @@ public class FinaService {
         this.messages = messages;
         this.preferences = preferences;
         this.push = push;
+        this.llm = llm;
         this.properties = properties;
     }
 
@@ -164,8 +167,7 @@ public class FinaService {
 
     public FinaDtos.StatusView status() {
         return new FinaDtos.StatusView(properties.getFina().isEnabled(),
-                !properties.getFina().getApiKey().isBlank(),
-                properties.getFina().getModel());
+                llm.configured(), llm.modelName());
     }
 
     FinaConversation requireConversation(UUID userId, UUID conversationId) {
