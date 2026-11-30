@@ -32,7 +32,7 @@ public final class PublicVideoCatalog {
                         "por-que-o-dinheiro-tem-valor-v4", 13_512_432, 68),
                 new Entry("como-o-dinheiro-surgiu", "como-o-dinheiro-surgiu-v3",
                         18_595_171, 82),
-                new Entry("o-que-e-inflacao", "o-que-e-inflacao-v5", 13_214_825, 74),
+                new Entry("o-que-e-inflacao", "o-que-e-inflacao-v6", 28_408_411, 108),
                 new Entry("por-que-100-hoje-nao-vale-o-mesmo-no-futuro",
                         "por-que-100-hoje-nao-vale-o-mesmo-no-futuro-v5",
                         24_578_828, 102),

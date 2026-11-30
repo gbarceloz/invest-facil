@@ -232,11 +232,11 @@ describe("vídeos do Módulo 01 (local e externo)", () => {
       "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01",
     );
     expect(module01VideoAssets("o-que-e-inflacao")).toEqual({
-      mp4: "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/o-que-e-inflacao-v5.mp4",
+      mp4: "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/o-que-e-inflacao-v6.mp4",
       poster:
-        "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/o-que-e-inflacao-v5.jpg",
+        "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/o-que-e-inflacao-v6.jpg",
       captions:
-        "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/o-que-e-inflacao-v5.vtt",
+        "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/o-que-e-inflacao-v6.vtt",
     });
   });
 
