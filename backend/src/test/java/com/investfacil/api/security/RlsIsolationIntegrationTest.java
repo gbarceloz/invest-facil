@@ -14,10 +14,12 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.boot.DefaultApplicationArguments;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.init.ScriptUtils;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.mock.env.MockEnvironment;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -309,8 +311,8 @@ class RlsIsolationIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"unknown-" + UUID.randomUUID()
                                 + "@example.com\",\"password\":\"Teste@123\"}"))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.code").value("ACCOUNT_NOT_FOUND"));
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
         assertTrue(adminJdbc.queryForObject(
                 "select count(*) from investfacil.auth_event where user_id is null",
                 Integer.class) >= 1);
@@ -753,11 +755,11 @@ class RlsIsolationIntegrationTest {
         assertEquals(0, adminJdbc.queryForObject(
                 "select count(*) from pg_tables where schemaname = 'investfacil'"
                         + " and tableowner = 'investfacil_runtime'", Integer.class));
-        assertEquals(40, adminJdbc.queryForObject(
+        assertEquals(41, adminJdbc.queryForObject(
                 "select count(*) from pg_tables where schemaname = 'investfacil'"
                         + " and tableowner = 'investfacil_migrate'"
                         + " and tablename <> 'flyway_schema_history'", Integer.class));
-        assertEquals(40, adminJdbc.queryForObject(
+        assertEquals(41, adminJdbc.queryForObject(
                 "select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace"
                         + " where n.nspname = 'investfacil' and c.relkind = 'r'"
                         + " and c.relrowsecurity and c.relforcerowsecurity"
@@ -847,9 +849,28 @@ class RlsIsolationIntegrationTest {
                         + " where oid = to_regprocedure("
                         + " 'investfacil.apply_table_security()')::regprocedure",
                 Integer.class), "função legada deve ter sido removida");
-        assertEquals(19, adminJdbc.queryForObject(
+        assertEquals(20, adminJdbc.queryForObject(
                 "select count(*) from investfacil.flyway_schema_history"
                         + " where success = true and type = 'SQL'", Integer.class));
+    }
+
+    @Test
+    void guardAcceptsSchemaBeforeAndAfterEmailOutboxMigration() throws Exception {
+        assertDoesNotThrow(securityGuard::verify, "schema V20 deve passar no guard");
+
+        adminJdbc.execute("DROP TABLE investfacil.email_outbox CASCADE");
+        try {
+            assertDoesNotThrow(securityGuard::verify,
+                    "schema V19 sem email_outbox deve passar no guard");
+        } finally {
+            try (Connection connection = adminDataSource.getConnection();
+                 Statement statement = connection.createStatement()) {
+                statement.execute("SET ROLE investfacil_migrate");
+                ScriptUtils.executeSqlScript(connection,
+                        new ClassPathResource("db/migration/V20__email_outbox.sql"));
+            }
+        }
+        assertDoesNotThrow(securityGuard::verify, "schema V20 restaurado deve passar no guard");
     }
 
     @Test
@@ -864,7 +885,7 @@ class RlsIsolationIntegrationTest {
         assertEquals(0, adminJdbc.queryForObject(
                 "select count(*) from pg_policies where schemaname = 'investfacil'"
                         + " and policyname = 'app_rw'", Integer.class));
-        assertEquals(93, adminJdbc.queryForObject(
+        assertEquals(95, adminJdbc.queryForObject(
                 "select count(*) from pg_policies where schemaname = 'investfacil'"
                         + " and policyname like 's24_%'", Integer.class));
         assertEquals(18, adminJdbc.queryForObject(
@@ -873,7 +894,7 @@ class RlsIsolationIntegrationTest {
         assertEquals(4, adminJdbc.queryForObject(
                 "select count(*) from pg_policies where schemaname = 'investfacil'"
                         + " and policyname like 'onb_%'", Integer.class));
-        assertEquals(40, adminJdbc.queryForObject(
+        assertEquals(41, adminJdbc.queryForObject(
                 "select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace"
                         + " where n.nspname = 'investfacil' and c.relkind = 'r'"
                         + " and c.relrowsecurity and c.relforcerowsecurity"

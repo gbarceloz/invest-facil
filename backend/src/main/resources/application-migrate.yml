@@ -1,0 +1,56 @@
+# ============================================================================
+# Invest Fácil API — perfil `migrate` (SEC-001-11)
+#
+# Job SEPARADO de migration: aplica o Flyway e ENCERRA. Não serve HTTP,
+# não inicializa JPA/seed/scheduling e não usa a credencial de runtime.
+#
+# Como executar (mesma imagem do web service; NÃO rode contra produção sem
+# autorização explícita):
+#   java -jar app.jar --spring.profiles.active=migrate
+#   (ou java ... com.investfacil.api.migration.MigrationApplication
+#    --spring.profiles.active=migrate)
+#
+# Credencial de migration SOMENTE no ambiente deste job (nunca no web service):
+#   SPRING_FLYWAY_URL       — JDBC URL da identidade de migration
+#   SPRING_FLYWAY_USER      — ex.: investfacil_migrate (owner do schema)
+#   SPRING_FLYWAY_PASSWORD  — segredo do painel do Render; nunca versionado
+#
+# Os três SPRING_FLYWAY_* são OBRIGATÓRIOS neste perfil; sem eles o startup
+# falha explicitamente. Nada aqui é aceito como SPRING_DATASOURCE_*.
+# ============================================================================
+
+spring:
+  main:
+    web-application-type: none
+    banner-mode: off
+  flyway:
+    enabled: true
+    url: ${SPRING_FLYWAY_URL}
+    user: ${SPRING_FLYWAY_USER}
+    password: ${SPRING_FLYWAY_PASSWORD}
+    schemas: investfacil
+    default-schema: investfacil
+  jpa:
+    hibernate:
+      ddl-auto: none
+  task:
+    scheduling:
+      enabled: false
+    execution:
+      enabled: false
+
+app:
+  seed:
+    content: false
+  demo:
+    enabled: false
+  push:
+    enabled: false
+
+management:
+  endpoint:
+    health:
+      group:
+        readiness:
+          include: readinessState
+

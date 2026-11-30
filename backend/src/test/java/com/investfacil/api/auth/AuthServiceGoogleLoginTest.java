@@ -40,7 +40,7 @@ class AuthServiceGoogleLoginTest {
     @Mock
     private JwtService jwt;
     @Mock
-    private EmailService email;
+    private EmailOutboxService emailOutbox;
     @Mock
     private SecretCipher cipher;
     @Mock
@@ -51,13 +51,15 @@ class AuthServiceGoogleLoginTest {
     private PasswordEncoder encoder;
     @Mock
     private UserContext context;
+    @Mock
+    private LoginThrottleService loginThrottle;
 
     private AuthService service;
 
     @BeforeEach
     void setUp() {
-        service = new AuthService(users, refreshTokens, emailTokens, audit, jwt, email,
-                cipher, totp, properties, encoder, context);
+        service = new AuthService(users, refreshTokens, emailTokens, audit, jwt, emailOutbox,
+                cipher, totp, properties, encoder, context, loginThrottle);
     }
 
     @Test

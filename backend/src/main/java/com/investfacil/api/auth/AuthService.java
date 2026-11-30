@@ -1,6 +1,7 @@
 package com.investfacil.api.auth;
 
 import com.investfacil.api.common.error.BusinessException;
+import com.investfacil.api.common.error.LoginThrottledException;
 import com.investfacil.api.common.context.UserContext;
 import com.investfacil.api.common.security.JwtService;
 import com.investfacil.api.common.security.SecretCipher;
@@ -25,6 +26,9 @@ import java.util.UUID;
 @Service
 public class AuthService {
 
+    /** SEC-001-01: resposta genérica para credencial inválida/lockout; idêntica para e-mail inexistente. */
+    public static final String GENERIC_INVALID_CREDENTIALS = "E-mail ou senha inválidos.";
+
     public record ClientContext(String ip, String userAgent) {
     }
 
@@ -40,30 +44,32 @@ public class AuthService {
     private final EmailTokenRepository emailTokens;
     private final AuthAuditService audit;
     private final JwtService jwt;
-    private final EmailService email;
+    private final EmailOutboxService emailOutbox;
     private final SecretCipher cipher;
     private final TotpService totp;
     private final AppProperties properties;
     private final PasswordEncoder encoder;
     private final UserContext context;
+    private final LoginThrottleService loginThrottle;
     private final String dummyHash;
 
     public AuthService(UserService users, RefreshTokenRepository refreshTokens,
                        EmailTokenRepository emailTokens, AuthAuditService audit,
-                       JwtService jwt, EmailService email, SecretCipher cipher,
+                       JwtService jwt, EmailOutboxService emailOutbox, SecretCipher cipher,
                        TotpService totp, AppProperties properties, PasswordEncoder encoder,
-                       UserContext context) {
+                       UserContext context, LoginThrottleService loginThrottle) {
         this.users = users;
         this.refreshTokens = refreshTokens;
         this.emailTokens = emailTokens;
         this.audit = audit;
         this.jwt = jwt;
-        this.email = email;
+        this.emailOutbox = emailOutbox;
         this.cipher = cipher;
         this.totp = totp;
         this.properties = properties;
         this.encoder = encoder;
         this.context = context;
+        this.loginThrottle = loginThrottle;
         this.dummyHash = encoder.encode(TokenHasher.randomToken());
     }
 
@@ -85,45 +91,70 @@ public class AuthService {
         // registrada assim que o link oficial é aberto.
         User user = users.create(request.name(), normalized, request.password(), Role.USER, false);
         bindUser(user);
-        String rawToken = issueEmailToken(user, EmailTokenType.EMAIL_VERIFY, Duration.ofHours(24));
-        email.sendVerification(user, rawToken);
+        IssuedEmailToken issued = issueEmailToken(user, EmailTokenType.EMAIL_VERIFY, Duration.ofHours(24));
+        // SEC-001-19: enqueue na MESMA transação; NUNCA chama provedor aqui.
+        emailOutbox.enqueue(user.getId(), EmailTokenType.EMAIL_VERIFY, issued.tokenId());
         audit.record(user.getId(), "REGISTER", context.ip(), context.userAgent(), "created");
         return new RegistrationResult(
                 "Conta criada. Enviamos um link de confirmação para o seu e-mail.",
-                properties.getAuth().isExposeDevTokens() ? rawToken : null);
+                properties.getAuth().isExposeDevTokens() ? issued.rawToken() : null);
     }
 
     public AuthResult login(AuthDtos.LoginRequest request, ClientContext context) {
-        User user = users.findByEmail(request.email()).orElse(null);
+        String ip = context == null ? null : context.ip();
+        String userAgent = context == null ? null : context.userAgent();
+        // SEC-001-01: mesma chave (conta normalizada) para e-mail inexistente/existente;
+        // dummy hash mantém custo comparável; resposta externa idêntica.
+        String normalizedEmail = UserService.normalize(request.email());
+
+        // 1) Throttle ANTES da senha. 429 + Retry-After só para IP/par; nunca 423.
+        //    Bloqueio temporário é do PAR (conta+IP), nunca da conta inteira.
+        LoginThrottleService.ThrottleStatus throttle = loginThrottle.checkBeforeAttempt(normalizedEmail, ip);
+        if (throttle.blocked()) {
+            audit.record(null, LoginThrottleService.EVENT_LOGIN_THROTTLED, ip, userAgent, "pair-throttled");
+            throw new LoginThrottledException(throttle.retryAfterSeconds());
+        }
+
+        User user = users.findByEmail(normalizedEmail).orElse(null);
         if (user == null) {
-            // Mantém custo comparável ao de uma senha errada. O produto orienta
-            // explicitamente o cadastro quando não há conta; o rate limit por IP
-            // e o 409 do cadastro já limitam enumeração massiva.
+            // Mantém custo comparável ao de uma senha errada e a MESMA resposta
+            // (401 genérico) de uma senha incorreta: sem enumeração de conta.
             encoder.matches(request.password(), dummyHash);
-            audit.record(null, "LOGIN_FAIL", context.ip(), context.userAgent(), "unknown-email");
-            throw BusinessException.accountNotFound(
-                    "Não encontramos uma conta com este e-mail. Crie sua conta para continuar.");
+            registerThrottleFailure(normalizedEmail, ip, userAgent, null);
+            audit.record(null, "LOGIN_FAIL", ip, userAgent, "unknown-email");
+            throw BusinessException.unauthorized(GENERIC_INVALID_CREDENTIALS);
         }
         bindUser(user);
-        if (user.isLocked(Instant.now())) {
-            audit.record(user.getId(), "LOGIN_FAIL", context.ip(), context.userAgent(), "locked");
-            throw BusinessException.locked(
-                    "Conta temporariamente bloqueada após tentativas inválidas. Tente novamente mais tarde.");
-        }
+        // SEC-001-01: NÃO há lockout global de conta; não consulta lockedUntil;
+        // NÃO chama registerFailedLogin/lockedUntil para bloquear.
         if (!users.matches(request.password(), user.getPasswordHash())) {
-            users.registerFailedLogin(user.getId());
-            audit.record(user.getId(), "LOGIN_FAIL", context.ip(), context.userAgent(), "bad-password");
-            throw BusinessException.unauthorized("E-mail ou senha inválidos.");
+            registerThrottleFailure(normalizedEmail, ip, userAgent, user.getId());
+            audit.record(user.getId(), "LOGIN_FAIL", ip, userAgent, "bad-password");
+            throw BusinessException.unauthorized(GENERIC_INVALID_CREDENTIALS);
         }
+        // Sucesso zera contadores do par (e da conta); mantém auditoria/limite.
+        loginThrottle.recordSuccess(normalizedEmail, ip);
         if (user.isMfaEnabled()) {
             String challenge = jwt.createMfaChallenge(user.getId());
-            audit.record(user.getId(), "LOGIN_MFA_CHALLENGE", context.ip(), context.userAgent(), "totp");
+            audit.record(user.getId(), "LOGIN_MFA_CHALLENGE", ip, userAgent, "totp");
             return new AuthResult(null, null, 0, UserDtos.UserView.from(user), true, challenge);
         }
         AuthResult result = issueTokens(user, context, null);
         users.registerSuccessfulLogin(user.getId());
-        audit.record(user.getId(), "LOGIN_OK", context.ip(), context.userAgent(), "password");
+        audit.record(user.getId(), "LOGIN_OK", ip, userAgent, "password");
         return result;
+    }
+
+    /** Registra falha no throttle; audita LOGIN_THROTTLED quando dispara limiar (sem e-mail/senha). */
+    private void registerThrottleFailure(String normalizedEmail, String ip, String userAgent,
+                                         UUID userId) {
+        LoginThrottleService.FailureOutcome outcome = loginThrottle.recordFailure(normalizedEmail, ip);
+        if (outcome.pairBlocked()) {
+            audit.record(userId, LoginThrottleService.EVENT_LOGIN_THROTTLED, ip, userAgent, "pair-throttled");
+        }
+        if (outcome.accountThresholdReached()) {
+            audit.record(userId, LoginThrottleService.EVENT_LOGIN_THROTTLED, ip, userAgent, "account-threshold");
+        }
     }
 
     /**
@@ -163,11 +194,7 @@ public class AuthService {
         }
 
         bindUser(user);
-        if (user.isLocked(Instant.now())) {
-            audit.record(user.getId(), "LOGIN_FAIL", client.ip(), client.userAgent(), "locked");
-            throw BusinessException.locked(
-                    "Conta temporariamente bloqueada após tentativas inválidas. Tente novamente mais tarde.");
-        }
+        // SEC-001-01: sem lockout global de conta (não usa lockedUntil; nunca 423).
         AuthResult result = issueTokens(user, client, null);
         users.registerSuccessfulLogin(user.getId());
         audit.record(user.getId(), "LOGIN_OK", client.ip(), client.userAgent(), "google");
@@ -186,9 +213,7 @@ public class AuthService {
         User user = users.findById(userId)
                 .orElseThrow(() -> BusinessException.unauthorized("Desafio de MFA inválido."));
         bindUser(user);
-        if (user.isLocked(Instant.now())) {
-            throw BusinessException.locked("Conta temporariamente bloqueada.");
-        }
+        // SEC-001-01: sem lockout global de conta no login (nunca 423 ACCOUNT_LOCKED).
         if (!user.isMfaEnabled() || user.getMfaSecret() == null) {
             throw BusinessException.unauthorized("MFA não está ativo para esta conta.");
         }
@@ -239,10 +264,7 @@ public class AuthService {
         User user = users.findById(current.getUserId())
                 .orElseThrow(() -> BusinessException.unauthorized("Sessão inválida."));
         bindUser(user);
-        if (user.isLocked(now)) {
-            refreshTokens.revokeFamily(current.getFamilyId(), now);
-            throw BusinessException.locked("Conta temporariamente bloqueada.");
-        }
+        // SEC-001-01: sem lockout global de conta; `lockedUntil` não bloqueia.
 
         AuthResult next = issueTokens(user, context, current.getFamilyId());
         RefreshToken stored = refreshTokens
@@ -314,8 +336,9 @@ public class AuthService {
                 audit.record(user.getId(), "VERIFICATION_RESEND", null, null, "cooldown");
                 return;
             }
-            String raw = issueEmailToken(user, EmailTokenType.EMAIL_VERIFY, Duration.ofHours(24));
-            email.sendVerification(user, raw);
+            IssuedEmailToken issued = issueEmailToken(user, EmailTokenType.EMAIL_VERIFY, Duration.ofHours(24));
+            // SEC-001-19: enqueue na MESMA transação; NUNCA chama provedor aqui.
+            emailOutbox.enqueue(user.getId(), EmailTokenType.EMAIL_VERIFY, issued.tokenId());
             audit.record(user.getId(), "VERIFICATION_RESEND", null, null, "sent");
         });
     }
@@ -324,8 +347,9 @@ public class AuthService {
     public void forgotPassword(String emailAddress) {
         users.findByEmail(emailAddress).ifPresent(user -> {
             bindUser(user);
-            String raw = issueEmailToken(user, EmailTokenType.PASSWORD_RESET, Duration.ofHours(1));
-            email.sendPasswordReset(user, raw);
+            IssuedEmailToken issued = issueEmailToken(user, EmailTokenType.PASSWORD_RESET, Duration.ofHours(1));
+            // SEC-001-19: enqueue na MESMA transação; NUNCA chama provedor aqui.
+            emailOutbox.enqueue(user.getId(), EmailTokenType.PASSWORD_RESET, issued.tokenId());
             audit.record(user.getId(), "PASSWORD_RESET_REQUESTED", null, null, "email-sent");
         });
     }
@@ -486,7 +510,7 @@ public class AuthService {
         return new AuthResult(access, raw, jwt.accessSeconds(), UserDtos.UserView.from(user), false, null);
     }
 
-    private String issueEmailToken(User user, EmailTokenType type, Duration ttl) {
+    private IssuedEmailToken issueEmailToken(User user, EmailTokenType type, Duration ttl) {
         Instant now = Instant.now();
         emailTokens.invalidateUnused(user.getId(), type, now);
         String raw = TokenHasher.randomToken();
@@ -495,8 +519,9 @@ public class AuthService {
         token.setType(type);
         token.setTokenHash(TokenHasher.sha256Hex(raw));
         token.setExpiresAt(now.plus(ttl));
-        emailTokens.save(token);
-        return raw;
+        EmailToken saved = emailTokens.save(token);
+        // token cru NÃO é persistido; só hash SHA-256; outbox guarda tokenId.
+        return new IssuedEmailToken(raw, saved.getId());
     }
 
     private static String truncate(String value, int max) {

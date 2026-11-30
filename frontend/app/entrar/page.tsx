@@ -77,11 +77,7 @@ function LoginForm() {
         router.replace(target);
       }
     } catch (err) {
-      if (err instanceof ApiError && err.code === "ACCOUNT_NOT_FOUND") {
-        setMissingAccount({ email: email.trim() });
-      } else {
-        setError(err instanceof ApiError ? err.message : "Não foi possível entrar. Tente novamente.");
-      }
+      setError(err instanceof ApiError ? err.message : "Não foi possível entrar. Tente novamente.");
     } finally {
       setSubmitting(false);
     }

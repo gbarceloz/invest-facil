@@ -7,6 +7,8 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.MediaType;
@@ -14,27 +16,29 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.time.Duration;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * Rate limiting em memória, por IP + bucket de rota.
+ * Rate limiting por IP + bucket de rota (SEC-001-07).
  *
- * Limitações: em múltiplas instâncias o limite é por instância. Para o MVP
- * (uma instância no Render) é suficiente; a evolução natural é Redis.
- * Jamais usa X-Forwarded-For sem proxy confiável ({@link ClientIpResolver}).
+ * O armazenamento é delegado a {@link RateLimitStore}: `memory` (default,
+ * por instância) ou `redis` (compartilhado, INCR + EXPIRE atômico), com
+ * degradação segura para memória local se o store falhar.
+ *
+ * Regras e cabeçalhos (X-RateLimit-Limit/X-RateLimit-Remaining, Retry-After
+ * no 429, corpo RATE_LIMITED) são idênticos ao comportamento anterior.
+ * Jamais usa X-Forwarded-For sem proxy confiável ({@link ClientIpResolver});
+ * TRUST_PROXY permanece desligado por padrão e não é habilitado aqui.
  */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE + 20)
 public class RateLimitFilter extends OncePerRequestFilter {
 
-    private record Rule(String prefix, int limit, long windowSeconds) {
-    }
+    private static final Logger log = LoggerFactory.getLogger(RateLimitFilter.class);
 
-    private record Window(long resetAtMillis, AtomicLong count) {
+    private record Rule(String prefix, int limit, long windowSeconds) {
     }
 
     private static final List<Rule> RULES = List.of(
@@ -60,14 +64,18 @@ public class RateLimitFilter extends OncePerRequestFilter {
     private final boolean enabled;
     private final ClientIpResolver ipResolver;
     private final ObjectMapper objectMapper;
-    private final Map<String, Window> windows = new ConcurrentHashMap<>();
-    private final AtomicLong requests = new AtomicLong();
+    private final RateLimitStore rateLimitStore;
+    private final String keyPrefix;
+    private final String hmacKey;
 
     public RateLimitFilter(AppProperties properties, ClientIpResolver ipResolver,
-                           ObjectMapper objectMapper) {
+                           ObjectMapper objectMapper, RateLimitStore rateLimitStore) {
         this.enabled = properties.getRateLimit().isEnabled();
         this.ipResolver = ipResolver;
         this.objectMapper = objectMapper;
+        this.rateLimitStore = rateLimitStore;
+        this.keyPrefix = properties.getRateLimit().getKeyPrefix();
+        this.hmacKey = properties.getRateLimit().getHmacKey();
     }
 
     @Override
@@ -88,24 +96,25 @@ public class RateLimitFilter extends OncePerRequestFilter {
             filterChain.doFilter(request, response);
             return;
         }
+        String key = RateLimitKeys.ipKey(keyPrefix, rule.prefix(), ipResolver.resolve(request), hmacKey);
         long now = System.currentTimeMillis();
-        if (requests.incrementAndGet() % 2000 == 0) {
-            windows.entrySet().removeIf(entry -> entry.getValue().resetAtMillis() < now);
+
+        RateLimitStore.RateLimitResult result;
+        try {
+            result = rateLimitStore.incrementAndGet(key, Duration.ofSeconds(rule.windowSeconds()), rule.limit());
+        } catch (RuntimeException ex) {
+            // Degradação segura: store indisponível nunca derruba a API.
+            log.warn("RATE_LIMIT_DEGRADED store indisponível error={}", ex.getClass().getSimpleName());
+            filterChain.doFilter(request, response);
+            return;
         }
-        String key = ipResolver.resolve(request) + "|" + rule.prefix();
-        Window window = windows.compute(key, (ignored, existing) -> {
-            if (existing == null || existing.resetAtMillis() <= now) {
-                return new Window(now + rule.windowSeconds() * 1000, new AtomicLong(1));
-            }
-            existing.count().incrementAndGet();
-            return existing;
-        });
-        long used = window.count().get();
+
+        long used = result.count();
         long remaining = Math.max(0, rule.limit() - used);
         response.setHeader("X-RateLimit-Limit", String.valueOf(rule.limit()));
         response.setHeader("X-RateLimit-Remaining", String.valueOf(remaining));
         if (used > rule.limit()) {
-            long retryAfter = Math.max(1, (window.resetAtMillis() - now + 999) / 1000);
+            long retryAfter = Math.max(1, (result.resetAtEpochMillis() - now + 999) / 1000);
             response.setHeader("Retry-After", String.valueOf(retryAfter));
             response.setStatus(429);
             response.setContentType(MediaType.APPLICATION_JSON_VALUE);

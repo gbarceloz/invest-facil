@@ -79,7 +79,7 @@ Mapa detalhado de cada endpoint: `api-map.md`.
 |---|---|---|
 | Cadastro exige e-mail único; duplicata retorna 409 genérico | `AuthService.register`, `UserService.create` | `RegisterValidationTest`, `MvpFlowIntegrationTest` |
 | Login bloqueado até verificar e-mail | `AuthService.login` (`EMAIL_NOT_VERIFIED`) | `MvpFlowIntegrationTest` |
-| Lockout após tentativas inválidas | `UserService.registerFailedLogin` (5 tentativas/15 min default) | `UserService`; sem teste dedicado |
+| Throttle de login por (conta+IP) e conta; backoff progressivo; bloqueio temporário só do par; 401 genérico/429+Retry-After; sem 423; não usa `registerFailedLogin`/`lockedUntil` | `LoginThrottleService` + `RateLimitStore` (SEC-001-01) | `LoginThrottleServiceTest`, `AuthServiceLoginThrottleTest`, `LoginThrottleIntegrationTest` |
 | Refresh rotativo; reuso revoga família | `AuthService.refresh`, `RefreshTokenRepository.revokeFamily` | `MvpFlowIntegrationTest` |
 | Token de e-mail é hash SHA-256, uso único, 24 h/1 h | `EmailToken`, `AuthService` | `MvpFlowIntegrationTest` (reset) |
 | MFA TOTP com replay counter atômico | `TotpService`, `UserService.consumeMfaCounter` | `TotpServiceTest`; teste manual |

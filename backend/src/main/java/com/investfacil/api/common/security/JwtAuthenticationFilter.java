@@ -18,7 +18,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
-import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -65,7 +64,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     context.setFlow("REQUEST");
 
                     User user = userService.findById(userId).orElse(null);
-                    if (user != null && user.getDeletedAt() == null && !isLocked(user)) {
+                    // SEC-001-01: lockout global de conta removido; `lockedUntil`
+                    // não bloqueia autenticação. Só conta removida (deletedAt) nega.
+                    if (user != null && user.getDeletedAt() == null) {
                         context.setUser(user.getId(), user.getRole().name());
                         context.setFlow(user.getRole() == Role.ADMIN ? "ADMIN" : "REQUEST");
                         CurrentUser principal = new CurrentUser(
@@ -93,7 +94,4 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
     }
 
-    private boolean isLocked(User user) {
-        return user.getLockedUntil() != null && user.getLockedUntil().isAfter(Instant.now());
-    }
 }

@@ -15,7 +15,7 @@ test.describe("Jornada A — login, dashboard e logout", () => {
     await expect(page.getByRole("button", { name: /^Entrar/ })).toBeVisible();
   });
 
-  test("login sem conta é negado e direciona ao cadastro", async ({ page }) => {
+  test("login sem conta recebe resposta generica sem enumeracao", async ({ page }) => {
     const missingEmail = `sem-conta-${Date.now()}@example.com`;
 
     await page.goto("/entrar");
@@ -23,12 +23,10 @@ test.describe("Jornada A — login, dashboard e logout", () => {
     await page.getByLabel("Senha", { exact: true }).fill("Teste@123");
     await page.getByRole("button", { name: /^Entrar/ }).click();
 
-    await expect(page.getByText("Conta não encontrada")).toBeVisible();
-    await expect(page.getByText(missingEmail)).toBeVisible();
-    await expect(page.getByRole("link", { name: /Criar minha conta/ })).toHaveAttribute(
-      "href",
-      `/comecar?email=${encodeURIComponent(missingEmail)}`,
-    );
+    await expect(page.getByText(/E-mail ou senha inv/)).toBeVisible();
+    await expect(page.getByLabel("E-mail")).toHaveValue(missingEmail);
+    await expect(page.getByRole("link", { name: /Criar agora/ })).toHaveAttribute("href", "/comecar");
+    await expect(page).toHaveURL(/\/entrar$/);
     await expect(page).toHaveURL(/\/entrar$/);
   });
 

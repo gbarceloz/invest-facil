@@ -60,6 +60,37 @@ public class AppProperties {
         private int bcryptCost = 10;
         /** Cooldown mínimo entre reenvios de verificação de e-mail. */
         private int verificationResendSeconds = 60;
+        /** SEC-001-01: throttle de login por par (conta+IP) e por conta, com backoff progressivo. */
+        private LoginThrottle loginThrottle = new LoginThrottle();
+    }
+
+    /**
+     * SEC-001-01 — janelas e backoff progressivo do throttle de login.
+     *
+     * Os limites NÃO bloqueiam a conta permanentemente: o bloqueio temporário
+     * é sempre do PAR (conta+IP) (ou do IP, no {@code RateLimitFilter});
+     * outro IP com senha correta continua entrando. Nenhum valor aqui chama
+     * {@code registerFailedLogin} nem seta {@code lockedUntil}.
+     */
+    @Getter
+    @Setter
+    public static class LoginThrottle {
+        /** Liga o throttle de login (independente de app.rate-limit.enabled). */
+        private boolean enabled = true;
+        /** Falhas do par (conta+IP) na janela que disparam bloqueio temporário do par. */
+        private int pairFailureThreshold = 5;
+        /** Janela (min) de contagem de falhas do par. */
+        private int pairWindowMinutes = 15;
+        /** Falhas da conta (todos os IPs) na janela que disparam alerta/auditoria (não bloqueia). */
+        private int accountFailureThreshold = 20;
+        /** Janela (min) de contagem de falhas da conta. */
+        private int accountWindowMinutes = 60;
+        /** Backoff progressivo: duração base (s) do bloqueio do par; dobra a cada ofensa. */
+        private int blockBaseSeconds = 60;
+        /** Teto (s) do backoff progressivo do par. */
+        private int blockMaxSeconds = 900;
+        /** Janela (min) de retenção das ofensas do par para progressão; zerado no sucesso. */
+        private int offenseWindowMinutes = 60;
     }
 
     @Getter
@@ -68,6 +99,37 @@ public class AppProperties {
         private boolean enabled = false;
         private String from = "Invest Fácil <nao-responda@investfacil.local>";
         private String resendApiKey = "";
+        /** Timeout de conexão com o provedor de e-mail, em ms (SEC-001-19; default 2s). */
+        private long connectTimeoutMs = 2000L;
+        /** Timeout de leitura da resposta do provedor de e-mail, em ms (SEC-001-19; default 5s). */
+        private long readTimeoutMs = 5000L;
+        /** Transactional outbox persistente de e-mail (SEC-001-19 / V20). */
+        private Outbox outbox = new Outbox();
+    }
+
+    @Getter
+    @Setter
+    public static class Outbox {
+        /** Liga o worker persistente; só processa se mail.enabled=true. */
+        private boolean enabled = true;
+        /** Agenda o worker persistente (@Scheduled); desligar em testes. */
+        private boolean schedulerEnabled = true;
+        /** Intervalo de polling em ms. */
+        private long pollMs = 1000L;
+        /** Atraso inicial em ms. */
+        private long initialDelayMs = 2000L;
+        /** Máximo de linhas reivindicadas por ciclo (fila limitada). */
+        private int batchSize = 25;
+        /** Retry limitado: tentativas máximas por linha. */
+        private int maxAttempts = 5;
+        /** Backoff base em ms; cresce 2^(attempts-1). */
+        private long backoffMs = 1000L;
+        /** SENDING órfão é recuperado após este tempo sem lock, em ms. */
+        private long sendingStaleMs = 120_000L;
+        /** Executor limitado (ThreadPoolTaskExecutor). */
+        private int executorCoreSize = 2;
+        private int executorMaxSize = 4;
+        private int executorQueueCapacity = 100;
     }
 
     @Getter
@@ -140,6 +202,12 @@ public class AppProperties {
     @Setter
     public static class RateLimit {
         private boolean enabled = true;
+        /** Store do rate limiter: `memory` (default, por instância) ou `redis` (compartilhado). */
+        private String store = "memory";
+        /** Prefixo das chaves no store compartilhado. */
+        private String keyPrefix = "rl";
+        /** Chave HMAC das chaves (hash do IP); vazio => SHA-256 simples. Nunca versionado. */
+        private String hmacKey = "";
     }
 
     /**

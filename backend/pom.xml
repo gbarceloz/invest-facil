@@ -53,6 +53,13 @@
             <artifactId>spring-boot-starter-cache</artifactId>
         </dependency>
 
+        <!-- SEC-001-07: store de rate limit compartilhado. OPCIONAL — só usado
+             quando app.rate-limit.store=redis; default memory não exige Redis. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-redis</artifactId>
+        </dependency>
+
         <!-- Flyway: única fonte do schema (ddl-auto=validate em todos os ambientes) -->
         <dependency>
             <groupId>org.flywaydb</groupId>
@@ -136,6 +143,13 @@
             <artifactId>junit-jupiter</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- SEC-001-07: RedisRateLimitStore contra Redis real (redis:7-alpine);
+             teste é ignorado se Docker não estiver disponível. -->
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
@@ -143,6 +157,12 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <!-- SEC-001-11: mantém o web service como main; existe um
+                         com.investfacil.api.migration.MigrationApplication
+                         separado para o job `migrate`. -->
+                    <mainClass>com.investfacil.api.InvestFacilApplication</mainClass>
+                </configuration>
             </plugin>
         </plugins>
     </build>

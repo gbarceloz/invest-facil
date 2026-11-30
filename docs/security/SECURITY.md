@@ -34,7 +34,7 @@
 | Papel lido do banco a cada request (não do claim) | `JwtAuthenticationFilter` |
 | MFA TOTP (SHA1/6 dígitos/30 s), segredo AES-GCM em repouso, replay rejeitado | `TotpService`, `SecretCipher`, `TotpServiceTest` |
 | Setup de MFA exige a senha atual (token roubado sozinho não basta) | `AuthService.setupMfa` + UI |
-| Bloqueio temporário após tentativas inválidas, com lock pessimista | `UserService.registerFailedLogin` |
+| Throttle de login por par (conta+IP) e por conta, janelas + backoff progressivo; bloqueio temporário só do par, nunca da conta; 401 genérico + 429/Retry-After; sem 423; não usa `registerFailedLogin`/`lockedUntil` | `LoginThrottleService`, `RateLimitStore`, `LoginThrottledException`, `GlobalExceptionHandler` (SEC-001-01) |
 | Login bloqueado enquanto o e-mail não for verificado | `AuthService.login` + teste integrado (403 `EMAIL_NOT_VERIFIED`) |
 | Verificação de e-mail e reset com hash, uso único, expiração e lock | `EmailToken`, `EmailTokenRepository`, `EmailService` |
 | `auth_event`, `xp_ledger` e `user_achievements` append-only para o runtime | migration V5 + teste de integração |
