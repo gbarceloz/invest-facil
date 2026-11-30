@@ -304,12 +304,13 @@ class RlsIsolationIntegrationTest {
         assertNotNull(json(refreshed).get("refreshToken").asText());
 
         // Falha de login sem usuário grava auth_event com user_id NULL.
+        // SEC-001-01: e-mail inexistente => 401 genérico (sem enumeração), não 404/423.
         mvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"unknown-" + UUID.randomUUID()
                                 + "@example.com\",\"password\":\"Teste@123\"}"))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.code").value("ACCOUNT_NOT_FOUND"));
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
         assertTrue(adminJdbc.queryForObject(
                 "select count(*) from investfacil.auth_event where user_id is null",
                 Integer.class) >= 1);
@@ -752,11 +753,11 @@ class RlsIsolationIntegrationTest {
         assertEquals(0, adminJdbc.queryForObject(
                 "select count(*) from pg_tables where schemaname = 'investfacil'"
                         + " and tableowner = 'investfacil_runtime'", Integer.class));
-        assertEquals(28, adminJdbc.queryForObject(
+        assertEquals(29, adminJdbc.queryForObject(
                 "select count(*) from pg_tables where schemaname = 'investfacil'"
                         + " and tableowner = 'investfacil_migrate'"
                         + " and tablename <> 'flyway_schema_history'", Integer.class));
-        assertEquals(28, adminJdbc.queryForObject(
+        assertEquals(29, adminJdbc.queryForObject(
                 "select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace"
                         + " where n.nspname = 'investfacil' and c.relkind = 'r'"
                         + " and c.relrowsecurity and c.relforcerowsecurity"
@@ -846,7 +847,7 @@ class RlsIsolationIntegrationTest {
                         + " where oid = to_regprocedure("
                         + " 'investfacil.apply_table_security()')::regprocedure",
                 Integer.class), "função legada deve ter sido removida");
-        assertEquals(15, adminJdbc.queryForObject(
+        assertEquals(16, adminJdbc.queryForObject(
                 "select count(*) from investfacil.flyway_schema_history"
                         + " where success = true and type = 'SQL'", Integer.class));
     }
@@ -863,7 +864,7 @@ class RlsIsolationIntegrationTest {
         assertEquals(0, adminJdbc.queryForObject(
                 "select count(*) from pg_policies where schemaname = 'investfacil'"
                         + " and policyname = 'app_rw'", Integer.class));
-        assertEquals(81, adminJdbc.queryForObject(
+        assertEquals(83, adminJdbc.queryForObject(
                 "select count(*) from pg_policies where schemaname = 'investfacil'"
                         + " and policyname like 's24_%'", Integer.class));
         assertEquals(18, adminJdbc.queryForObject(
@@ -872,7 +873,7 @@ class RlsIsolationIntegrationTest {
         assertEquals(4, adminJdbc.queryForObject(
                 "select count(*) from pg_policies where schemaname = 'investfacil'"
                         + " and policyname like 'onb_%'", Integer.class));
-        assertEquals(28, adminJdbc.queryForObject(
+        assertEquals(29, adminJdbc.queryForObject(
                 "select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace"
                         + " where n.nspname = 'investfacil' and c.relkind = 'r'"
                         + " and c.relrowsecurity and c.relforcerowsecurity"

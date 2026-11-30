@@ -89,21 +89,32 @@ class ExtendedIntegrationTest {
     LessonRepository lessons;
 
     @Test
-    void loginDistinguishesUnknownAccountFromWrongPassword() throws Exception {
+    void loginDoesNotDistinguishUnknownAccountFromWrongPassword() throws Exception {
+        // SEC-001-01: e-mail inexistente e senha incorreta são indistinguíveis
+        // (mesmo status 401 e mesmo corpo genérico); sem 423/429 neste cenário.
         String unknown = "unknown-" + UUID.randomUUID() + "@example.com";
-        mvc.perform(post("/api/v1/auth/login")
+        org.springframework.test.web.servlet.MvcResult unknownResult = mvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"" + unknown + "\",\"password\":\"Teste@123\"}"))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.code").value("ACCOUNT_NOT_FOUND"));
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("UNAUTHORIZED"))
+                .andReturn();
 
         TestUser user = register("known-login-user");
-        mvc.perform(post("/api/v1/auth/login")
+        org.springframework.test.web.servlet.MvcResult wrongPassword = mvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"" + user.email()
                                 + "\",\"password\":\"SenhaErrada123\"}"))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
+                .andExpect(jsonPath("$.code").value("UNAUTHORIZED"))
+                .andReturn();
+
+        com.fasterxml.jackson.databind.JsonNode unknownBody = json(unknownResult);
+        com.fasterxml.jackson.databind.JsonNode wrongPasswordBody = json(wrongPassword);
+        assertEquals(unknownBody.get("status").asInt(), wrongPasswordBody.get("status").asInt());
+        assertEquals(unknownBody.get("code").asText(), wrongPasswordBody.get("code").asText());
+        assertEquals(unknownBody.get("message").asText(), wrongPasswordBody.get("message").asText());
+        assertEquals(unknownResult.getResponse().getStatus(), wrongPassword.getResponse().getStatus());
     }
 
     @Test

@@ -1,14 +1,20 @@
 # Perfil de produção (Render) — log enxuto, nada de SQL.
 #
-# Em produção o Flyway NÃO pode cair silenciosamente no datasource de runtime
-# (DML). As três variáveis abaixo são obrigatórias e devem apontar para a
-# identidade de migration (owner do schema ou role com os privilégios DDL
-# comprovados). Sem elas, o startup falha de forma explícita.
+# SEC-001-11 — Separação de credencial Flyway no serviço WEB:
+# O serviço web em produção usa SOMENTE SPRING_DATASOURCE_* (identidade de
+# runtime DML, ex.: investfacil_runtime). O Flyway NÃO roda no startup do web;
+# schema é migrado ANTES pelo job separado `migrate`
+# (--spring.profiles.active=migrate), que é o único lugar com SPRING_FLYWAY_*.
+# `FlywaySeparationGuard` falha o startup em prod se Flyway estiver habilitado
+# ou qualquer credencial de migration estiver presente.
 spring:
   flyway:
-    url: ${SPRING_FLYWAY_URL}
-    user: ${SPRING_FLYWAY_USER}
-    password: ${SPRING_FLYWAY_PASSWORD}
+    enabled: false
+    # SEC-002-11a: limpa o fallback do application.yml no web de producao.
+    url: ""
+    user: ""
+    password: ""
+
 
 logging:
   level:

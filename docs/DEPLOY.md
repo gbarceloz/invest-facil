@@ -29,20 +29,52 @@ Vercel (Next.js)  --/api rewrite-->  Render (Spring Boot)  -->  Supabase Postgre
    (LOGIN INHERIT, membro de `investfacil_app`). Nenhuma senha fica no arquivo.
 4. Execute `docs/supabase/STORAGE_SETUP.sql` para criar o bucket privado
    `videos`.
-5. Configure no Render:
-   - `SPRING_DATASOURCE_URL` / `USERNAME` / `PASSWORD` do runtime (DML).
-   - `SPRING_FLYWAY_URL` / `USER` / `PASSWORD` da identidade de migration
-     (`investfacil_migrate` ou owner). O perfil `prod` exige essas três
-     variáveis; sem elas o startup falha explicitamente.
-6. Rode a aplicação uma vez para o Flyway aplicar V1–V7 e o seed de conteúdo.
+5. Configure no serviço WEB no Render (somente runtime, DML):
+   - `SPRING_DATASOURCE_URL` / `USERNAME` / `PASSWORD` da identidade de
+     runtime (ex.: `investfacil_runtime`, membro de `investfacil_app`, sem DDL).
+   - **Nenhum `SPRING_FLYWAY_*` no web service.** O perfil `prod` sobe com
+     `spring.flyway.enabled=false`. O `FlywaySeparationGuard` **falha o
+     startup em `prod`** se o web tiver Flyway habilitado ou qualquer
+     credencial de migration (`SPRING_FLYWAY_URL/USER/PASSWORD`).
+6. Aplique o schema ANTES do web, com um **job separado** (ver seção 3), que é
+   o único a receber `SPRING_FLYWAY_URL` / `SPRING_FLYWAY_USER` /
+   `SPRING_FLYWAY_PASSWORD` da identidade de migration (`investfacil_migrate`
+   ou owner). O job aplica V1–V16 e encerra; o seed de conteúdo roda no web
+   (`app.seed.content=true`). **Nunca** passe `SPRING_FLYWAY_*` ao web service.
 
 > **Nunca** use `ddl-auto=update`. O schema é exclusivamente Flyway
-> (`ddl-auto=validate`).
+> (`ddl-auto=validate` no web; `none` no job `migrate`).
 
 ## 3. Render (backend)
 
+### 3.0 Job de migration separado (SEC-001-11)
+
+O Flyway **não** roda no startup do web. Antes de subir/promover o web service,
+execute um **Job separado** com a **mesma imagem**, em um ambiente que só
+recebe a credencial de migration:
+
+- perfil: `migrate` (`--spring.profiles.active=migrate`);
+- comando (Docker, mesma imagem do web):
+  `java -jar /app/app.jar --spring.profiles.active=migrate`
+  (a mesma entrada `java -jar app.jar` roteia para
+  `com.investfacil.api.migration.MigrationApplication`);
+- env SOMENTE no job: `SPRING_FLYWAY_URL`, `SPRING_FLYWAY_USER`
+  (`investfacil_migrate` ou owner), `SPRING_FLYWAY_PASSWORD`, além da conexão
+  do datasource que o job precisar — **nunca** `SPRING_FLYWAY_*` no web;
+- o job é **não-web** (`spring.main.web-application-type=none`), aplica
+  V1–V16, valida o histórico e **encerra com código 0** (falha = código 1).
+  O deploy do web deve depender do sucesso do job (job → web).
+
+O Render **não** declara one-off jobs no Blueprint (não existe `type: job`). Crie o job pelo painel/API do Render a partir de um serviço dedicado de migration (não do web), ou execute a migration em CI antes do deploy. Um one-off job herda as variáveis do serviço-base e a API não permite override de env; por isso o serviço-base do job precisa ter `SPRING_FLYWAY_*`. O web continua sem essas variáveis.
+Este documento **não** altera nem lê credenciais; nenhum segredo vai no
+`render.yaml` nem no repositório. **Não** executar contra produção sem
+autorização explícita e backup (ver seção 6).
+
+### 3.1 Web service
+
 1. Crie um Web Service a partir do repositório, runtime Docker,
    `backend/Dockerfile`, health check `/actuator/health`.
+   `SPRING_PROFILES_ACTIVE=prod`.
 2. Preencha as variáveis do `render.yaml` (as marcadas `sync: false`).
 3. Gere `JWT_SECRET` (48 bytes Base64) e `APP_MFA_KEY` (32 bytes Base64) no
    painel. Não reutilize valores locais.
@@ -66,8 +98,8 @@ Vercel (Next.js)  --/api rewrite-->  Render (Spring Boot)  -->  Supabase Postgre
 7. **Proxy e rate limit:** `TRUST_PROXY=false` é o padrão seguro. Se o Render
    encaminhar `X-Forwarded-For`, configure `TRUST_PROXY=true` e
    `TRUSTED_PROXIES` apenas com os IPs do proxy (não use `*`). Sem isso, o bucket
-   de rate limit é compartilhado pelo IP do proxy; o lockout por conta continua
-   protegendo login, mas monitore 429 e ajuste. Não confie em header enviado
+   de rate limit é compartilhado pelo IP do proxy; o throttle de login por par
+   (conta+IP) continua ativo, mas monitore 429 e ajuste. Não confie em header enviado
    diretamente pelo cliente.
 
 ## 4. Vercel (frontend)
@@ -117,6 +149,12 @@ intencional: nenhum vídeo fictício é apresentado como publicado.
 - Migrations são forward-only. Antes de uma migration destrutiva, faça backup
   no Supabase (Point-in-Time Recovery ou dump).
 - Nunca execute `DROP`/`TRUNCATE` em produção sem backup e janela combinada.
+- **Ordem de deploy = job `migrate` → web.** Em rollback, reverta o web
+  primeiro e só então considere o estado do schema; **não** faça downgrade de
+  schema e **não** re-habilite Flyway no web service. Em emergência extrema,
+  rodar Flyway no web exige aprovação explícita e tempo limitado, registrando
+  incidente (a separação SEC-001-11 é o padrão). Manter a credencial de
+  migration em secret do job/job anterior; rotacionar após implantação.
 
 ## 7. Checklist de release
 

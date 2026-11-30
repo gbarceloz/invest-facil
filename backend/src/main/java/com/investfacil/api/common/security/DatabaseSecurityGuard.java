@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.context.annotation.Profile;
 import org.springframework.core.annotation.Order;
 import org.springframework.core.env.Environment;
 import org.springframework.core.env.Profiles;
@@ -30,6 +31,9 @@ import java.util.Map;
  */
 @Component
 @Order(0)
+// SEC-001-11: não roda no job `migrate`, que conecta com a identidade DDL
+// (investfacil_migrate); este guard valida a identidade de RUNTIME do web.
+@Profile("!migrate")
 public class DatabaseSecurityGuard implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(DatabaseSecurityGuard.class);
@@ -48,7 +52,9 @@ public class DatabaseSecurityGuard implements ApplicationRunner {
             // V13 - avatar próprio
             "user_avatars",
             // V14 - push notifications
-            "push_devices", "notification_preferences", "push_deliveries");
+            "push_devices", "notification_preferences", "push_deliveries",
+            // V16 - transactional outbox de e-mail (SEC-001-19)
+            "email_outbox");
 
     /**
      * Funções endurecidas pela V7. A presença de search_path fixo em todas é o
@@ -86,7 +92,9 @@ public class DatabaseSecurityGuard implements ApplicationRunner {
             "v8_video_select", "v8_submissions_select",
             "onb_profile_select", "onb_profile_insert", "onb_profile_update",
             "onb_profile_migration_all",
-            "s24_avatar_select", "s24_avatar_insert", "s24_avatar_update", "s24_avatar_delete");
+            "s24_avatar_select", "s24_avatar_insert", "s24_avatar_update", "s24_avatar_delete",
+            // V16 - transactional outbox de e-mail (s24_migration_all já listada)
+            "s24_email_outbox_service");
 
     private static final Map<String, Integer> EXPECTED_APP_POLICY_COUNTS = Map.ofEntries(
             Map.entry("users", 5),
@@ -114,7 +122,9 @@ public class DatabaseSecurityGuard implements ApplicationRunner {
             Map.entry("lesson_video_progress", 3),
             Map.entry("quiz_submissions", 3),
             Map.entry("onboarding_profiles", 3),
-            Map.entry("user_avatars", 4));
+            Map.entry("user_avatars", 4),
+            // V16 - transactional outbox de e-mail (excl. s24_migration_all)
+            Map.entry("email_outbox", 1));
 
     private final JdbcTemplate jdbc;
     private final Environment environment;
@@ -437,6 +447,12 @@ public class DatabaseSecurityGuard implements ApplicationRunner {
         expectTable(violations, "user_avatars", "INSERT", true);
         expectTable(violations, "user_avatars", "UPDATE", true);
         expectTable(violations, "user_avatars", "DELETE", true);
+
+        // V16 - transactional outbox de e-mail: grants mínimos; sem DELETE
+        expectTable(violations, "email_outbox", "SELECT", true);
+        expectTable(violations, "email_outbox", "INSERT", true);
+        expectTable(violations, "email_outbox", "UPDATE", true);
+        expectTable(violations, "email_outbox", "DELETE", false);
 
         expectTable(violations, "lesson_articles", "SELECT", false);
         expectTable(violations, "lesson_articles", "INSERT", false);

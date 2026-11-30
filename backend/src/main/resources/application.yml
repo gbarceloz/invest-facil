@@ -1,6 +1,6 @@
 # ============================================================================
-# Invest Fácil API — configuração base (todos os ambientes)
-# Nenhuma credencial real neste arquivo: tudo via variáveis de ambiente.
+# Invest Fácil API â€” configuraÃ§Ã£o base (todos os ambientes)
+# Nenhuma credencial real neste arquivo: tudo via variÃ¡veis de ambiente.
 # ============================================================================
 
 spring:
@@ -8,13 +8,13 @@ spring:
     name: investfacil-api
 
   datasource:
-    # Produção (Supabase): fornecidas via env no Render.
-    # Local: Postgres via Docker ou Supabase direto — sempre via env/.env local.
+    # ProduÃ§Ã£o (Supabase): fornecidas via env no Render.
+    # Local: Postgres via Docker ou Supabase direto â€” sempre via env/.env local.
     url: ${SPRING_DATASOURCE_URL:}
     username: ${SPRING_DATASOURCE_USERNAME:}
     password: ${SPRING_DATASOURCE_PASSWORD:}
     hikari:
-      # Free tier do Supabase tem limite de conexões: pool pequeno por design.
+      # Free tier do Supabase tem limite de conexÃµes: pool pequeno por design.
       maximum-pool-size: 5
       minimum-idle: 1
       connection-timeout: 10000
@@ -34,8 +34,8 @@ spring:
     enabled: true
     schemas: investfacil
     default-schema: investfacil
-    # Separação de privilégios: migrate (DDL) vs app (DML).
-    # Quando SPRING_FLYWAY_* não for definido, usa o datasource principal.
+    # SEC-001-11 - fallback somente para dev/teste local. Em prod o web sobe
+    # com spring.flyway.enabled=false e o guard bloqueia credencial/execucao.
     url: ${SPRING_FLYWAY_URL:${spring.datasource.url}}
     user: ${SPRING_FLYWAY_USER:${spring.datasource.username}}
     password: ${SPRING_FLYWAY_PASSWORD:${spring.datasource.password}}
@@ -51,13 +51,25 @@ spring:
     serialization:
       write-dates-as-timestamps: false
 
+  data:
+    redis:
+      # SEC-001-07: só usado quando app.rate-limit.store=redis. Sem credencial
+      # versionada; senha/usuário vêm de env. Lazy: sem Redis no modo memory.
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      username: ${REDIS_USERNAME:}
+      password: ${REDIS_PASSWORD:}
+      timeout: ${REDIS_TIMEOUT_MS:2000ms}
+      lettuce:
+        shutdown-timeout: ${REDIS_SHUTDOWN_TIMEOUT_MS:200ms}
+
 server:
   port: ${PORT:8080}
   address: 0.0.0.0
-  # Não confiar em Forwarded/X-Forwarded-* por padrão. Ver TRUST_PROXY.
+  # NÃ£o confiar em Forwarded/X-Forwarded-* por padrÃ£o. Ver TRUST_PROXY.
   forward-headers-strategy: none
   error:
-    # O envelope de erro é produzido pelo GlobalExceptionHandler; nunca stack trace.
+    # O envelope de erro Ã© produzido pelo GlobalExceptionHandler; nunca stack trace.
     include-stacktrace: never
     include-message: never
     include-binding-errors: never
@@ -72,6 +84,11 @@ management:
       probes:
         enabled: true
       show-details: never
+  health:
+    # SEC-001-07: app funciona sem Redis (fallback in-memory); não derrubar
+    # readiness por indisponibilidade do store de rate limit.
+    redis:
+      enabled: false
 
 springdoc:
   api-docs:
@@ -100,11 +117,39 @@ app:
     lock-minutes: ${LOCK_MINUTES:15}
     bcrypt-cost: ${BCRYPT_COST:10}
     verification-resend-seconds: ${VERIFICATION_RESEND_SECONDS:60}
+    # SEC-001-01: throttle de login por par (conta+IP) e por conta; NUNCA bloqueio
+    # global permanente da conta; NÃO chama registerFailedLogin/lockedUntil; sem 423.
+    login-throttle:
+      enabled: ${LOGIN_THROTTLE_ENABLED:true}
+      pair-failure-threshold: ${LOGIN_PAIR_FAILURE_THRESHOLD:5}
+      pair-window-minutes: ${LOGIN_PAIR_WINDOW_MINUTES:15}
+      account-failure-threshold: ${LOGIN_ACCOUNT_FAILURE_THRESHOLD:20}
+      account-window-minutes: ${LOGIN_ACCOUNT_WINDOW_MINUTES:60}
+      block-base-seconds: ${LOGIN_BLOCK_BASE_SECONDS:60}
+      block-max-seconds: ${LOGIN_BLOCK_MAX_SECONDS:900}
+      offense-window-minutes: ${LOGIN_OFFENSE_WINDOW_MINUTES:60}
 
   mail:
     enabled: ${MAIL_ENABLED:false}
     from: ${MAIL_FROM:Invest Fácil <nao-responda@investfacil.local>}
     resend-api-key: ${RESEND_API_KEY:}
+    # SEC-001-19 — timeouts do provedor (ms); sem timeout = pool esgotável.
+    connect-timeout-ms: ${MAIL_CONNECT_TIMEOUT_MS:2000}
+    read-timeout-ms: ${MAIL_READ_TIMEOUT_MS:5000}
+    # SEC-001-19 — transactional outbox persistente (V16). NÃO aplicar V16 em
+    # produção sem autorização. MAIL_ENABLED=false => nada é enfileirado.
+    outbox:
+      enabled: ${MAIL_OUTBOX_ENABLED:true}
+      scheduler-enabled: ${MAIL_OUTBOX_SCHEDULER_ENABLED:true}
+      poll-ms: ${MAIL_OUTBOX_POLL_MS:1000}
+      initial-delay-ms: ${MAIL_OUTBOX_INITIAL_DELAY_MS:2000}
+      batch-size: ${MAIL_OUTBOX_BATCH_SIZE:25}
+      max-attempts: ${MAIL_OUTBOX_MAX_ATTEMPTS:5}
+      backoff-ms: ${MAIL_OUTBOX_BACKOFF_MS:1000}
+      sending-stale-ms: ${MAIL_OUTBOX_SENDING_STALE_MS:120000}
+      executor-core-size: ${MAIL_OUTBOX_EXECUTOR_CORE_SIZE:2}
+      executor-max-size: ${MAIL_OUTBOX_EXECUTOR_MAX_SIZE:4}
+      executor-queue-capacity: ${MAIL_OUTBOX_EXECUTOR_QUEUE_CAPACITY:100}
 
   supabase:
     url: ${SUPABASE_URL:}
@@ -127,8 +172,8 @@ app:
     trusted-proxies: ${TRUSTED_PROXIES:}
     mfa-key: ${APP_MFA_KEY:}
     guard:
-      # V6 continua sendo o padrão para não quebrar o Lab antes da V7.
-      # Em produção, declare 7 quando a V7 estiver instalada
+      # V6 continua sendo o padrÃ£o para nÃ£o quebrar o Lab antes da V7.
+      # Em produÃ§Ã£o, declare 7 quando a V7 estiver instalada
       # (APP_SECURITY_GUARD_EXPECTED_VERSION=7).
       expected-version: ${APP_SECURITY_GUARD_EXPECTED_VERSION:6}
 
@@ -151,6 +196,11 @@ app:
 
   rate-limit:
     enabled: ${RATE_LIMIT_ENABLED:true}
+    # SEC-001-07: `memory` (default, por instância) ou `redis` (compartilhado).
+    store: ${RATE_LIMIT_STORE:memory}
+    key-prefix: ${RATE_LIMIT_KEY_PREFIX:rl}
+    # Chave HMAC das chaves no store (hash do IP); vazio => SHA-256 simples.
+    hmac-key: ${RATE_LIMIT_HMAC_KEY:}
 
   quiz:
     lives-initial: ${QUIZ_LIVES_INITIAL:3}

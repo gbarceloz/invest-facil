@@ -131,11 +131,12 @@ class AccountDeletionIntegrationTest {
                 .andExpect(status().isUnauthorized());
 
         // E-mail original não encontra mais a conta.
+        // SEC-001-01: login sem conta => 401 genérico (sem enumeração), não 404/423.
         mvc.perform(post("/api/v1/auth/mobile/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"" + email + "\",\"password\":\"Teste@123\"}"))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.code").value("ACCOUNT_NOT_FOUND"));
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
 
         String storedEmail = jdbc.queryForObject(
                 "select email from investfacil.users where id = ?", String.class, userId);

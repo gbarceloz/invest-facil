@@ -57,7 +57,7 @@ class FlywaySecurityIntegrationTest {
         Integer migracoesOk = jdbc.queryForObject(
                 "SELECT count(*) FROM investfacil.flyway_schema_history WHERE success = true AND type = 'SQL'",
                 Integer.class);
-        assertEquals(15, migracoesOk, "V1-V15 devem ser aplicadas");
+        assertEquals(16, migracoesOk, "V1-V16 devem ser aplicadas");
 
         Integer tabelas = jdbc.queryForObject(
                 "SELECT count(*) FROM information_schema.tables WHERE table_schema = 'investfacil'",
