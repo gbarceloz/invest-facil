@@ -38,7 +38,7 @@ public final class PublicVideoCatalog {
                         12_806_468, 65),
                 new Entry("o-que-e-poder-de-compra", "o-que-e-poder-de-compra-v3",
                         15_622_003, 67),
-                new Entry("o-que-sao-juros", "o-que-sao-juros-v2", 17_157_625, 106),
+                new Entry("o-que-sao-juros", "o-que-sao-juros-v3", 17_086_199, 106),
                 new Entry("juros-simples-vs-compostos",
                         "juros-simples-vs-compostos", 17_824_724, 87));
     }
