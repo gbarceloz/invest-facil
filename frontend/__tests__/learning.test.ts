@@ -246,11 +246,11 @@ describe("vídeos do Módulo 01 (local e externo)", () => {
       "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01",
     );
     expect(module01VideoAssets("por-que-100-hoje-nao-vale-o-mesmo-no-futuro")).toEqual({
-      mp4: "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/por-que-100-hoje-nao-vale-o-mesmo-no-futuro-v4.mp4",
+      mp4: "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/por-que-100-hoje-nao-vale-o-mesmo-no-futuro-v5.mp4",
       poster:
-        "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/por-que-100-hoje-nao-vale-o-mesmo-no-futuro-v4.jpg",
+        "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/por-que-100-hoje-nao-vale-o-mesmo-no-futuro-v5.jpg",
       captions:
-        "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/por-que-100-hoje-nao-vale-o-mesmo-no-futuro-v4.vtt",
+        "https://projeto.supabase.co/storage/v1/object/public/module01-videos/module-01/por-que-100-hoje-nao-vale-o-mesmo-no-futuro-v5.vtt",
     });
   });
 
