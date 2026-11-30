@@ -11,7 +11,8 @@ import java.util.UUID;
 public interface ContentCatalog {
 
     record LessonRef(UUID id, UUID moduleId, UUID categoryId, String slug, String title,
-                     int estimatedMin, boolean published) {
+                     int estimatedMin, boolean published, LessonContentType contentType,
+                     List<String> concepts) {
     }
 
     record ModuleRef(UUID id, UUID categoryId, String slug, String title) {

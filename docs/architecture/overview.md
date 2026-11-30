@@ -1,8 +1,14 @@
 # Visão geral da arquitetura
 
-**Status: MVP implementado e testado localmente (20/11/2026).**
+**Status:** MVP implementado e testado localmente; M13 adiciona plataforma de
+conteúdo, Módulo 02 e motor de aprendizagem (30/11/2026).
 Deploy remoto e integrações externas (Supabase/Resend) permanecem pendentes de
 credenciais. Onde algo não foi validado, está marcado.
+
+> **M13:** o conteúdo agora tem unidades, metadados editoriais, fontes,
+> exercícios e versionamento; website e Android consomem o mesmo catálogo.
+> O motor de aprendizagem calcula domínio por conceito e recomendações
+> determinísticas, com analytics próprio pseudônimo. Ver `docs/learning/`.
 
 ## 1. Decisão central: monólito modular
 

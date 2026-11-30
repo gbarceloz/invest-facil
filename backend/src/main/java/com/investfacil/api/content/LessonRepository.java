@@ -18,6 +18,10 @@ public interface LessonRepository extends JpaRepository<Lesson, UUID> {
 
     List<Lesson> findByPublishedTrueOrderByDisplayOrderAsc();
 
+    List<Lesson> findAllByOrderByModuleIdAscDisplayOrderAsc();
+
+    List<Lesson> findByModuleIdOrderByDisplayOrderAsc(UUID moduleId);
+
     long countByPublishedTrue();
 
     long countByModuleIdAndPublishedTrue(UUID moduleId);

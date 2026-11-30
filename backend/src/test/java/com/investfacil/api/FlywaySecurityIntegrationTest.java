@@ -57,12 +57,12 @@ class FlywaySecurityIntegrationTest {
         Integer migracoesOk = jdbc.queryForObject(
                 "SELECT count(*) FROM investfacil.flyway_schema_history WHERE success = true AND type = 'SQL'",
                 Integer.class);
-        assertEquals(18, migracoesOk, "V1-V18 devem ser aplicadas");
+        assertEquals(19, migracoesOk, "V1-V19 devem ser aplicadas");
 
         Integer tabelas = jdbc.queryForObject(
                 "SELECT count(*) FROM information_schema.tables WHERE table_schema = 'investfacil'",
                 Integer.class);
-        assertTrue(tabelas != null && tabelas >= 23, "Schema inicial completo");
+        assertTrue(tabelas != null && tabelas >= 30, "Schema inicial completo");
 
         Integer tabelasV8 = jdbc.queryForObject("""
                 SELECT count(*) FROM information_schema.tables
@@ -87,6 +87,22 @@ class FlywaySecurityIntegrationTest {
             assertTrue(Boolean.TRUE.equals(granted),
                     "investfacil_app deve ler " + table);
         }
+
+        Integer tabelasV19 = jdbc.queryForObject("""
+                SELECT count(*) FROM information_schema.tables
+                 WHERE table_schema = 'investfacil'
+                   AND table_name IN ('units', 'lesson_resources', 'lesson_exercises',
+                                      'user_concept_stats', 'practice_completions',
+                                      'learning_events', 'recommendation_dismissals')
+                """, Integer.class);
+        assertEquals(7, tabelasV19, "V19 deve criar as 7 tabelas da plataforma de aprendizagem");
+
+        Integer policiesV19 = jdbc.queryForObject("""
+                SELECT count(*) FROM pg_policies
+                 WHERE schemaname = 'investfacil' AND policyname LIKE 'u19_%'
+                """, Integer.class);
+        assertTrue(policiesV19 != null && policiesV19 >= 24,
+                "V19 deve criar policies próprias (prefixo u19_)");
     }
 
     @Test

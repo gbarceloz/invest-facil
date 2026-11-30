@@ -52,7 +52,10 @@ public class DatabaseSecurityGuard implements ApplicationRunner {
             // V16 - metas financeiras
             "financial_goals", "financial_goal_entries",
             // V17 - paper trading
-            "paper_portfolios", "paper_positions", "paper_orders");
+            "paper_portfolios", "paper_positions", "paper_orders",
+            // V19 - plataforma de aprendizagem
+            "units", "lesson_resources", "lesson_exercises", "user_concept_stats",
+            "practice_completions", "learning_events", "recommendation_dismissals");
 
     /**
      * Funções endurecidas pela V7. A presença de search_path fixo em todas é o
@@ -90,7 +93,11 @@ public class DatabaseSecurityGuard implements ApplicationRunner {
             "v8_video_select", "v8_submissions_select",
             "onb_profile_select", "onb_profile_insert", "onb_profile_update",
             "onb_profile_migration_all",
-            "s24_avatar_select", "s24_avatar_insert", "s24_avatar_update", "s24_avatar_delete");
+            "s24_avatar_select", "s24_avatar_insert", "s24_avatar_update", "s24_avatar_delete",
+            // V19 - plataforma de aprendizagem
+            "u19_units_select", "u19_resources_select", "u19_exercises_select",
+            "u19_concept_stats_select", "u19_practice_select", "u19_events_select",
+            "u19_dismissals_select", "u19_migrate_all");
 
     private static final Map<String, Integer> EXPECTED_APP_POLICY_COUNTS = Map.ofEntries(
             Map.entry("users", 5),
@@ -118,7 +125,15 @@ public class DatabaseSecurityGuard implements ApplicationRunner {
             Map.entry("lesson_video_progress", 3),
             Map.entry("quiz_submissions", 3),
             Map.entry("onboarding_profiles", 3),
-            Map.entry("user_avatars", 4));
+            Map.entry("user_avatars", 4),
+            // V19 - plataforma de aprendizagem
+            Map.entry("units", 5),
+            Map.entry("lesson_resources", 5),
+            Map.entry("lesson_exercises", 5),
+            Map.entry("user_concept_stats", 3),
+            Map.entry("practice_completions", 2),
+            Map.entry("learning_events", 2),
+            Map.entry("recommendation_dismissals", 3));
 
     private final JdbcTemplate jdbc;
     private final Environment environment;
@@ -294,10 +309,10 @@ public class DatabaseSecurityGuard implements ApplicationRunner {
                 select count(distinct tablename) from pg_policies
                  where schemaname = 'investfacil'
                    and (policyname like 's24_%' or policyname like 'v8_%'
-                        or policyname like 'onb_%')
+                        or policyname like 'onb_%' or policyname like 'u19_%')
                 """, Integer.class);
         if (tablesWithPolicies == null || tablesWithPolicies != ALL_APP_TABLES.size()) {
-            violations.add("V6/V8/V11 policies missing on one or more application tables");
+            violations.add("V6/V8/V11/V19 policies missing on one or more application tables");
         }
 
         Integer migrationPolicies = jdbc.queryForObject("""
@@ -305,10 +320,11 @@ public class DatabaseSecurityGuard implements ApplicationRunner {
                  where schemaname = 'investfacil'
                    and (policyname = 's24_migration_all'
                         or policyname like 'v8_%_migration_all'
-                        or policyname like 'onb_%_migration_all')
+                        or policyname like 'onb_%_migration_all'
+                        or policyname = 'u19_migrate_all')
                 """, Integer.class);
         if (migrationPolicies == null || migrationPolicies != ALL_APP_TABLES.size()) {
-            violations.add("V6/V8/V11 migration policy missing on one or more application tables");
+            violations.add("migration policy missing on one or more application tables");
         }
 
         Map<String, Integer> actualPolicyCounts = new HashMap<>();
@@ -317,8 +333,9 @@ public class DatabaseSecurityGuard implements ApplicationRunner {
                   from pg_policies
                  where schemaname = 'investfacil'
                    and (policyname like 's24_%' or policyname like 'v8_%'
-                        or policyname like 'onb_%')
+                        or policyname like 'onb_%' or policyname like 'u19_%')
                    and policyname <> 's24_migration_all'
+                   and policyname <> 'u19_migrate_all'
                    and policyname not like 'v8_%_migration_all'
                    and policyname not like 'onb_%_migration_all'
                  group by tablename
@@ -352,8 +369,11 @@ public class DatabaseSecurityGuard implements ApplicationRunner {
                                      'xp_ledger','user_achievements','simulations',
                                      'user_streak_days','user_quiz_lives','quiz_lives_ledger',
                                      'lesson_video_progress','quiz_submissions',
-                                     'onboarding_profiles')
+                                     'onboarding_profiles','user_concept_stats',
+                                     'practice_completions','learning_events',
+                                     'recommendation_dismissals')
                    and policyname not like '%_migration_all'
+                   and policyname <> 'u19_migrate_all'
                    and (coalesce(qual, '') = 'true' or coalesce(with_check, '') = 'true')
                 """, Integer.class);
         if (permissivePrivate == null || permissivePrivate != 0) {

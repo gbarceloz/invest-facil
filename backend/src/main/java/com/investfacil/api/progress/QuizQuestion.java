@@ -43,6 +43,15 @@ public class QuizQuestion {
     @Column(name = "correct_index", nullable = false)
     private int correctIndex;
 
+    @Column(name = "concept_key", length = 80)
+    private String conceptKey;
+
+    @Column(columnDefinition = "text")
+    private String explanation;
+
+    @Column(nullable = false, length = 8)
+    private String difficulty = "MEDIUM";
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 

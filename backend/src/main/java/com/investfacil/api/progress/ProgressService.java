@@ -2,10 +2,13 @@ package com.investfacil.api.progress;
 
 import com.investfacil.api.common.error.BusinessException;
 import com.investfacil.api.content.ContentCatalog;
+import com.investfacil.api.content.LessonContentType;
 import com.investfacil.api.gamification.GamificationDtos;
 import com.investfacil.api.gamification.GamificationService;
 import com.investfacil.api.gamification.QuizLivesService;
 import com.investfacil.api.gamification.StreakService;
+import com.investfacil.api.learning.LearningEventService;
+import com.investfacil.api.learning.PracticeCompletionRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -39,13 +42,19 @@ public class ProgressService {
     private final ProgressMetricsService metrics;
     private final StreakService streaks;
     private final QuizLivesService lives;
+    private final UserConceptStatRepository conceptStats;
+    private final LearningEventService learningEvents;
+    private final PracticeCompletionRepository practiceCompletions;
 
     public ProgressService(UserProgressRepository progress, QuizQuestionRepository questions,
                            QuizAttemptRepository attempts, QuizAttemptAnswerRepository answers,
                            LessonVideoProgressRepository video,
                            QuizSubmissionRepository submissions, ContentCatalog catalog,
                            GamificationService gamification, ProgressMetricsService metrics,
-                           StreakService streaks, QuizLivesService lives) {
+                           StreakService streaks, QuizLivesService lives,
+                           UserConceptStatRepository conceptStats,
+                           LearningEventService learningEvents,
+                           PracticeCompletionRepository practiceCompletions) {
         this.progress = progress;
         this.questions = questions;
         this.attempts = attempts;
@@ -57,6 +66,9 @@ public class ProgressService {
         this.metrics = metrics;
         this.streaks = streaks;
         this.lives = lives;
+        this.conceptStats = conceptStats;
+        this.learningEvents = learningEvents;
+        this.practiceCompletions = practiceCompletions;
     }
 
     /**
@@ -65,14 +77,17 @@ public class ProgressService {
      */
     @Transactional
     public ProgressDtos.CompleteLessonResponse completeLesson(UUID userId, UUID lessonId) {
-        requirePublishedLesson(lessonId);
+        ContentCatalog.LessonRef lesson = requirePublishedLesson(lessonId);
+        boolean requiresVideo = lesson.contentType() == LessonContentType.VIDEO;
+        boolean hasQuiz = questions.countByLessonId(lessonId) > 0;
         boolean videoWatched = videoWatched(userId, lessonId);
         boolean quizPassed = bestPercent(userId, lessonId) >= lives.passThresholdPercent();
-        if (!videoWatched || !quizPassed) {
+        if ((requiresVideo && !videoWatched) || (hasQuiz && !quizPassed)) {
             throw new BusinessException(HttpStatus.CONFLICT, "LESSON_NOT_READY",
-                    "Conclua o vídeo e o quiz desta aula antes de marcá-la como concluída.",
-                    Map.<String, Object>of("videoWatched", videoWatched,
-                            "quizPassed", quizPassed));
+                    "Conclua as etapas obrigatórias desta aula antes de marcá-la como concluída.",
+                    Map.<String, Object>of("requiresVideo", requiresVideo,
+                            "videoWatched", videoWatched,
+                            "hasQuiz", hasQuiz, "quizPassed", quizPassed));
         }
         boolean created = markCompleted(userId, lessonId, true);
         return completeResponse(userId, created);
@@ -92,7 +107,7 @@ public class ProgressService {
 
     @Transactional(readOnly = true)
     public ProgressDtos.LessonStatus lessonStatus(UUID userId, UUID lessonId) {
-        requirePublishedLesson(lessonId);
+        ContentCatalog.LessonRef lesson = requirePublishedLesson(lessonId);
         List<QuizAttempt> history =
                 attempts.findByUserIdAndLessonIdOrderByTakenAtDesc(userId, lessonId);
         int best = history.stream().mapToInt(QuizAttempt::percent).max().orElse(0);
@@ -103,10 +118,15 @@ public class ProgressService {
         int fichas = lives.balance(userId);
         LessonVideoProgress state = video.findByUserIdAndLessonId(userId, lessonId)
                 .orElse(null);
+        boolean requiresVideo = lesson.contentType() == LessonContentType.VIDEO;
+        boolean hasQuiz = questions.countByLessonId(lessonId) > 0;
         return new ProgressDtos.LessonStatus(completed, best, history.size(),
                 videoWatched, quizPassed, fichas > 0, fichas, lives.max(), threshold,
                 state == null ? 0 : state.getPositionSeconds(),
-                state == null ? null : state.getDurationSeconds());
+                state == null ? null : state.getDurationSeconds(),
+                lesson.contentType().name(), requiresVideo, hasQuiz,
+                practiceCompletions.findByUserIdAndLessonIdOrderByCompletedAtDesc(userId, lessonId)
+                        .stream().map(completion -> completion.getExerciseId()).toList());
     }
 
     @Transactional
@@ -132,6 +152,8 @@ public class ProgressService {
         if (watched) {
             video.markWatched(userId, lessonId, request.positionSeconds(),
                     request.durationSeconds(), watchedAt);
+            learningEvents.record(userId, LearningEventService.VIDEO_PROGRESS, lessonId,
+                    null, null, 100, "video-completed:" + lessonId);
         } else {
             video.updatePosition(userId, lessonId, request.positionSeconds());
         }
@@ -170,7 +192,7 @@ public class ProgressService {
     public ProgressDtos.QuizResult submitQuiz(UUID userId, UUID lessonId,
                                               ProgressDtos.QuizSubmitRequest request,
                                               String idempotencyKey) {
-        requirePublishedLesson(lessonId);
+        ContentCatalog.LessonRef lesson = requirePublishedLesson(lessonId);
         List<QuizQuestion> list = questions.findByLessonIdOrderByPositionAsc(lessonId);
         if (list.isEmpty()) {
             throw BusinessException.notFound("Esta aula ainda não possui quiz.");
@@ -217,8 +239,7 @@ public class ProgressService {
             if (correct) {
                 score++;
             }
-            results.add(new ProgressDtos.QuestionResult(question.getId(), correct, selectedIndex,
-                    question.getCorrectIndex()));
+            results.add(questionResult(question, selectedIndex, correct, lesson));
         }
         int maxScore = list.size();
         int percent = (int) Math.round(score * 100.0 / maxScore);
@@ -247,12 +268,17 @@ public class ProgressService {
             entity.setCorrect(selected.get(question.getId()) == question.getCorrectIndex());
             answers.save(entity);
         }
+        for (QuizQuestion question : list) {
+            conceptStats.recordAnswer(userId, conceptKey(question, lesson),
+                    selected.get(question.getId()) == question.getCorrectIndex());
+        }
 
+        boolean requiresVideo = lesson.contentType() == LessonContentType.VIDEO;
         boolean watchedVideo = videoWatched(userId, lessonId);
         boolean lessonCompleted = progress.existsByUserIdAndLessonId(userId, lessonId);
         int xpAwarded = 0;
         if (passed) {
-            if (watchedVideo) {
+            if (!requiresVideo || watchedVideo) {
                 boolean created = markCompleted(userId, lessonId, true);
                 if (created) {
                     xpAwarded += LESSON_XP;
@@ -273,6 +299,12 @@ public class ProgressService {
             submissions.complete(userId, key,
                     passed ? QuizSubmission.STATUS_PASSED : QuizSubmission.STATUS_FAILED,
                     attempt.getId(), xpAwarded, lessonCompleted, Instant.now());
+        }
+        learningEvents.record(userId, LearningEventService.QUIZ_SUBMITTED, lessonId,
+                null, null, percent, "quiz-submitted:" + attempt.getId());
+        if (passed) {
+            learningEvents.record(userId, LearningEventService.QUIZ_PASSED, lessonId,
+                    null, null, percent, "quiz-passed:" + attempt.getId());
         }
 
         GamificationDtos.GamificationSummary summary = gamification.summary(userId);
@@ -365,10 +397,15 @@ public class ProgressService {
             streaks.recordToday(userId);
         }
         gamification.awardXp(userId, LESSON_XP, GamificationService.REASON_LESSON, lessonId);
+        if (recordStreak) {
+            learningEvents.record(userId, LearningEventService.LESSON_COMPLETED, lessonId,
+                    null, null, 100, "lesson-completed:" + lessonId);
+        }
         return true;
     }
 
     private ProgressDtos.QuizResult replay(UUID userId, UUID lessonId, String key) {
+        ContentCatalog.LessonRef lesson = requirePublishedLesson(lessonId);
         QuizSubmission submission = submissions.findByUserIdAndIdempotencyKey(userId, key)
                 .orElseThrow(() -> new IllegalStateException("Idempotency-Key reservada sem registro"));
         if (!submission.getLessonId().equals(lessonId)) {
@@ -390,8 +427,7 @@ public class ProgressService {
                     QuizAttemptAnswer answer = byQuestion.get(question.getId());
                     int selectedIndex = answer == null ? -1 : answer.getSelectedIndex();
                     boolean correct = answer != null && answer.isCorrect();
-                    return new ProgressDtos.QuestionResult(question.getId(), correct,
-                            selectedIndex, question.getCorrectIndex());
+                    return questionResult(question, selectedIndex, correct, lesson);
                 }).toList();
         GamificationDtos.GamificationSummary summary = gamification.summary(userId);
         int threshold = lives.passThresholdPercent();
@@ -410,6 +446,27 @@ public class ProgressService {
     private int bestPercent(UUID userId, UUID lessonId) {
         return attempts.findByUserIdAndLessonIdOrderByTakenAtDesc(userId, lessonId)
                 .stream().mapToInt(QuizAttempt::percent).max().orElse(0);
+    }
+
+    private ProgressDtos.QuestionResult questionResult(QuizQuestion question, int selectedIndex,
+                                                       boolean correct,
+                                                       ContentCatalog.LessonRef lesson) {
+        List<QuizOption> options = question.getOptions();
+        QuizOption selected = selectedIndex >= 0 && selectedIndex < options.size()
+                ? options.get(selectedIndex) : null;
+        QuizOption right = question.getCorrectIndex() >= 0
+                && question.getCorrectIndex() < options.size()
+                ? options.get(question.getCorrectIndex()) : null;
+        return new ProgressDtos.QuestionResult(question.getId(), correct, selectedIndex,
+                question.getCorrectIndex(), question.getExplanation(),
+                selected != null ? selected.getExplanation() : null,
+                right != null ? right.getExplanation() : null,
+                conceptKey(question, lesson));
+    }
+
+    private String conceptKey(QuizQuestion question, ContentCatalog.LessonRef lesson) {
+        String key = question.getConceptKey();
+        return key == null || key.isBlank() ? lesson.slug() : key;
     }
 
     private static String normalizeKey(String value) {

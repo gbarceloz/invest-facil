@@ -13,6 +13,7 @@ import com.investfacil.api.onboarding.OnboardingTypes.SpendingTrigger;
 import com.investfacil.api.onboarding.OnboardingTypes.StudyDay;
 import com.investfacil.api.users.User;
 import com.investfacil.api.users.UserService;
+import com.investfacil.api.learning.LearningEventService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,12 +28,15 @@ public class OnboardingService {
     private final OnboardingProfileRepository profiles;
     private final UserService users;
     private final FinancialHealthCalculator calculator;
+    private final LearningEventService learningEvents;
 
     public OnboardingService(OnboardingProfileRepository profiles, UserService users,
-                             FinancialHealthCalculator calculator) {
+                             FinancialHealthCalculator calculator,
+                             LearningEventService learningEvents) {
         this.profiles = profiles;
         this.users = users;
         this.calculator = calculator;
+        this.learningEvents = learningEvents;
     }
 
     @Transactional(readOnly = true)
@@ -58,6 +62,7 @@ public class OnboardingService {
             created.setUserId(userId);
             return created;
         });
+        boolean firstCompletion = profile.getCompletedAt() == null;
         apply(profile, answers);
         profile.setMonthlySavingsGoalCents(health.monthlySavingsCents());
         profile.setEmergencyFundGoalCents(health.emergencyFundGoalCents());
@@ -79,7 +84,17 @@ public class OnboardingService {
         profiles.save(profile);
 
         users.updateProfile(userId, request.name(), null, null);
+        if (firstCompletion) {
+            learningEvents.record(userId, LearningEventService.ONBOARDING_COMPLETED,
+                    null, null, null, 100, "onboarding-completed");
+        }
         return view(users.require(userId), profile);
+    }
+
+    @Transactional
+    public void start(UUID userId) {
+        learningEvents.record(userId, LearningEventService.ONBOARDING_STARTED,
+                null, null, null, 0, "onboarding-started");
     }
 
     private void apply(OnboardingProfile profile, AnswersRequest answers) {

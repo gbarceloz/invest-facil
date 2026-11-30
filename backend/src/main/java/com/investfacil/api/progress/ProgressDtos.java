@@ -21,7 +21,9 @@ public final class ProgressDtos {
     public record LessonStatus(boolean completed, int bestQuizPercent, int attempts,
                                boolean videoWatched, boolean quizPassed, boolean canStartQuiz,
                                int fichas, int fichasMax, int passPercent,
-                               int videoPositionSeconds, Integer videoDurationSeconds) {
+                               int videoPositionSeconds, Integer videoDurationSeconds,
+                               String contentType, boolean requiresVideo, boolean hasQuiz,
+                               List<UUID> completedExerciseIds) {
     }
 
     public record CategoryProgress(UUID id, String slug, String name, int totalLessons,
@@ -77,7 +79,9 @@ public final class ProgressDtos {
     }
 
     public record QuestionResult(UUID questionId, boolean correct, int selectedIndex,
-                                 int correctIndex) {
+                                 int correctIndex, String explanation,
+                                 String selectedOptionExplanation,
+                                 String correctOptionExplanation, String conceptKey) {
     }
 
     public record QuizResult(int score, int maxScore, int percent, boolean passed,
@@ -85,5 +89,15 @@ public final class ProgressDtos {
                              List<QuestionResult> results,
                              int fichas, int fichasMax, boolean lessonCompleted,
                              boolean idempotentReplay, boolean videoWatched) {
+    }
+
+    public record PracticeCompleteRequest(String result,
+                                          @jakarta.validation.constraints.Size(max = 1000,
+                                                  message = "Reflexão muito longa.")
+                                          String reflection) {
+    }
+
+    public record PracticeCompleteResponse(boolean alreadyCompleted, int xpAwarded,
+                                           int totalXp, String result) {
     }
 }

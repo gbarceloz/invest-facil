@@ -1,0 +1,1179 @@
+{
+  "categorySlug": "fundamentos",
+  "categoryName": "Fundamentos financeiros",
+  "categoryDescription": "Organize o presente, entenda o dinheiro e construa uma base segura antes de investir.",
+  "categoryOrder": 1,
+  "module": {
+    "slug": "orcamento-e-organizacao",
+    "title": "Orçamento e organização financeira",
+    "description": "Transforme renda, despesas e metas em um plano mensal possível de acompanhar.",
+    "order": 2,
+    "units": [
+      {
+        "slug": "diagnostico-financeiro",
+        "title": "Diagnóstico financeiro",
+        "description": "Entenda de onde vem o dinheiro, para onde ele vai e qual é o seu ponto de partida.",
+        "order": 1,
+        "published": true
+      },
+      {
+        "slug": "plano-de-orcamento",
+        "title": "Plano de orçamento",
+        "description": "Separe despesas, defina prioridades e construa um orçamento que caiba na vida real.",
+        "order": 2,
+        "published": true
+      },
+      {
+        "slug": "consistencia-e-reserva",
+        "title": "Dívidas, reserva e consistência",
+        "description": "Organize o que já existe, proteja o essencial e mantenha o plano funcionando.",
+        "order": 3,
+        "published": true
+      }
+    ],
+    "lessons": [
+      {
+        "slug": "organizar-financas",
+        "title": "Como organizar suas finanças",
+        "description": "Um método simples para sair do improviso: olhar, separar, priorizar e revisar.",
+        "estimatedMin": 6,
+        "order": 1,
+        "unit": "diagnostico-financeiro",
+        "level": "BEGINNER",
+        "contentType": "TEXT",
+        "status": "PUBLISHED",
+        "version": 1,
+        "reviewedAt": "2026-11-30T12:00:00Z",
+        "objectives": [
+          "Reconhecer o ponto de partida financeiro sem julgamento.",
+          "Separar informações de renda, despesa e dívida.",
+          "Definir uma primeira ação de organização para os próximos sete dias."
+        ],
+        "concepts": ["organizacao-financeira", "diagnostico-financeiro", "prioridades"],
+        "prerequisites": [],
+        "content": "## Organizar não é cortar tudo\n\nOrganizar as finanças é criar um retrato honesto do que entra, do que sai e do que você quer construir. Não começa com uma planilha perfeita nem com uma promessa de “gastar menos”. Começa com **visibilidade**.\n\n## O retrato em quatro perguntas\n\n1. **Quanto entra?** Some salário, freelances, benefícios e outras rendas recorrentes. Use valores líquidos, ou seja, o que realmente chega à conta.\n2. **Quanto sai?** Liste despesas fixas, variáveis, parcelas e dívidas. Não esqueça gastos pequenos e periódicos.\n3. **O que já está comprometido?** Parcelas, empréstimos e assinaturas reduzem o espaço disponível antes de você decidir qualquer coisa.\n4. **O que você quer alcançar?** Uma reserva, quitar uma dívida, estudar ou trocar de casa. Sem destino, o orçamento vira só controle.\n\n## Separe antes de julgar\n\nClassifique cada valor em **receita**, **despesa** ou **dívida**. Não tente resolver tudo no primeiro dia. O objetivo é enxergar padrões: quais gastos são previsíveis, quais são impulsivos e quais podem ser renegociados.\n\n> Exemplo ilustrativo: uma pessoa recebe R$ 3.000 líquidos, tem R$ 1.800 de despesas essenciais e R$ 400 de parcelas. Sobram R$ 800 antes dos gastos variáveis. O próximo passo é entender quanto desses R$ 800 é realmente livre.\n\n## Um método de sete dias\n\n- **Dia 1:** reúna extratos, faturas e comprovantes dos últimos 30 dias.\n- **Dia 2:** classifique as entradas e saídas por categoria.\n- **Dia 3:** destaque as três maiores despesas e as três menores repetidas.\n- **Dia 4:** identifique dívidas e seus juros.\n- **Dia 5:** escolha uma meta pequena e mensurável.\n- **Dia 6:** defina uma ação possível, como cancelar uma assinatura ou separar R$ 50.\n- **Dia 7:** revise o que aprendeu e marque a próxima ação.\n\nOrganização financeira é um ciclo, não uma prova. O primeiro retrato pode estar incompleto; ele melhora a cada revisão.\n\n## O que evitar\n\n- Começar por cortes radicais que não se sustentam.\n- Misturar dinheiro pessoal e de outra pessoa sem registrar.\n- Usar o saldo do cartão de crédito como se fosse renda.\n- Comparar seu orçamento com o de outra pessoa sem considerar contexto, renda e necessidades.\n\nA meta desta aula é simples: saber **onde você está** antes de decidir para onde ir.",
+        "resources": [
+          {
+            "kind": "REFERENCE",
+            "title": "Cidadania Financeira",
+            "institution": "Banco Central do Brasil",
+            "url": "https://www.bcb.gov.br/cidadaniafinanceira",
+            "accessedAt": "2026-11-30",
+            "reviewedAt": "2026-11-30",
+            "concepts": ["organizacao-financeira", "orcamento"]
+          },
+          {
+            "kind": "REFERENCE",
+            "title": "Educação financeira",
+            "institution": "Comissão de Valores Mobiliários (CVM)",
+            "url": "https://www.gov.br/cvm/pt-br/assuntos/educacao",
+            "accessedAt": "2026-11-30",
+            "reviewedAt": "2026-11-30",
+            "concepts": ["planejamento-financeiro"]
+          }
+        ],
+        "exercises": [
+          {
+            "slug": "retrato-financeiro",
+            "title": "Monte seu retrato financeiro",
+            "description": "Responda às perguntas para transformar o diagnóstico em uma primeira ação.",
+            "kind": "REFLECTION",
+            "passingScore": 2,
+            "order": 1,
+            "config": {
+              "questions": [
+                {
+                  "id": "entradas",
+                  "label": "Quais são suas fontes de renda recorrentes?",
+                  "type": "text",
+                  "placeholder": "Ex.: salário, freelance, benefício"
+                },
+                {
+                  "id": "maior-despesa",
+                  "label": "Qual é a sua maior despesa hoje?",
+                  "type": "text",
+                  "placeholder": "Ex.: moradia, transporte, parcelas"
+                },
+                {
+                  "id": "acao",
+                  "label": "Qual ação de organização você consegue fazer nesta semana?",
+                  "type": "select",
+                  "options": [
+                    "Reunir extratos e faturas",
+                    "Listar dívidas e juros",
+                    "Definir uma meta pequena",
+                    "Cancelar uma assinatura que não uso"
+                  ]
+                }
+              ],
+              "minAnswers": 3
+            }
+          }
+        ],
+        "quiz": [
+          {
+            "question": "Qual é o primeiro passo mais útil para organizar as finanças?",
+            "options": [
+              "Cortar todas as despesas de lazer imediatamente",
+              "Entender quanto entra, quanto sai e o que já está comprometido",
+              "Contratar um investimento de alto risco",
+              "Pedir um novo cartão de crédito"
+            ],
+            "correctIndex": 1,
+            "optionExplanations": [
+              "Cortes radicais podem até reduzir gastos no curto prazo, mas sem diagnóstico tendem a não se sustentar.",
+              "Visibilidade é a base: sem saber o ponto de partida, qualquer plano vira chute.",
+              "Investir antes de organizar o fluxo mensal pode aumentar o risco de precisar resgatar na hora errada.",
+              "Mais crédito aumenta o comprometimento futuro e não resolve a falta de clareza."
+            ],
+            "explanation": "Organizar começa com um retrato honesto de receitas, despesas e compromissos.",
+            "difficulty": "EASY",
+            "conceptKey": "diagnostico-financeiro"
+          },
+          {
+            "question": "Uma pessoa usa o limite do cartão para pagar despesas do mês e considera esse valor como renda. Qual é o risco principal?",
+            "options": [
+              "Aumentar o patrimônio sem esforço",
+              "Confundir crédito com renda e comprometer meses futuros",
+              "Reduzir automaticamente os juros",
+              "Melhorar a reserva de emergência"
+            ],
+            "correctIndex": 1,
+            "optionExplanations": [
+              "O limite é dívida, não riqueza; ele precisa ser pago depois.",
+              "Crédito antecipa consumo, mas cria uma obrigação futura e pode esconder um orçamento negativo.",
+              "O cartão não reduz juros; o rotativo costuma ser uma das linhas mais caras.",
+              "Usar crédito para despesas correntes tende a reduzir, não aumentar, a capacidade de reserva."
+            ],
+            "explanation": "Crédito não é receita. Ele transfere consumo para o futuro e precisa caber no orçamento.",
+            "difficulty": "MEDIUM",
+            "conceptKey": "fluxo-de-caixa"
+          },
+          {
+            "question": "Qual meta é mais adequada para a primeira semana de organização?",
+            "options": [
+              "Dobrar a renda",
+              "Zerar todas as dívidas",
+              "Reunir os últimos 30 dias de extratos e classificá-los",
+              "Montar uma carteira de investimentos diversificada"
+            ],
+            "correctIndex": 2,
+            "optionExplanations": [
+              "Aumentar renda é possível, mas não é uma ação de organização imediata e depende de fatores externos.",
+              "Quitar tudo pode ser um objetivo, mas raramente é uma ação de uma semana.",
+              "É específica, mensurável e cria a base para as próximas decisões.",
+              "Investir é uma etapa posterior; antes é preciso entender o fluxo e as dívidas."
+            ],
+            "explanation": "Metas pequenas e mensuráveis criam impulso sem exigir uma transformação impossível.",
+            "difficulty": "EASY",
+            "conceptKey": "prioridades"
+          }
+        ]
+      },
+      {
+        "slug": "renda-bruta-liquida",
+        "title": "Renda bruta e renda líquida",
+        "description": "Entenda a diferença entre o salário combinado e o valor que realmente chega à conta.",
+        "estimatedMin": 6,
+        "order": 2,
+        "unit": "diagnostico-financeiro",
+        "level": "BEGINNER",
+        "contentType": "TEXT",
+        "status": "PUBLISHED",
+        "version": 1,
+        "reviewedAt": "2026-11-30T12:00:00Z",
+        "objectives": [
+          "Diferenciar renda bruta, descontos e renda líquida.",
+          "Calcular o valor disponível para o orçamento.",
+          "Evitar compromissos baseados na renda bruta."
+        ],
+        "concepts": ["renda-bruta", "renda-liquida", "descontos"],
+        "prerequisites": ["organizar-financas"],
+        "content": "## O valor que chega à conta\n\nRenda bruta é o valor antes dos descontos. Renda líquida é o que sobra depois de impostos, contribuições e outros descontos obrigatórios. Para o orçamento, o número que importa é a **renda líquida**.\n\n## O que costuma ficar no caminho\n\n- Imposto de renda retido na fonte.\n- Contribuição previdenciária.\n- Vale-transporte, plano de saúde ou outros descontos.\n- Pensão ou consignados, quando aplicáveis.\n\nO conjunto varia conforme o vínculo e a legislação. Por isso, não existe uma porcentagem universal de desconto.\n\n> Exemplo ilustrativo: uma vaga anuncia R$ 4.000 brutos. Após descontos obrigatórios, a pessoa recebe R$ 3.200. O aluguel de R$ 1.400 representa 35% da renda líquida, não 35% da renda bruta. A diferença muda a leitura do orçamento.\n\n## Renda variável\n\nFreelancers e comissionados precisam olhar para a média e para o pior mês. Uma prática prudente é separar uma base estável para o orçamento e tratar o excedente como variável. Não comprometa despesas fixas com a melhor previsão.\n\n## Renda extra não é automaticamente livre\n\nUm trabalho extra pode trazer custos: transporte, alimentação, equipamentos e impostos. O valor relevante é o **líquido da atividade**, não o bruto recebido.\n\n## Como usar no orçamento\n\n1. Some as rendas líquidas recorrentes.\n2. Separe a renda variável em uma média conservadora.\n3. Deixe o excedente fora das despesas fixas.\n4. Atualize o orçamento quando a renda mudar.\n\n## Erro comum\n\nComprometer parcelas com base no bruto é uma das formas mais rápidas de criar aperto. O compromisso mensal precisa caber no que entra de verdade, não no que foi combinado no contrato.",
+        "resources": [
+          {
+            "kind": "REFERENCE",
+            "title": "Cidadania Financeira",
+            "institution": "Banco Central do Brasil",
+            "url": "https://www.bcb.gov.br/cidadaniafinanceira",
+            "accessedAt": "2026-11-30",
+            "reviewedAt": "2026-11-30",
+            "concepts": ["renda", "orcamento"]
+          }
+        ],
+        "exercises": [
+          {
+            "slug": "calculo-renda-liquida",
+            "title": "Do bruto ao líquido",
+            "description": "Use um exemplo realista para identificar o valor que realmente entra no orçamento.",
+            "kind": "REFLECTION",
+            "passingScore": 2,
+            "order": 1,
+            "config": {
+              "questions": [
+                {
+                  "id": "exemplo",
+                  "label": "Qual é a sua renda líquida mensal recorrente?",
+                  "type": "text",
+                  "placeholder": "Valor aproximado que chega à conta"
+                },
+                {
+                  "id": "descontos",
+                  "label": "Quais descontos ou custos reduzem essa renda?",
+                  "type": "text",
+                  "placeholder": "Ex.: impostos, previdência, transporte"
+                },
+                {
+                  "id": "decisao",
+                  "label": "Qual despesa você revisaria por ter sido planejada com base no bruto?",
+                  "type": "text",
+                  "placeholder": "Ex.: parcela, aluguel, assinatura"
+                }
+              ],
+              "minAnswers": 3
+            }
+          }
+        ],
+        "quiz": [
+          {
+            "question": "Para montar o orçamento, qual valor deve ser usado como base?",
+            "options": [
+              "A renda bruta anunciada",
+              "A renda líquida que chega à conta",
+              "O limite do cartão",
+              "O valor do último bônus"
+            ],
+            "correctIndex": 1,
+            "optionExplanations": [
+              "O bruto inclui valores que serão descontados e não estarão disponíveis.",
+              "É o valor efetivamente disponível para despesas, dívidas e metas.",
+              "O limite é crédito, não renda.",
+              "Bônus pode não se repetir e não deve sustentar despesas fixas."
+            ],
+            "explanation": "O orçamento trabalha com o dinheiro que realmente entra.",
+            "difficulty": "EASY",
+            "conceptKey": "renda-liquida"
+          },
+          {
+            "question": "Uma pessoa recebe R$ 3.000 líquidos e compromete R$ 1.500 em parcelas. Qual leitura é mais adequada?",
+            "options": [
+              "Está confortável, pois ainda sobram R$ 1.500",
+              "Comprometeu metade da renda líquida e precisa avaliar o impacto no restante do mês",
+              "Não precisa se preocupar porque a renda bruta é maior",
+              "Deve investir todo o saldo restante"
+            ],
+            "correctIndex": 1,
+            "optionExplanations": [
+              "O saldo precisa cobrir moradia, alimentação, transporte e outros essenciais.",
+              "Metade da renda em parcelas reduz a flexibilidade; é preciso comparar com as despesas essenciais.",
+              "A renda bruta não paga contas; os descontos já saíram.",
+              "Investir sem reserva e sem equilíbrio mensal pode criar resgates precipitados."
+            ],
+            "explanation": "Parcelas precisam ser avaliadas contra a renda líquida e o custo de vida.",
+            "difficulty": "MEDIUM",
+            "conceptKey": "endividamento"
+          },
+          {
+            "question": "Qual é uma postura prudente para quem tem renda variável?",
+            "options": [
+              "Assumir a melhor previsão como renda fixa",
+              "Usar uma base conservadora e tratar o excedente como variável",
+              "Pagar despesas fixas com o limite do cartão",
+              "Ignorar os meses de renda baixa"
+            ],
+            "correctIndex": 1,
+            "optionExplanations": [
+              "A melhor previsão pode não se repetir e criar descompasso.",
+              "A base conservadora protege o orçamento nos meses fracos.",
+              "Crédito não resolve a ausência de renda e cria dívida.",
+              "Meses fracos fazem parte da realidade e precisam entrar no planejamento."
+            ],
+            "explanation": "Renda variável exige margem de segurança e revisão frequente.",
+            "difficulty": "MEDIUM",
+            "conceptKey": "renda-variavel"
+          }
+        ]
+      },
+      {
+        "slug": "receitas-despesas",
+        "title": "Receitas, despesas e o fluxo do mês",
+        "description": "Aprenda a ler o mês como um fluxo: o que entra, o que sai e o que sobra.",
+        "estimatedMin": 7,
+        "order": 3,
+        "unit": "diagnostico-financeiro",
+        "level": "BEGINNER",
+        "contentType": "TEXT",
+        "status": "PUBLISHED",
+        "version": 1,
+        "reviewedAt": "2026-11-30T12:00:00Z",
+        "objectives": [
+          "Classificar receitas e despesas por período.",
+          "Calcular o saldo mensal.",
+          "Reconhecer despesas que não aparecem todo mês."
+        ],
+        "concepts": ["fluxo-de-caixa", "receitas", "despesas"],
+        "prerequisites": ["renda-bruta-liquida"],
+        "content": "## O mês como um filme, não uma foto\n\nUm orçamento não é apenas a soma do que está na conta hoje. É o **fluxo** entre a renda que entra e as despesas que saem ao longo do mês.\n\n## Receitas\n\nReceitas recorrentes são as que se repetem, como salário. Receitas eventuais são as que não têm garantia de repetição, como bônus, venda de um objeto ou freelance. Elas podem ajudar, mas não devem sustentar despesas fixas.\n\n## Despesas\n\n- **Essenciais:** moradia, alimentação, saúde, transporte e obrigações legais.\n- **Comprometidas:** parcelas, empréstimos e assinaturas com contrato.\n- **Discricionárias:** lazer, presentes e compras não planejadas.\n\nA mesma despesa pode mudar de classificação conforme o contexto. Um carro pode ser essencial para o trabalho ou um custo de conveniência.\n\n## Saldo do mês\n\n**Saldo = receitas do período − despesas do período.**\n\nSe o saldo é positivo, ele pode ser direcionado para reserva, metas ou investimentos. Se é negativo, é preciso entender o motivo antes de buscar mais crédito.\n\n> Exemplo ilustrativo: R$ 3.200 de receitas, R$ 2.100 de essenciais, R$ 300 de compromissos e R$ 500 de lazer. O saldo é R$ 300. Esse valor é o ponto de partida para poupar, não uma sobra garantida.\n\n## Despesas que não são mensais\n\nIPVA, seguros, material escolar e manutenção aparecem em alguns meses. Divida o valor anual por 12 e separe um pouco todo mês. Isso evita que uma despesa previsível vire emergência.\n\n## O fluxo importa mais que o saldo isolado\n\nUm saldo alto no dia 5 pode virar aperto no dia 25. Olhe para as datas: antecipar despesas ou concentrar parcelas no início do mês muda a experiência, mesmo que o total seja o mesmo.",
+        "resources": [
+          {
+            "kind": "REFERENCE",
+            "title": "Cidadania Financeira",
+            "institution": "Banco Central do Brasil",
+            "url": "https://www.bcb.gov.br/cidadaniafinanceira",
+            "accessedAt": "2026-11-30",
+            "reviewedAt": "2026-11-30",
+            "concepts": ["fluxo-de-caixa", "orcamento"]
+          }
+        ],
+        "exercises": [
+          {
+            "slug": "mapa-do-mes",
+            "title": "Mapa do seu mês",
+            "description": "Liste entradas e saídas para visualizar o fluxo antes de decidir cortes.",
+            "kind": "REFLECTION",
+            "passingScore": 2,
+            "order": 1,
+            "config": {
+              "questions": [
+                {
+                  "id": "receitas",
+                  "label": "Quais receitas entram no seu mês?",
+                  "type": "text"
+                },
+                {
+                  "id": "despesas",
+                  "label": "Quais despesas saem todos os meses?",
+                  "type": "text"
+                },
+                {
+                  "id": "saldo",
+                  "label": "O saldo mensal está positivo, equilibrado ou negativo?",
+                  "type": "select",
+                  "options": ["Positivo", "Equilibrado", "Negativo", "Ainda não sei"]
+                }
+              ],
+              "minAnswers": 3
+            }
+          }
+        ],
+        "quiz": [
+          {
+            "question": "Qual é a fórmula básica do saldo mensal?",
+            "options": [
+              "Receitas + despesas",
+              "Receitas − despesas",
+              "Despesas − dívidas",
+              "Limite do cartão − receitas"
+            ],
+            "correctIndex": 1,
+            "optionExplanations": [
+              "Somar não mostra o que sobra; é preciso subtrair as saídas.",
+              "O saldo é o que permanece após as despesas do período.",
+              "Dívidas são uma parte das despesas, não a base do cálculo.",
+              "Limite de crédito não é receita."
+            ],
+            "explanation": "Saldo = entradas − saídas do período.",
+            "difficulty": "EASY",
+            "conceptKey": "fluxo-de-caixa"
+          },
+          {
+            "question": "Por que uma despesa anual deve ser separada mensalmente?",
+            "options": [
+              "Para pagar juros maiores",
+              "Para evitar que ela vire uma emergência no mês em que vence",
+              "Para aumentar o saldo do cartão",
+              "Porque despesas anuais não existem"
+            ],
+            "correctIndex": 1,
+            "optionExplanations": [
+              "Separar não aumenta juros; pode evitar o uso de crédito caro.",
+              "Reservar aos poucos transforma uma despesa previsível em valor planejado.",
+              "O limite do cartão não é uma reserva.",
+              "IPVA, seguros e manutenção são exemplos de despesas periódicas."
+            ],
+            "explanation": "Despesas previsíveis devem ser diluídas no orçamento.",
+            "difficulty": "MEDIUM",
+            "conceptKey": "despesas-periodicas"
+          },
+          {
+            "question": "Uma receita eventual, como um bônus, deve ser usada principalmente para:",
+            "options": [
+              "Aumentar despesas fixas permanentes",
+              "Reforçar reserva, quitar dívidas ou adiantar metas",
+              "Pagar o mínimo da fatura",
+              "Substituir a renda principal"
+            ],
+            "correctIndex": 1,
+            "optionExplanations": [
+              "Aumentar despesas fixas com dinheiro eventual cria fragilidade.",
+              "Direcionar para proteção e objetivos reduz risco futuro.",
+              "Pagar o mínimo mantém a dívida cara.",
+              "Receita eventual não tem garantia de repetição."
+            ],
+            "explanation": "Valores não recorrentes devem fortalecer a base, não ampliar compromissos.",
+            "difficulty": "MEDIUM",
+            "conceptKey": "receitas-eventuais"
+          }
+        ]
+      },
+      {
+        "slug": "despesas-fixas-variaveis",
+        "title": "Despesas fixas e variáveis",
+        "description": "Separe o que é previsível do que muda todo mês e descubra onde está a flexibilidade do orçamento.",
+        "estimatedMin": 7,
+        "order": 4,
+        "unit": "plano-de-orcamento",
+        "level": "BEGINNER",
+        "contentType": "TEXT",
+        "status": "PUBLISHED",
+        "version": 1,
+        "reviewedAt": "2026-11-30T12:00:00Z",
+        "objectives": [
+          "Classificar despesas fixas e variáveis.",
+          "Reconhecer o peso das despesas fixas na flexibilidade.",
+          "Identificar quais variáveis podem ser ajustadas sem comprometer o essencial."
+        ],
+        "concepts": ["despesa-fixa", "despesa-variavel", "custo-de-vida"],
+        "prerequisites": ["receitas-despesas"],
+        "content": "## Fixas nem sempre são imutáveis\n\nDespesa fixa é aquela que tende a se repetir com valor parecido: aluguel, mensalidade, seguro. Variável muda de valor ou frequência: mercado, transporte por aplicativo, lazer.\n\nA classificação ajuda a enxergar o que pode ser ajustado. Mas “fixa” não significa “impossível de mudar”. Contratos podem ser renegociados, planos podem ser revistos e assinaturas podem ser canceladas.\n\n## O peso das fixas\n\nQuanto maior a fatia de despesas fixas, menor a margem para lidar com imprevistos e mudanças de renda. Uma referência prática é observar se as fixas consomem mais da metade da renda líquida; não é uma regra universal, mas é um sinal de atenção.\n\n## Variáveis que pesam sem parecer\n\n- Delivery e cafés.\n- Transporte por aplicativo.\n- Assinaturas pequenas e recorrentes.\n- Compras de conveniência.\n\nSozinhas, parecem pouco. Multiplicadas por 30 dias, mudam o mês.\n\n> Exemplo ilustrativo: R$ 12 por dia em café e lanche somam R$ 360 em 30 dias. Não é “cortar o café” por si só; é decidir conscientemente se esse valor compete com uma meta importante.\n\n## Como classificar na prática\n\n1. Olhe os últimos três meses.\n2. Marque o que se repetiu com valor estável como fixa.\n3. Marque o que oscilou como variável.\n4. Separe o essencial do discricionário.\n5. Escolha uma variável para testar um limite no próximo mês.\n\n## O objetivo não é eliminar o prazer\n\nUm orçamento só funciona se couber na vida real. A pergunta não é “como cortar tudo?”, mas “quais gastos estão alinhados com o que eu valorizo e quais acontecem no automático?”.",
+        "resources": [
+          {
+            "kind": "REFERENCE",
+            "title": "Cidadania Financeira",
+            "institution": "Banco Central do Brasil",
+            "url": "https://www.bcb.gov.br/cidadaniafinanceira",
+            "accessedAt": "2026-11-30",
+            "reviewedAt": "2026-11-30",
+            "concepts": ["despesas", "orcamento"]
+          }
+        ],
+        "exercises": [
+          {
+            "slug": "classificar-despesas",
+            "title": "Classifique suas despesas",
+            "description": "Separe fixas, variáveis e essenciais para encontrar margem de ajuste.",
+            "kind": "REFLECTION",
+            "passingScore": 2,
+            "order": 1,
+            "config": {
+              "questions": [
+                {
+                  "id": "fixas",
+                  "label": "Quais são suas três maiores despesas fixas?",
+                  "type": "text"
+                },
+                {
+                  "id": "variaveis",
+                  "label": "Quais despesas variáveis mais crescem no mês?",
+                  "type": "text"
+                },
+                {
+                  "id": "ajuste",
+                  "label": "Qual ajuste cabe na sua rotina sem prejudicar o essencial?",
+                  "type": "select",
+                  "options": [
+                    "Definir limite semanal para delivery",
+                    "Revisar assinaturas",
+                    "Reduzir transporte por aplicativo",
+                    "Nenhum ajuste agora"
+                  ]
+                }
+              ],
+              "minAnswers": 3
+            }
+          }
+        ],
+        "quiz": [
+          {
+            "question": "Qual despesa é tipicamente variável?",
+            "options": [
+              "Aluguel com contrato de valor fixo",
+              "Mercado do mês",
+              "Seguro anual parcelado",
+              "Mensalidade escolar"
+            ],
+            "correctIndex": 1,
+            "optionExplanations": [
+              "Aluguel tende a se repetir com valor previsível.",
+              "O valor do mercado muda conforme consumo, preços e escolhas.",
+              "Embora o total seja anual, a parcela costuma ser previsível.",
+              "Mensalidade escolar tem valor recorrente."
+            ],
+            "explanation": "Variável é o que oscila com o consumo ou com o período.",
+            "difficulty": "EASY",
+            "conceptKey": "despesa-variavel"
+          },
+          {
+            "question": "Por que despesas fixas altas exigem atenção?",
+            "options": [
+              "Porque nunca podem ser renegociadas",
+              "Porque reduzem a margem para imprevistos e mudanças de renda",
+              "Porque sempre têm juros",
+              "Porque impedem qualquer investimento"
+            ],
+            "correctIndex": 1,
+            "optionExplanations": [
+              "Muitas podem ser renegociadas ou revistas.",
+              "Compromissos rígidos deixam menos espaço para ajustes.",
+              "Nem toda despesa fixa tem juros.",
+              "Não impedem investir, mas reduzem a folga disponível."
+            ],
+            "explanation": "Flexibilidade é a capacidade de absorver mudanças sem entrar em dívida.",
+            "difficulty": "MEDIUM",
+            "conceptKey": "custo-de-vida"
+          },
+          {
+            "question": "Qual é uma forma útil de avaliar um gasto pequeno e repetido?",
+            "options": [
+              "Ignorar porque é pequeno",
+              "Multiplicar pelo número de vezes no mês e comparar com prioridades",
+              "Pagar com crédito para não sentir",
+              "Comparar apenas com o gasto de outra pessoa"
+            ],
+            "correctIndex": 1,
+            "optionExplanations": [
+              "Pequenos valores repetidos podem ter impacto relevante no mês.",
+              "A projeção mensal mostra o peso real e permite decidir com consciência.",
+              "Crédito apenas adia o impacto e pode acrescentar juros.",
+              "Contextos diferentes tornam a comparação pouco útil."
+            ],
+            "explanation": "Projetar a repetição transforma percepção em número.",
+            "difficulty": "MEDIUM",
+            "conceptKey": "vazamentos-financeiros"
+          }
+        ]
+      },
+      {
+        "slug": "montar-orcamento",
+        "title": "Como montar um orçamento",
+        "description": "Construa um plano mensal com prioridades, limites e espaço para imprevistos.",
+        "estimatedMin": 8,
+        "order": 5,
+        "unit": "plano-de-orcamento",
+        "level": "INTERMEDIATE",
+        "contentType": "TEXT",
+        "status": "PUBLISHED",
+        "version": 1,
+        "reviewedAt": "2026-11-30T12:00:00Z",
+        "objectives": [
+          "Montar um orçamento mensal com categorias e prioridades.",
+          "Aplicar uma referência de distribuição sem tratá-la como regra rígida.",
+          "Reservar espaço para despesas não mensais e imprevistos."
+        ],
+        "concepts": ["orcamento", "prioridades", "regra-50-30-20"],
+        "prerequisites": ["despesas-fixas-variaveis"],
+        "content": "## Um orçamento é uma decisão antecipada\n\nOrçar é decidir antes de gastar. O plano não precisa ser perfeito; precisa ser claro o suficiente para orientar escolhas e flexível o suficiente para sobreviver ao mês real.\n\n## Estrutura mínima\n\n1. **Renda líquida prevista.**\n2. **Despesas essenciais.**\n3. **Compromissos e dívidas.**\n4. **Despesas variáveis e lazer.**\n5. **Poupança/reserva.**\n6. **Colchão para imprevistos.**\n\n## A referência 50/30/20\n\nUma referência conhecida divide a renda líquida em 50% para necessidades, 30% para desejos e 20% para poupança e dívidas. Ela pode ajudar a visualizar, mas não é uma regra universal. Rendas baixas, dependentes e despesas de saúde podem exigir proporções diferentes.\n\nUse como bússola, não como nota de reprovação.\n\n## Passo a passo\n\n1. Some a renda líquida.\n2. Liste as despesas essenciais e compromissos.\n3. Veja quanto sobra antes das escolhas discricionárias.\n4. Defina limites por categoria.\n5. Separe primeiro a poupança que for possível.\n6. Inclua uma linha para despesas periódicas.\n7. Revise semanalmente e ajuste no fim do mês.\n\n> Exemplo ilustrativo: R$ 3.000 líquidos. Essenciais R$ 1.500; dívidas R$ 300; lazer R$ 450; reserva R$ 300; colchão R$ 150; sobra R$ 300 para metas. O plano é uma fotografia inicial, não uma promessa imutável.\n\n## O orçamento precisa de nomes\n\nCategorias genéricas escondem decisões. “Outros” pode virar um buraco. Prefira nomes específicos: mercado, transporte, farmácia, escola, lazer, assinaturas.\n\n## Quando o plano não fecha\n\nSe as despesas essenciais já consomem toda a renda, o problema não se resolve apenas com disciplina. Pode ser necessário aumentar renda, renegociar dívidas, acessar apoio social ou reduzir custos estruturais. O orçamento ajuda a enxergar a decisão, mas não substitui política pública ou apoio especializado.",
+        "resources": [
+          {
+            "kind": "REFERENCE",
+            "title": "Cidadania Financeira",
+            "institution": "Banco Central do Brasil",
+            "url": "https://www.bcb.gov.br/cidadaniafinanceira",
+            "accessedAt": "2026-11-30",
+            "reviewedAt": "2026-11-30",
+            "concepts": ["orcamento", "planejamento-financeiro"]
+          },
+          {
+            "kind": "REFERENCE",
+            "title": "Educação financeira",
+            "institution": "Comissão de Valores Mobiliários (CVM)",
+            "url": "https://www.gov.br/cvm/pt-br/assuntos/educacao",
+            "accessedAt": "2026-11-30",
+            "reviewedAt": "2026-11-30",
+            "concepts": ["planejamento-financeiro"]
+          }
+        ],
+        "exercises": [
+          {
+            "slug": "laboratorio-orcamento",
+            "title": "Laboratório de orçamento",
+            "description": "Monte um cenário com receitas e despesas fictícias e compare o saldo.",
+            "kind": "BUDGET_LAB",
+            "passingScore": 1,
+            "order": 1,
+            "config": {
+              "lab": "budget",
+              "prompt": "Use valores fictícios ou aproximados. O laboratório não movimenta dinheiro real.",
+              "suggestedCategories": [
+                "Moradia",
+                "Alimentação",
+                "Transporte",
+                "Saúde",
+                "Educação",
+                "Lazer",
+                "Dívidas",
+                "Outros"
+              ]
+            }
+          }
+        ],
+        "quiz": [
+          {
+            "question": "Qual é a primeira base de um orçamento mensal?",
+            "options": [
+              "O limite do cartão",
+              "A renda líquida prevista",
+              "O valor que sobrou no mês passado",
+              "O total de investimentos"
+            ],
+            "correctIndex": 1,
+            "optionExplanations": [
+              "Limite é crédito e não representa recursos disponíveis.",
+              "O orçamento parte do que realmente entra.",
+              "O saldo anterior pode ajudar, mas não é a base recorrente.",
+              "Investimentos são destino possível da poupança, não a fonte do orçamento."
+            ],
+            "explanation": "A renda líquida é a base do plano mensal.",
+            "difficulty": "EASY",
+            "conceptKey": "orcamento"
+          },
+          {
+            "question": "Como usar a referência 50/30/20 de forma responsável?",
+            "options": [
+              "Como regra obrigatória para todas as famílias",
+              "Como bússola inicial, ajustada à realidade de renda e necessidades",
+              "Como forma de ignorar despesas essenciais",
+              "Como garantia de que a reserva estará completa"
+            ],
+            "correctIndex": 1,
+            "optionExplanations": [
+              "Rendas e necessidades diferentes exigem proporções diferentes.",
+              "A referência ajuda a visualizar, mas não substitui o contexto.",
+              "Despesas essenciais precisam ser priorizadas.",
+              "A reserva depende de constância, não apenas de uma proporção."
+            ],
+            "explanation": "Referências são ferramentas, não leis universais.",
+            "difficulty": "MEDIUM",
+            "conceptKey": "regra-50-30-20"
+          },
+          {
+            "question": "O que fazer quando o orçamento não fecha mesmo com cortes?",
+            "options": [
+              "Usar crédito rotativo indefinidamente",
+              "Reconhecer o déficit e buscar aumento de renda, renegociação ou apoio adequado",
+              "Ignorar as despesas essenciais",
+              "Parar de acompanhar o mês"
+            ],
+            "correctIndex": 1,
+            "optionExplanations": [
+              "O rotativo agrava o problema com juros altos.",
+              "Algumas situações exigem mudanças estruturais, não apenas disciplina.",
+              "Essenciais não deixam de existir por serem ignoradas.",
+              "Sem acompanhamento, o déficit tende a crescer."
+            ],
+            "explanation": "Orçamento não resolve sozinho falta estrutural de renda.",
+            "difficulty": "HARD",
+            "conceptKey": "orcamento"
+          }
+        ]
+      },
+      {
+        "slug": "gastos-desnecessarios",
+        "title": "Como identificar gastos desnecessários",
+        "description": "Encontre vazamentos financeiros sem transformar o orçamento em punição.",
+        "estimatedMin": 7,
+        "order": 6,
+        "unit": "plano-de-orcamento",
+        "level": "INTERMEDIATE",
+        "contentType": "TEXT",
+        "status": "PUBLISHED",
+        "version": 1,
+        "reviewedAt": "2026-11-30T12:00:00Z",
+        "objectives": [
+          "Identificar gastos automáticos e de baixo valor percebido.",
+          "Distinguir corte possível de necessidade real.",
+          "Criar um teste simples para decisões de consumo."
+        ],
+        "concepts": ["vazamentos-financeiros", "consumo-consciente"],
+        "prerequisites": ["montar-orcamento"],
+        "content": "## Nem todo gasto precisa ser cortado\n\nA pergunta não é “esse gasto é fútil?”, mas “esse gasto está alinhado com o que eu quero?”. Lazer, presente e café podem ser escolhas legítimas. O problema aparece quando o gasto é automático, repetido e não traz satisfação proporcional.\n\n## Onde os vazamentos costumam aparecer\n\n- Assinaturas esquecidas.\n- Taxas e tarifas bancárias.\n- Delivery por impulso.\n- Compras para “aproveitar” promoção.\n- Parcelas pequenas que se acumulam.\n- Multas e juros por atraso.\n\n## O teste das três perguntas\n\n1. Eu planejei este gasto?\n2. Ele cabe no limite da categoria?\n3. Se eu tivesse o valor em dinheiro, escolheria comprar isto agora?\n\nSe a resposta for “não” para as três, é um bom candidato a pausa.\n\n## Custo por uso\n\nUm item caro usado muitas vezes pode custar menos por uso do que um item barato usado uma vez. O contrário também vale. Antes de comprar, estime a frequência real de uso, não a frequência imaginada.\n\n> Exemplo ilustrativo: uma assinatura de R$ 29,90 por mês parece pequena, mas soma R$ 358,80 por ano. Se ela não é usada, compete diretamente com uma meta.\n\n## Cortes que não se sustentam\n\nCortar 100% do lazer de uma vez costuma gerar compensação depois. Uma estratégia melhor é definir um limite consciente e testar por 30 dias. O objetivo é criar espaço sem tornar a vida insuportável.\n\n## Registre antes de julgar\n\nDurante uma semana, anote os gastos pequenos. No fim, agrupe. O padrão fica visível e a decisão deixa de ser moralista: vira escolha informada.",
+        "resources": [
+          {
+            "kind": "REFERENCE",
+            "title": "Cidadania Financeira",
+            "institution": "Banco Central do Brasil",
+            "url": "https://www.bcb.gov.br/cidadaniafinanceira",
+            "accessedAt": "2026-11-30",
+            "reviewedAt": "2026-11-30",
+            "concepts": ["consumo", "orcamento"]
+          }
+        ],
+        "exercises": [
+          {
+            "slug": "auditoria-de-gastos",
+            "title": "Auditoria de 7 dias",
+            "description": "Observe gastos pequenos e repetidos antes de decidir o que ajustar.",
+            "kind": "REFLECTION",
+            "passingScore": 2,
+            "order": 1,
+            "config": {
+              "questions": [
+                {
+                  "id": "repetido",
+                  "label": "Qual gasto pequeno mais se repete na sua semana?",
+                  "type": "text"
+                },
+                {
+                  "id": "valor",
+                  "label": "Quanto ele soma em um mês aproximado?",
+                  "type": "text"
+                },
+                {
+                  "id": "decisao",
+                  "label": "Qual será seu teste para os próximos 30 dias?",
+                  "type": "select",
+                  "options": [
+                    "Definir um limite semanal",
+                    "Pausar a assinatura",
+                    "Planejar a compra antes",
+                    "Manter como está e observar"
+                  ]
+                }
+              ],
+              "minAnswers": 3
+            }
+          }
+        ],
+        "quiz": [
+          {
+            "question": "O que é um vazamento financeiro?",
+            "options": [
+              "Um investimento de longo prazo",
+              "Um gasto repetido e pouco percebido que reduz o espaço do orçamento",
+              "Uma dívida inexistente",
+              "Uma receita eventual"
+            ],
+            "correctIndex": 1,
+            "optionExplanations": [
+              "Investimento é destino de recursos, não vazamento.",
+              "Pequenos gastos automáticos podem consumir valor relevante sem decisão consciente.",
+              "Vazamento é um padrão de gasto, não uma dívida fictícia.",
+              "Receita eventual não é gasto."
+            ],
+            "explanation": "Vazamentos são padrões de consumo pouco visíveis, não gastos isolados.",
+            "difficulty": "EASY",
+            "conceptKey": "vazamentos-financeiros"
+          },
+          {
+            "question": "Qual pergunta ajuda a diferenciar escolha de impulso?",
+            "options": [
+              "Eu posso parcelar em 12 vezes?",
+              "Eu planejei este gasto e ele cabe no limite?",
+              "Outra pessoa comprou?",
+              "O preço está em promoção?"
+            ],
+            "correctIndex": 1,
+            "optionExplanations": [
+              "Parcelar pode apenas esconder o impacto futuro.",
+              "Planejamento e limite conectam o gasto às prioridades.",
+              "A escolha de outra pessoa não define sua realidade.",
+              "Promoção pode ser útil, mas não é justificativa automática."
+            ],
+            "explanation": "Consciência combina intenção e limite.",
+            "difficulty": "MEDIUM",
+            "conceptKey": "consumo-consciente"
+          },
+          {
+            "question": "Qual é uma alternativa mais sustentável a cortar todo o lazer?",
+            "options": [
+              "Aumentar o limite do cartão",
+              "Definir um limite consciente e testar por 30 dias",
+              "Ignorar o orçamento",
+              "Pagar o lazer com o rotativo"
+            ],
+            "correctIndex": 1,
+            "optionExplanations": [
+              "Mais limite amplia a dívida potencial.",
+              "Um limite testável preserva o bem-estar e cria previsibilidade.",
+              "Ignorar o orçamento não resolve o desequilíbrio.",
+              "Rotativo torna o lazer muito mais caro."
+            ],
+            "explanation": "Sustentabilidade importa: um plano rígido demais costuma falhar.",
+            "difficulty": "MEDIUM",
+            "conceptKey": "consumo-consciente"
+          }
+        ]
+      },
+      {
+        "slug": "organizar-dividas",
+        "title": "Como organizar dívidas",
+        "description": "Liste, priorize e negocie dívidas sem criar uma bola de neve.",
+        "estimatedMin": 8,
+        "order": 7,
+        "unit": "consistencia-e-reserva",
+        "level": "INTERMEDIATE",
+        "contentType": "TEXT",
+        "status": "PUBLISHED",
+        "version": 1,
+        "reviewedAt": "2026-11-30T12:00:00Z",
+        "objectives": [
+          "Levantar dívidas, taxas e prazos.",
+          "Comparar estratégias de quitação.",
+          "Reconhecer quando buscar negociação ou apoio especializado."
+        ],
+        "concepts": ["dividas", "juros-rotativo", "negociacao"],
+        "prerequisites": ["gastos-desnecessarios"],
+        "content": "## Dívida não é só um número\n\nDívidas têm valor, taxa, prazo, garantias e consequências. Organizar é olhar para todas essas dimensões, não apenas para o total.\n\n## Monte a lista completa\n\nPara cada dívida, registre:\n\n- credor;\n- saldo atual;\n- taxa de juros;\n- parcela e vencimento;\n- atraso ou negativação;\n- garantia, se houver.\n\n## Estratégias de priorização\n\n**Maior juros primeiro:** reduz o custo total e ataca o rotativo e o cheque especial. Costuma ser financeiramente eficiente.\n\n**Menor saldo primeiro:** gera vitórias rápidas e pode ajudar a manter a motivação. Funciona melhor quando as taxas são parecidas.\n\nNão existe uma única resposta; a escolha depende do custo, do fluxo mensal e do risco de inadimplência.\n\n## O mínimo de todas\n\nAntes de acelerar uma dívida, garanta o pagamento mínimo das demais para evitar juros e negativação. Depois, direcione o excedente para a estratégia escolhida.\n\n> Exemplo ilustrativo: dívida A de R$ 1.000 a 12% ao mês e dívida B de R$ 3.000 a 2% ao mês. Pagar só o mínimo de B e concentrar o excedente em A tende a reduzir mais o custo total.\n\n## Negociação\n\nProcure o credor antes de acumular atrasos. Peça o detalhamento da dívida, simule propostas e coloque tudo por escrito. Desconfie de promessas verbais e de soluções que exigem novo crédito sem reduzir o custo total.\n\n## Quando buscar ajuda\n\nSe a dívida compromete alimentação, moradia ou saúde, ou se há cobranças abusivas, procure apoio de órgãos de defesa do consumidor, assistência social ou orientação jurídica. O orçamento não substitui esse suporte.\n\n## Depois de quitar\n\nReduza o uso do crédito, mantenha uma reserva pequena e evite novas parcelas até o fluxo ficar estável.",
+        "resources": [
+          {
+            "kind": "REFERENCE",
+            "title": "Cidadania Financeira",
+            "institution": "Banco Central do Brasil",
+            "url": "https://www.bcb.gov.br/cidadaniafinanceira",
+            "accessedAt": "2026-11-30",
+            "reviewedAt": "2026-11-30",
+            "concepts": ["dividas", "juros"]
+          },
+          {
+            "kind": "REFERENCE",
+            "title": "Investidor",
+            "institution": "Governo Federal",
+            "url": "https://www.gov.br/investidor/pt-br",
+            "accessedAt": "2026-11-30",
+            "reviewedAt": "2026-11-30",
+            "concepts": ["educacao-financeira"]
+          }
+        ],
+        "exercises": [
+          {
+            "slug": "plano-de-dividas",
+            "title": "Plano de dívidas",
+            "description": "Liste suas dívidas e escolha uma estratégia de priorização.",
+            "kind": "REFLECTION",
+            "passingScore": 2,
+            "order": 1,
+            "config": {
+              "questions": [
+                {
+                  "id": "lista",
+                  "label": "Quais dívidas você tem hoje?",
+                  "type": "text",
+                  "placeholder": "Credor, saldo e parcela"
+                },
+                {
+                  "id": "taxa",
+                  "label": "Qual dívida tem a maior taxa de juros?",
+                  "type": "text"
+                },
+                {
+                  "id": "estrategia",
+                  "label": "Qual estratégia você vai testar?",
+                  "type": "select",
+                  "options": [
+                    "Maior juros primeiro",
+                    "Menor saldo primeiro",
+                    "Negociar todas antes de pagar",
+                    "Ainda preciso levantar os dados"
+                  ]
+                }
+              ],
+              "minAnswers": 3
+            }
+          }
+        ],
+        "quiz": [
+          {
+            "question": "Qual informação é essencial ao listar uma dívida?",
+            "options": [
+              "Apenas o valor total",
+              "Saldo, juros, parcela, vencimento e garantias",
+              "Somente o nome do credor",
+              "O limite do cartão"
+            ],
+            "correctIndex": 1,
+            "optionExplanations": [
+              "O total isolado não mostra o custo nem o risco.",
+              "Essas informações permitem comparar e priorizar.",
+              "O nome ajuda, mas não basta para decidir.",
+              "O limite é outro produto e não descreve a dívida."
+            ],
+            "explanation": "Dívidas precisam ser comparadas por custo, prazo e risco.",
+            "difficulty": "EASY",
+            "conceptKey": "dividas"
+          },
+          {
+            "question": "Quando faz sentido priorizar a dívida de menor saldo?",
+            "options": [
+              "Sempre, independentemente dos juros",
+              "Quando as taxas são parecidas e a motivação ajuda a manter o plano",
+              "Quando a dívida tem a maior taxa",
+              "Quando não há juros"
+            ],
+            "correctIndex": 1,
+            "optionExplanations": [
+              "Ignorar juros pode custar caro.",
+              "Vitórias rápidas podem sustentar a consistência quando o custo é similar.",
+              "Maior taxa pede prioridade financeira, não menor saldo.",
+              "Sem juros, o critério pode ser prazo ou risco."
+            ],
+            "explanation": "A estratégia combina custo financeiro e sustentabilidade comportamental.",
+            "difficulty": "MEDIUM",
+            "conceptKey": "negociacao"
+          },
+          {
+            "question": "Antes de acelerar uma dívida, o que deve ser garantido?",
+            "options": [
+              "O pagamento mínimo das demais",
+              "A compra de um novo cartão",
+              "O investimento em ações",
+              "A troca de todos os planos"
+            ],
+            "correctIndex": 0,
+            "optionExplanations": [
+              "Evitar atrasos nas outras dívidas reduz juros e negativação.",
+              "Novo cartão pode aumentar o problema.",
+              "Investir antes de estabilizar dívidas caras pode não fazer sentido.",
+              "Trocar planos pode ser útil, mas não é pré-requisito."
+            ],
+            "explanation": "O mínimo de todas evita que a estratégia crie novos problemas.",
+            "difficulty": "MEDIUM",
+            "conceptKey": "dividas"
+          }
+        ]
+      },
+      {
+        "slug": "estrategia-economia",
+        "title": "Como criar uma estratégia de economia",
+        "description": "Transforme intenção em automação e construa consistência, não perfeição.",
+        "estimatedMin": 8,
+        "order": 8,
+        "unit": "consistencia-e-reserva",
+        "level": "INTERMEDIATE",
+        "contentType": "TEXT",
+        "status": "PUBLISHED",
+        "version": 1,
+        "reviewedAt": "2026-11-30T12:00:00Z",
+        "objectives": [
+          "Definir uma meta de poupança possível.",
+          "Automatizar a separação do valor.",
+          "Entender a função da reserva de emergência."
+        ],
+        "concepts": ["poupanca", "reserva-de-emergencia", "automacao"],
+        "prerequisites": ["organizar-dividas"],
+        "content": "## Economizar é um sistema, não um impulso\n\nA estratégia mais eficaz é aquela que acontece sem depender de sobra no fim do mês. Separar primeiro e gastar depois muda a lógica: a poupança deixa de ser o que resta e passa a ser uma decisão.\n\n## Defina o destino\n\n- Reserva de emergência.\n- Quitar uma dívida cara.\n- Uma meta com prazo.\n- Investimento de longo prazo.\n\nSem destino, o valor separado tende a voltar para o consumo.\n\n## Comece pequeno e automático\n\nEscolha um valor que caiba no orçamento e programe a transferência no dia em que a renda entra. Pode ser R$ 20, R$ 50 ou uma porcentagem. O hábito importa mais que o valor inicial.\n\n## Reserva de emergência\n\nA reserva cobre imprevistos e reduz a necessidade de crédito caro. O tamanho depende de despesas essenciais, estabilidade da renda e rede de apoio. Uma referência comum é de 3 a 6 meses de despesas essenciais, mas não é uma regra universal. Quem tem renda instável ou dependentes pode precisar de mais.\n\n> Exemplo ilustrativo: despesas essenciais de R$ 2.000 por mês. Uma reserva de 3 meses equivale a R$ 6.000; de 6 meses, a R$ 12.000. O valor é uma referência, não uma obrigação imediata.\n\n## Onde guardar\n\nA reserva pede segurança e liquidez, não busca de rentabilidade máxima. O objetivo é estar disponível quando necessário. Compare opções conservadoras e entenda prazos, taxas e garantias antes de decidir.\n\n## Consistência\n\n- Revise o valor a cada mudança de renda.\n- Não use a reserva para consumo planejado.\n- Recomece após um uso imprevisto, sem culpa.\n- Celebre marcos, não apenas o valor final.\n\nEconomizar não é privação; é comprar liberdade futura com escolhas presentes.",
+        "resources": [
+          {
+            "kind": "REFERENCE",
+            "title": "Cidadania Financeira",
+            "institution": "Banco Central do Brasil",
+            "url": "https://www.bcb.gov.br/cidadaniafinanceira",
+            "accessedAt": "2026-11-30",
+            "reviewedAt": "2026-11-30",
+            "concepts": ["poupanca", "reserva"]
+          },
+          {
+            "kind": "REFERENCE",
+            "title": "Calculadora do cidadão",
+            "institution": "Banco Central do Brasil",
+            "url": "https://www.bcb.gov.br/estabilidadefinanceira/calculadora",
+            "accessedAt": "2026-11-30",
+            "reviewedAt": "2026-11-30",
+            "concepts": ["juros", "simulacao"]
+          }
+        ],
+        "exercises": [
+          {
+            "slug": "laboratorio-reserva",
+            "title": "Laboratório de reserva",
+            "description": "Calcule uma reserva de referência e transforme o resultado em meta.",
+            "kind": "RESERVE_LAB",
+            "passingScore": 1,
+            "order": 1,
+            "config": {
+              "lab": "reserve",
+              "prompt": "Informe despesas mensais aproximadas. Você pode criar uma meta a partir do resultado.",
+              "minMonths": 1,
+              "maxMonths": 24
+            }
+          }
+        ],
+        "quiz": [
+          {
+            "question": "Qual é a lógica mais sustentável para poupar?",
+            "options": [
+              "Guardar apenas o que sobrar no fim do mês",
+              "Separar um valor definido no início e automatizar",
+              "Esperar um bônus",
+              "Usar o limite do cartão"
+            ],
+            "correctIndex": 1,
+            "optionExplanations": [
+              "A sobra costuma ser imprevisível e pode nunca acontecer.",
+              "Separar antes torna a poupança parte do plano.",
+              "Bônus pode ajudar, mas não é recorrente.",
+              "Crédito não é poupança."
+            ],
+            "explanation": "Automação reduz a dependência de força de vontade.",
+            "difficulty": "EASY",
+            "conceptKey": "automacao"
+          },
+          {
+            "question": "Qual é a principal função da reserva de emergência?",
+            "options": [
+              "Maximizar rentabilidade",
+              "Cobrir imprevistos e evitar dívida caro",
+              "Pagar despesas de lazer",
+              "Substituir o orçamento"
+            ],
+            "correctIndex": 1,
+            "optionExplanations": [
+              "A reserva prioriza segurança e liquidez, não retorno máximo.",
+              "Ela protege o orçamento em situações inesperadas.",
+              "Lazer planejado pertence ao orçamento, não à reserva.",
+              "A reserva é uma parte do plano, não o plano inteiro."
+            ],
+            "explanation": "Reserva é proteção, não investimento agressivo.",
+            "difficulty": "EASY",
+            "conceptKey": "reserva-de-emergencia"
+          },
+          {
+            "question": "Uma referência de 3 a 6 meses de despesas essenciais deve ser tratada como:",
+            "options": [
+              "Regra obrigatória para todos",
+              "Ponto de partida ajustável ao contexto",
+              "Garantia de retorno",
+              "Motivo para não começar"
+            ],
+            "correctIndex": 1,
+            "optionExplanations": [
+              "Renda instável, dependentes e rede de apoio mudam a necessidade.",
+              "É uma referência útil, não uma imposição universal.",
+              "Reserva não garante rentabilidade.",
+              "Começar pequeno é melhor que esperar o valor ideal."
+            ],
+            "explanation": "Referências ajudam a planejar, mas o contexto define o tamanho.",
+            "difficulty": "MEDIUM",
+            "conceptKey": "reserva-de-emergencia"
+          }
+        ]
+      },
+      {
+        "slug": "revisar-orcamento",
+        "title": "Como revisar o próprio orçamento",
+        "description": "Feche o ciclo: compare o plano com a realidade e ajuste sem recomeçar do zero.",
+        "estimatedMin": 6,
+        "order": 9,
+        "unit": "consistencia-e-reserva",
+        "level": "INTERMEDIATE",
+        "contentType": "TEXT",
+        "status": "PUBLISHED",
+        "version": 1,
+        "reviewedAt": "2026-11-30T12:00:00Z",
+        "objectives": [
+          "Comparar orçado e realizado.",
+          "Extrair aprendizados sem culpa.",
+          "Definir ajustes pequenos para o próximo ciclo."
+        ],
+        "concepts": ["revisao-mensal", "metas", "consistencia"],
+        "prerequisites": ["estrategia-economia"],
+        "content": "## O orçamento precisa de manutenção\n\nUm plano feito uma vez e esquecido vira ficção. A revisão mensal compara o que foi planejado com o que aconteceu e transforma diferença em aprendizado.\n\n## O que comparar\n\n- Receita prevista × receita realizada.\n- Despesas por categoria × limites.\n- Dívidas e juros.\n- Valor separado para reserva e metas.\n- Gastos não planejados.\n\n## Perguntas de revisão\n\n1. O que surpreendeu?\n2. Qual categoria estourou e por quê?\n3. O que funcionou bem?\n4. O plano era irrealista ou a execução falhou?\n5. Qual ajuste pequeno cabe no próximo mês?\n\n## Não recomece do zero\n\nSe uma categoria estourou, ajuste o limite ou o comportamento. Recomeçar toda a planilha a cada mês gera desgaste e perde histórico. O valor está na comparação entre ciclos.\n\n> Exemplo ilustrativo: o limite de mercado era R$ 600 e o realizado foi R$ 680. Em vez de culpar o mês inteiro, a pessoa investiga se houve compra para visita, aumento de preço ou falha de planejamento. O próximo limite pode ser R$ 650 com acompanhamento semanal.\n\n## Celebre o que funcionou\n\nReconhecer avanços sustenta a motivação. Quitou uma parcela? Separou a reserva? Encontrou um vazamento? Registre.\n\n## Rito mensal de 20 minutos\n\n1. Atualize os números.\n2. Compare com o plano.\n3. Escolha **um** ajuste principal.\n4. Atualize a meta.\n5. Agende a próxima revisão.\n\nO objetivo não é ter um mês perfeito. É construir um sistema que aprende com a realidade.",
+        "resources": [
+          {
+            "kind": "REFERENCE",
+            "title": "Cidadania Financeira",
+            "institution": "Banco Central do Brasil",
+            "url": "https://www.bcb.gov.br/cidadaniafinanceira",
+            "accessedAt": "2026-11-30",
+            "reviewedAt": "2026-11-30",
+            "concepts": ["orcamento", "revisao"]
+          }
+        ],
+        "exercises": [
+          {
+            "slug": "revisao-de-20-minutos",
+            "title": "Revisão de 20 minutos",
+            "description": "Transforme o último mês em um ajuste concreto para o próximo.",
+            "kind": "REFLECTION",
+            "passingScore": 2,
+            "order": 1,
+            "config": {
+              "questions": [
+                {
+                  "id": "surpresa",
+                  "label": "O que mais surpreendeu no seu último mês?",
+                  "type": "text"
+                },
+                {
+                  "id": "estouro",
+                  "label": "Qual categoria saiu do planejado?",
+                  "type": "text"
+                },
+                {
+                  "id": "ajuste",
+                  "label": "Qual será o único ajuste principal do próximo mês?",
+                  "type": "select",
+                  "options": [
+                    "Reduzir uma categoria variável",
+                    "Aumentar a reserva",
+                    "Renegociar uma dívida",
+                    "Melhorar o registro semanal"
+                  ]
+                }
+              ],
+              "minAnswers": 3
+            }
+          }
+        ],
+        "quiz": [
+          {
+            "question": "Qual é o objetivo principal da revisão mensal?",
+            "options": [
+              "Provar que o mês foi perfeito",
+              "Comparar plano e realidade para ajustar o próximo ciclo",
+              "Aumentar o limite do cartão",
+              "Eliminar todas as categorias de lazer"
+            ],
+            "correctIndex": 1,
+            "optionExplanations": [
+              "Nenhum mês precisa ser perfeito para gerar aprendizado.",
+              "A comparação transforma dados em decisões melhores.",
+              "Limite maior não corrige desequilíbrio.",
+              "Lazer pode ser uma escolha legítima e planejada."
+            ],
+            "explanation": "Revisão é aprendizado aplicado, não julgamento.",
+            "difficulty": "EASY",
+            "conceptKey": "revisao-mensal"
+          },
+          {
+            "question": "Se uma categoria estourou, qual é uma resposta melhor?",
+            "options": [
+              "Ignorar e seguir em frente",
+              "Investigar a causa e ajustar limite ou comportamento",
+              "Pagar tudo com crédito",
+              "Desistir do orçamento"
+            ],
+            "correctIndex": 1,
+            "optionExplanations": [
+              "Ignorar impede aprendizado e repetição do problema.",
+              "A causa orienta um ajuste realista.",
+              "Crédito pode agravar o desequilíbrio.",
+              "Desistir perde o histórico e a oportunidade de corrigir."
+            ],
+            "explanation": "Ajuste informado é diferente de recomeço impulsivo.",
+            "difficulty": "MEDIUM",
+            "conceptKey": "revisao-mensal"
+          },
+          {
+            "question": "Por que registrar o que funcionou?",
+            "options": [
+              "Para gastar mais",
+              "Para sustentar a motivação e reconhecer progresso",
+              "Para evitar metas",
+              "Para comparar com outras pessoas"
+            ],
+            "correctIndex": 1,
+            "optionExplanations": [
+              "Reconhecer não significa aumentar gastos.",
+              "Progresso visível ajuda a manter consistência.",
+              "Metas continuam necessárias.",
+              "Comparação externa pode desmotivar e não considera contexto."
+            ],
+            "explanation": "Consistência também se constrói com reforço positivo.",
+            "difficulty": "EASY",
+            "conceptKey": "consistencia"
+          }
+        ]
+      }
+    ]
+  }
+}
