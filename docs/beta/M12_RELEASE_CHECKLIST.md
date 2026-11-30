@@ -62,6 +62,7 @@
 - [x] Financial Features revisado (`M12_FINANCIAL_FEATURES.md`).
 - [x] Listing e textos revisados (`M12_LISTING.md`).
 - [x] Kit do testador, convite e feedback.
+- [x] CI `main` success (run `46334200536`).
 - [ ] Track fechado criado no Play Console.
 - [ ] Testadores reais inscritos.
 - [ ] Período mínimo de teste cumprido, se aplicável.
