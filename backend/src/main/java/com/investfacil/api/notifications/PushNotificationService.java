@@ -164,6 +164,16 @@ public class PushNotificationService {
     }
 
     /**
+     * Enfileira um insight da Fina. A decisão de gerar/notificar já foi tomada
+     * pelo serviço da Fina; aqui só há deduplicação e entrega.
+     */
+    @Transactional
+    public boolean finaInsight(UUID userId, String dedupeKey, String title,
+                               String body, String data) {
+        return enqueue(userId, "FINA_INSIGHT", dedupeKey, title, body, data);
+    }
+
+    /**
      * Executado de hora em hora. Cada usuário recebe no máximo um lembrete por
      * dia local, graças à chave de deduplicação.
      */
@@ -184,10 +194,10 @@ public class PushNotificationService {
         }
     }
 
-    private void enqueue(UUID userId, String kind, String dedupeKey,
-                         String title, String body, String data) {
-        if (devices.countByUserIdAndEnabledTrueAndRevokedAtIsNull(userId) == 0) return;
-        if (deliveries.existsByUserIdAndDedupeKey(userId, dedupeKey)) return;
+    private boolean enqueue(UUID userId, String kind, String dedupeKey,
+                            String title, String body, String data) {
+        if (devices.countByUserIdAndEnabledTrueAndRevokedAtIsNull(userId) == 0) return false;
+        if (deliveries.existsByUserIdAndDedupeKey(userId, dedupeKey)) return false;
         PushDelivery delivery = new PushDelivery();
         delivery.setUserId(userId);
         delivery.setKind(kind);
@@ -197,8 +207,10 @@ public class PushNotificationService {
         delivery.setData(data);
         try {
             deliveries.save(delivery);
+            return true;
         } catch (DataIntegrityViolationException ignored) {
             // Corrida entre duas requisições: a constraint unique deduplica.
+            return false;
         }
     }
 
@@ -260,6 +272,10 @@ public class PushNotificationService {
     private boolean anySenderConfigured() {
         return properties.getPush().isEnabled()
                 && senders.stream().anyMatch(PushSender::isConfigured);
+    }
+
+    public boolean isConfigured() {
+        return anySenderConfigured();
     }
 
     private NotificationPreference defaults(UUID userId) {

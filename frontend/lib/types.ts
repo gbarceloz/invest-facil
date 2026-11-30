@@ -810,3 +810,144 @@ export interface AdminAnalytics {
   funnel: Array<{ key: string; label: string; count: number; percent: number }>;
   topEvents: Array<{ eventType: string; count: number }>;
 }
+
+// ---------------------------------------------------------------------------
+// Fina — agente financeiro
+// ---------------------------------------------------------------------------
+
+export interface FinaProfile {
+  hasProfile: boolean;
+  name: string;
+  declaredGoal: string | null;
+  financialSituation: string | null;
+  knowledgeLevel: string | null;
+  emergencyReserve: string | null;
+  highInterestDebt: string | null;
+  monthlySavingsGoalCents: number | null;
+  healthScore: number | null;
+  healthBand: string | null;
+  opportunity: string | null;
+}
+
+export interface FinaGoalBrief {
+  id: string;
+  title: string;
+  category: string;
+  targetAmount: number;
+  currentAmount: number;
+  progressPercent: number;
+  status: string;
+  targetDate: string | null;
+  projectedCompletionDate: string | null;
+}
+
+export interface FinaGoals {
+  total: number;
+  active: number;
+  completed: number;
+  targetAmount: number;
+  currentAmount: number;
+  progressPercent: number;
+  contributions90d: number;
+  contributed90d: number;
+  contributionMonths90d: number;
+  lastContributionAt: string | null;
+  consistent: boolean;
+  projectionBasis: string;
+  items: FinaGoalBrief[];
+}
+
+export interface FinaPaper {
+  portfolios: number;
+  positions: number;
+  cash: number;
+  investedAtCost: number;
+  equityAtCost: number;
+  topSymbol: string | null;
+  topPercent: number;
+  orders90d: number;
+  buys90d: number;
+  sells90d: number;
+  buysAfterRise: number;
+  sellsAfterDrop: number;
+  lastOrderAt: string | null;
+  basis: string;
+}
+
+export interface FinaLearning {
+  totalLessons: number;
+  completedLessons: number;
+  percent: number;
+  nextLessonTitle: string | null;
+  nextLessonSlug: string | null;
+  mastered: number;
+  learning: number;
+  needsReview: number;
+}
+
+export interface FinaInsight {
+  id: string;
+  kind: string;
+  severity: "INFO" | "POSITIVE" | "ATTENTION";
+  title: string;
+  body: string;
+  evidence: Record<string, unknown>;
+  generatedAt: string;
+  readAt: string | null;
+  status: "NEW" | "READ" | "DISMISSED";
+}
+
+export interface FinaConversation {
+  id: string;
+  title: string;
+  createdAt: string;
+  updatedAt: string;
+  messageCount: number;
+}
+
+export interface FinaMessage {
+  id: string;
+  role: "USER" | "ASSISTANT" | "SYSTEM";
+  content: string;
+  createdAt: string;
+}
+
+export interface FinaPreferences {
+  proactiveInsights: boolean;
+  pushEnabled: boolean;
+  frequency: "DAILY" | "WEEKLY" | "OFF";
+  pushConfigured: boolean;
+  maxInsightsPerWeek: number;
+}
+
+export interface FinaOverview {
+  profile: FinaProfile;
+  goals: FinaGoals;
+  paper: FinaPaper;
+  learning: FinaLearning;
+  insights: FinaInsight[];
+  unreadInsights: number;
+  conversations: FinaConversation[];
+  preferences: FinaPreferences;
+  disclaimer: string;
+  generatedAt: string;
+}
+
+export interface FinaChatResponse {
+  conversationId: string;
+  userMessage: FinaMessage;
+  message: FinaMessage;
+  usedLlm: boolean;
+  intent: string;
+  redirected: boolean;
+}
+
+export interface FinaConversationDetail {
+  conversation: FinaConversation;
+  messages: FinaMessage[];
+}
+
+export interface FinaRefreshResponse {
+  insights: FinaInsight[];
+  unreadInsights: number;
+}

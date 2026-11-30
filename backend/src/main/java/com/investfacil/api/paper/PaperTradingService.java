@@ -168,6 +168,58 @@ public class PaperTradingService {
         return view(portfolio, market.assets());
     }
 
+    @Transactional(readOnly = true)
+    public PaperDtos.InsightsSnapshot insightsSnapshot(UUID userId) {
+        List<PaperPortfolio> list = portfolios.findByUserIdOrderByUpdatedAtDesc(userId);
+        List<PaperPosition> positionList = positions.listByUserId(userId);
+        BigDecimal cash = list.stream().map(PaperPortfolio::getCashBalance)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        Map<String, BigDecimal> bySymbol = new java.util.HashMap<>();
+        BigDecimal invested = BigDecimal.ZERO;
+        for (PaperPosition position : positionList) {
+            BigDecimal value = position.getAvgPrice().multiply(position.getQuantity());
+            invested = invested.add(value);
+            bySymbol.merge(position.getId().getSymbol(), value, BigDecimal::add);
+        }
+        Map.Entry<String, BigDecimal> top = bySymbol.entrySet().stream()
+                .max(Map.Entry.comparingByValue()).orElse(null);
+        BigDecimal topPercent = top == null || invested.signum() == 0 ? BigDecimal.ZERO
+                : top.getValue().multiply(BigDecimal.valueOf(100))
+                .divide(invested, 1, RoundingMode.HALF_UP);
+        Instant since = Instant.now().minus(90, java.time.temporal.ChronoUnit.DAYS);
+        List<PaperOrder> recent = orders.findByUserIdOrderByCreatedAtDesc(userId).stream()
+                .filter(order -> order.getCreatedAt().isAfter(since))
+                .toList();
+        List<PaperOrder> chronological = new ArrayList<>(recent);
+        java.util.Collections.reverse(chronological);
+        Map<String, BigDecimal> lastPrice = new java.util.HashMap<>();
+        int buysAfterRise = 0;
+        int sellsAfterDrop = 0;
+        for (PaperOrder order : chronological) {
+            BigDecimal previous = lastPrice.get(order.getSymbol());
+            if (previous != null) {
+                BigDecimal thresholdUp = previous.multiply(new BigDecimal("1.02"));
+                BigDecimal thresholdDown = previous.multiply(new BigDecimal("0.98"));
+                if ("BUY".equals(order.getSide()) && order.getPrice().compareTo(thresholdUp) >= 0) {
+                    buysAfterRise++;
+                }
+                if ("SELL".equals(order.getSide()) && order.getPrice().compareTo(thresholdDown) <= 0) {
+                    sellsAfterDrop++;
+                }
+            }
+            lastPrice.put(order.getSymbol(), order.getPrice());
+        }
+        int buys = (int) recent.stream().filter(o -> "BUY".equals(o.getSide())).count();
+        int sells = (int) recent.stream().filter(o -> "SELL".equals(o.getSide())).count();
+        Instant lastOrderAt = recent.isEmpty() ? null : recent.get(0).getCreatedAt();
+        return new PaperDtos.InsightsSnapshot(list.size(), positionList.size(), money(cash),
+                money(invested), money(cash.add(invested)),
+                top == null ? null : top.getKey(), topPercent, recent.size(), buys, sells,
+                buysAfterRise, sellsAfterDrop, lastOrderAt,
+                "Valores ao custo registrado na simulação, sem cotação ao vivo. "
+                        + "Não representam patrimônio real.");
+    }
+
     private PaperDtos.PortfolioView view(PaperPortfolio portfolio,
                                           MarketDtos.MarketResponse quotes) {
         Map<String, MarketDtos.AssetView> prices = quotes.assets().stream()

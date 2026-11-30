@@ -30,6 +30,7 @@ public class AppProperties {
     private RateLimit rateLimit = new RateLimit();
     private Quiz quiz = new Quiz();
     private Push push = new Push();
+    private Fina fina = new Fina();
 
     @Getter
     @Setter
@@ -165,5 +166,25 @@ public class AppProperties {
         private String fcmProjectId = "";
         private String fcmServiceAccountJson = "";
         private long retryMs = 60_000L;
+    }
+
+    /**
+     * Fina: agente financeiro. Sem chave de IA, o backend usa o respondedor
+     * determinístico baseado nos dados reais do usuário. Nenhuma chave é
+     * exposta ao cliente.
+     */
+    @Getter
+    @Setter
+    public static class Fina {
+        private boolean enabled = true;
+        private boolean schedulerEnabled = true;
+        private String apiKey = "";
+        private String baseUrl = "https://api.openai.com/v1";
+        private String model = "gpt-4o-mini";
+        private double temperature = 0.4;
+        private int maxTokens = 700;
+        private int maxHistoryMessages = 12;
+        private int maxInsightsPerWeek = 2;
+        private int requestTimeoutMs = 20_000;
     }
 }

@@ -55,7 +55,9 @@ public class DatabaseSecurityGuard implements ApplicationRunner {
             "paper_portfolios", "paper_positions", "paper_orders",
             // V19 - plataforma de aprendizagem
             "units", "lesson_resources", "lesson_exercises", "user_concept_stats",
-            "practice_completions", "learning_events", "recommendation_dismissals");
+            "practice_completions", "learning_events", "recommendation_dismissals",
+            // V20 - Fina
+            "fina_conversations", "fina_messages", "fina_insights", "fina_preferences");
 
     /**
      * Funções endurecidas pela V7. A presença de search_path fixo em todas é o
@@ -97,7 +99,10 @@ public class DatabaseSecurityGuard implements ApplicationRunner {
             // V19 - plataforma de aprendizagem
             "u19_units_select", "u19_resources_select", "u19_exercises_select",
             "u19_concept_stats_select", "u19_practice_select", "u19_events_select",
-            "u19_dismissals_select", "u19_migrate_all");
+            "u19_dismissals_select", "u19_migrate_all",
+            // V20 - Fina
+            "s24_fina_conversations_owner", "s24_fina_messages_owner",
+            "s24_fina_insights_owner", "s24_fina_preferences_owner");
 
     private static final Map<String, Integer> EXPECTED_APP_POLICY_COUNTS = Map.ofEntries(
             Map.entry("users", 5),
@@ -133,7 +138,12 @@ public class DatabaseSecurityGuard implements ApplicationRunner {
             Map.entry("user_concept_stats", 3),
             Map.entry("practice_completions", 2),
             Map.entry("learning_events", 2),
-            Map.entry("recommendation_dismissals", 3));
+            Map.entry("recommendation_dismissals", 3),
+            // V20 - Fina (uma policy owner FOR ALL por tabela)
+            Map.entry("fina_conversations", 1),
+            Map.entry("fina_messages", 1),
+            Map.entry("fina_insights", 1),
+            Map.entry("fina_preferences", 1));
 
     private final JdbcTemplate jdbc;
     private final Environment environment;
@@ -461,6 +471,23 @@ public class DatabaseSecurityGuard implements ApplicationRunner {
         expectTable(violations, "user_avatars", "INSERT", true);
         expectTable(violations, "user_avatars", "UPDATE", true);
         expectTable(violations, "user_avatars", "DELETE", true);
+
+        expectTable(violations, "fina_conversations", "SELECT", true);
+        expectTable(violations, "fina_conversations", "INSERT", true);
+        expectTable(violations, "fina_conversations", "UPDATE", true);
+        expectTable(violations, "fina_conversations", "DELETE", true);
+        expectTable(violations, "fina_messages", "SELECT", true);
+        expectTable(violations, "fina_messages", "INSERT", true);
+        expectTable(violations, "fina_messages", "UPDATE", true);
+        expectTable(violations, "fina_messages", "DELETE", true);
+        expectTable(violations, "fina_insights", "SELECT", true);
+        expectTable(violations, "fina_insights", "INSERT", true);
+        expectTable(violations, "fina_insights", "UPDATE", true);
+        expectTable(violations, "fina_insights", "DELETE", false);
+        expectTable(violations, "fina_preferences", "SELECT", true);
+        expectTable(violations, "fina_preferences", "INSERT", true);
+        expectTable(violations, "fina_preferences", "UPDATE", true);
+        expectTable(violations, "fina_preferences", "DELETE", false);
 
         expectTable(violations, "lesson_articles", "SELECT", false);
         expectTable(violations, "lesson_articles", "INSERT", false);

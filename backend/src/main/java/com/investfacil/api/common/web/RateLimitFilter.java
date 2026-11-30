@@ -53,6 +53,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
             new Rule("/api/v1/auth/mobile/mfa/verify", 20, 300),
             new Rule("/api/v1/auth/refresh", 120, 300),
             new Rule("/api/v1/auth/mobile/refresh", 120, 300),
+            new Rule("/api/v1/fina/chat", 30, 300),
             new Rule("/api/v1/auth", 180, 300),
             new Rule("/api/v1", 1200, 60)
     ).stream().sorted(Comparator.comparingInt((Rule r) -> r.prefix().length()).reversed()).toList();

@@ -15,6 +15,7 @@ import {
   LineChart,
   LogOut,
   Search,
+  Sparkles,
   Target,
   Ticket,
   Trophy,
@@ -49,6 +50,7 @@ const SECONDARY = [
   { href: "/app/renda-fixa", label: "Renda fixa", icon: Landmark },
   { href: "/app/paper", label: "Paper trading", icon: Briefcase },
   { href: "/app/simulador", label: "Simulador", icon: Calculator },
+  { href: "/app/fina", label: "Fina", icon: Sparkles },
   { href: "/app/perfil", label: "Perfil", icon: UserIcon },
 ];
 
@@ -200,6 +202,14 @@ function Topbar() {
         </form>
 
         <div className="ml-auto flex items-center gap-2 sm:gap-3">
+          <Link
+            href="/app/fina"
+            className="pill inline-flex border-accent/25 bg-accent/[0.07] text-accent transition hover:bg-accent/[0.12]"
+            title="Conversar com a Fina"
+          >
+            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+            Fina
+          </Link>
           <span className="pill hidden sm:inline-flex" title="Sequência de estudos · dados do servidor">
             <Flame className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
             {dayCount(streak.current)}

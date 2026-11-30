@@ -9,4 +9,6 @@ public interface PaperOrderRepository extends JpaRepository<PaperOrder, UUID> {
     List<PaperOrder> findTop100ByPortfolioIdOrderByCreatedAtDesc(UUID portfolioId);
     List<PaperOrder> findByPortfolioIdOrderByCreatedAtAsc(UUID portfolioId);
     boolean existsByPortfolioIdAndIdempotencyKey(UUID portfolioId, String key);
+
+    List<PaperOrder> findByUserIdOrderByCreatedAtDesc(UUID userId);
 }
