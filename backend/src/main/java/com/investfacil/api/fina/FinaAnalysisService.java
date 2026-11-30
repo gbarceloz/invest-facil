@@ -106,31 +106,41 @@ public class FinaAnalysisService {
         if (contributions == 0) {
             text.append("ainda não há aportes registrados. ");
         } else {
-            text.append("você registrou ").append(contributions).append(" aporte(s), ")
-                    .append("somando ").append(money(context.goals().contributedTotal()))
-                    .append(" em ").append(context.goals().contributionMonthsTotal())
-                    .append(" mês(es). ");
+            text.append("você registrou ")
+                    .append(plural(contributions, "aporte", "aportes"))
+                    .append(", somando ").append(money(context.goals().contributedTotal()))
+                    .append(" em ")
+                    .append(plural(context.goals().contributionMonthsTotal(),
+                            "mês", "meses"))
+                    .append(". ");
         }
 
         if (context.goals().active() > 0) {
-            text.append("Suas ").append(context.goals().active())
-                    .append(" meta(s) ativa(s) estão em ")
+            text.append("Você tem ")
+                    .append(plural(context.goals().active(),
+                            "meta ativa", "metas ativas"))
+                    .append(", que juntas estão em ")
                     .append(context.goals().progressPercent())
                     .append("% do valor total. ");
         }
 
         if (context.paper().ordersTotal() > 0) {
-            text.append("Na simulação, são ").append(context.paper().positions())
-                    .append(" posição(ões) e ").append(context.paper().ordersTotal())
-                    .append(" operação(ões) registradas. ");
+            text.append("Na simulação, são ")
+                    .append(plural(context.paper().positions(),
+                            "posição", "posições"))
+                    .append(" e ")
+                    .append(plural(context.paper().ordersTotal(),
+                            "operação registrada", "operações registradas"))
+                    .append(". ");
         } else {
             text.append("A carteira simulada ainda não tem operações. ");
         }
 
         if (context.learning().totalLessons() > 0) {
             text.append("Você concluiu ").append(context.learning().completedLessons())
-                    .append(" de ").append(context.learning().totalLessons())
-                    .append(" aulas.");
+                    .append(" de ")
+                    .append(plural(context.learning().totalLessons(), "aula", "aulas"))
+                    .append(".");
         }
 
         if (period == FinaInsightPeriod.DAILY && isToday(context.goals().lastContributionAt(), today)) {
@@ -155,9 +165,10 @@ public class FinaAnalysisService {
         drafts.add(new FinaInsightDraft(
                 "CONTRIBUTION_CONSISTENCY", "POSITIVE",
                 "Sua constância nos aportes",
-                "Desde que você entrou, você registrou " + goals.contributionsTotal()
-                        + " aportes em " + goals.contributionMonthsTotal()
-                        + " meses, somando " + money(goals.contributedTotal())
+                "Desde que você entrou, você registrou "
+                        + plural(goals.contributionsTotal(), "aporte", "aportes")
+                        + " em " + plural(goals.contributionMonthsTotal(), "mês", "meses")
+                        + ", somando " + money(goals.contributedTotal())
                         + ". Mesmo sem aumentar o valor, a regularidade é um comportamento "
                         + "importante para quem está construindo patrimônio.",
                 evidence, "contribution-consistency:" + quarterKey, since, today));
@@ -289,8 +300,11 @@ public class FinaAnalysisService {
         drafts.add(new FinaInsightDraft(
                 "LEARNING_GAP", "INFO",
                 "Praticando antes da base",
-                "Você já registrou " + paper.ordersTotal() + " operações na simulação e "
-                        + "concluiu " + learning.completedLessons() + " aulas. O conteúdo "
+                "Você já registrou "
+                        + plural(paper.ordersTotal(), "operação", "operações")
+                        + " na simulação e concluiu "
+                        + plural(learning.completedLessons(), "aula", "aulas")
+                        + ". O conteúdo "
                         + "“" + learning.nextLessonTitle() + "” pode ajudar a interpretar "
                         + "risco e volatilidade antes de aumentar a exposição.",
                 evidence, "learning-gap:" + monthKey, since, today));
@@ -368,5 +382,9 @@ public class FinaAnalysisService {
 
     private static String percent(BigDecimal value) {
         return String.format(PT_BR, "%.1f%%", value);
+    }
+
+    private static String plural(int value, String singular, String plural) {
+        return value + " " + (value == 1 ? singular : plural);
     }
 }

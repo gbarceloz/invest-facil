@@ -146,8 +146,8 @@ public class FinaFallbackResponder {
         }
         if (context.learning().completedLessons() > 0) {
             return "Oi, " + name + "! Tudo bem? Você já concluiu "
-                    + context.learning().completedLessons()
-                    + " aula(s) por aqui. Quer continuar de onde parou ou olhar outra parte "
+                    + plural(context.learning().completedLessons(), "aula", "aulas")
+                    + " por aqui. Quer continuar de onde parou ou olhar outra parte "
                     + "da sua jornada?";
         }
         return "Oi, " + name + "! Tudo bem? Vi que você já começou a montar sua jornada "
@@ -188,8 +188,8 @@ public class FinaFallbackResponder {
                 .filter(goal -> "ACTIVE".equals(goal.status()))
                 .findFirst().orElse(null);
         if (main == null) {
-            return "Você tem " + goals.total() + " meta(s) cadastrada(s), mas nenhuma ativa "
-                    + "agora. Quer reativar alguma ou criar uma nova?";
+            return "Você tem " + plural(goals.total(), "meta cadastrada", "metas cadastradas")
+                    + ", mas nenhuma ativa agora. Quer reativar alguma ou criar uma nova?";
         }
         String projection;
         if (main.targetDate() == null) {
@@ -206,8 +206,8 @@ public class FinaFallbackResponder {
                     + date(main.projectedCompletionDate()) + ", dentro do prazo.";
         }
         String multiple = goals.active() > 1
-                ? " Você tem " + goals.active() + " metas ativas, com "
-                + goals.progressPercent() + "% do valor total."
+                ? " Você tem " + plural(goals.active(), "meta ativa", "metas ativas")
+                + ", com " + goals.progressPercent() + "% do valor total."
                 : "";
         return "Sua meta “" + main.title() + "” está em " + main.progressPercent()
                 + "%, com " + money(main.currentAmount()) + " de "
@@ -224,15 +224,16 @@ public class FinaFallbackResponder {
         }
         String last = goals.lastContributionAt() == null ? ""
                 : " Seu último aporte foi " + relativeDay(goals.lastContributionAt()) + ".";
+        String months = plural(goals.contributionMonthsTotal(), "mês", "meses");
         String consistency = goals.contributionMonthsTotal() >= 2
-                ? " A distribuição por " + goals.contributionMonthsTotal() + " meses mostra "
-                + "alguma regularidade, e isso costuma importar mais do que o valor absoluto."
+                ? " A distribuição por " + months + " mostra alguma regularidade, e isso "
+                + "costuma importar mais do que o valor absoluto."
                 : " A amostra ainda é curta; com mais alguns meses, consigo falar de "
                 + "consistência com mais segurança.";
-        return "Desde que você entrou, você registrou " + goals.contributionsTotal()
-                + " aportes, somando " + money(goals.contributedTotal()) + " em "
-                + goals.contributionMonthsTotal() + " meses." + last + consistency
-                + " Quer ver como isso está aparecendo na sua meta?";
+        return "Desde que você entrou, você registrou "
+                + plural(goals.contributionsTotal(), "aporte", "aportes")
+                + ", somando " + money(goals.contributedTotal()) + " em " + months + "."
+                + last + consistency + " Quer ver como isso está aparecendo na sua meta?";
     }
 
     private String evolution(FinaContext context) {
@@ -247,23 +248,28 @@ public class FinaFallbackResponder {
         StringBuilder text = new StringBuilder("Vou te dar um panorama do que vejo por aqui, "
                 + "sem inventar: ");
         if (goals.total() > 0) {
-            text.append("você tem ").append(goals.total()).append(" meta(s), com ")
-                    .append(goals.progressPercent()).append("% do valor total; ");
+            text.append("você tem ").append(plural(goals.total(), "meta", "metas"))
+                    .append(", com ").append(goals.progressPercent())
+                    .append("% do valor total; ");
         }
         if (goals.contributionsTotal() > 0) {
-            text.append(" foram ").append(goals.contributionsTotal()).append(" aportes desde ")
-                    .append("que você entrou, somando ").append(money(goals.contributedTotal()))
-                    .append("; ");
+            text.append(" foram ").append(plural(goals.contributionsTotal(),
+                            "aporte", "aportes"))
+                    .append(" desde que você entrou, somando ")
+                    .append(money(goals.contributedTotal())).append("; ");
         } else {
             text.append("ainda não há aportes registrados; ");
         }
-        text.append("na simulação, são ").append(paper.positions()).append(" posição(ões)");
+        text.append("na simulação, são ")
+                .append(plural(paper.positions(), "posição", "posições"));
         if (paper.ordersTotal() > 0) {
-            text.append(" e ").append(paper.ordersTotal()).append(" operação(ões)");
+            text.append(" e ").append(plural(paper.ordersTotal(),
+                    "operação", "operações"));
         }
         if (learning.totalLessons() > 0) {
             text.append("; e você concluiu ").append(learning.completedLessons())
-                    .append(" de ").append(learning.totalLessons()).append(" aulas");
+                    .append(" de ")
+                    .append(plural(learning.totalLessons(), "aula", "aulas"));
         }
         text.append(". O ponto que mais chama atenção agora é ").append(highlight(context))
                 .append(". Quer que eu detalhe?");
@@ -310,9 +316,11 @@ public class FinaFallbackResponder {
                 ? "Não vi um padrão forte de comprar após altas ou vender após quedas nesta "
                 + "janela; a amostra ainda é pequena."
                 : String.join(" ", patterns);
-        return "Na simulação, nos últimos 90 dias, você fez " + paper.orders90d()
-                + " operações: " + paper.buys90d() + " compras e " + paper.sells90d()
-                + " vendas. " + read + " Isso é uma leitura descritiva, não um diagnóstico. "
+        return "Na simulação, nos últimos 90 dias, você fez "
+                + plural(paper.orders90d(), "operação", "operações") + ": "
+                + plural(paper.buys90d(), "compra", "compras") + " e "
+                + plural(paper.sells90d(), "venda", "vendas") + ". " + read
+                + " Isso é uma leitura descritiva, não um diagnóstico. "
                 + "Quer que eu detalhe as compras ou as vendas?";
     }
 
@@ -334,7 +342,8 @@ public class FinaFallbackResponder {
         String top = paper.topSymbol() == null ? ""
                 : " A maior é " + paper.topSymbol() + ", com " + percent(paper.topPercent())
                 + " do valor investido ao custo.";
-        return "Sua carteira simulada tem " + paper.positions() + " posições." + top + " "
+        return "Sua carteira simulada tem "
+                + plural(paper.positions(), "posição", "posições") + "." + top + " "
                 + read + " Vale lembrar que os valores são ao custo registrado, não cotação "
                 + "ao vivo, e não são patrimônio real. Quer entender o que isso significa "
                 + "na prática?";
@@ -350,7 +359,8 @@ public class FinaFallbackResponder {
                 ? "Você concluiu as aulas disponíveis; uma revisão curta ajuda a consolidar."
                 : "A próxima da trilha é “" + learning.nextLessonTitle() + "”.";
         return "Você concluiu " + learning.completedLessons() + " de "
-                + learning.totalLessons() + " aulas (" + learning.percent() + "%). " + next
+                + plural(learning.totalLessons(), "aula", "aulas") + " ("
+                + learning.percent() + "%). " + next
                 + " Se quiser, posso explicar o conceito antes de você começar.";
     }
 
@@ -364,8 +374,10 @@ public class FinaFallbackResponder {
             return base + " Você ainda não criou uma carteira simulada, " + name
                     + ". Quer começar?";
         }
-        return base + " Hoje você tem " + paper.portfolios() + " carteira(s), "
-                + paper.positions() + " posição(ões) e " + money(paper.equityAtCost())
+        return base + " Hoje você tem "
+                + plural(paper.portfolios(), "carteira", "carteiras") + ", "
+                + plural(paper.positions(), "posição", "posições") + " e "
+                + money(paper.equityAtCost())
                 + " ao custo registrado. A maior posição representa "
                 + percent(paper.topPercent()) + " do valor investido.";
     }
@@ -655,6 +667,10 @@ public class FinaFallbackResponder {
         if (items.size() == 2) return items.get(0) + " e " + items.get(1);
         return String.join(", ", items.subList(0, items.size() - 1))
                 + " e " + items.get(items.size() - 1);
+    }
+
+    private static String plural(int value, String singular, String plural) {
+        return value + " " + (value == 1 ? singular : plural);
     }
 
     private static boolean containsAny(String text, String... terms) {
