@@ -44,11 +44,11 @@ Conta descartável criada via API, usada e excluída ao final:
 | Item | Valor |
 |---|---|
 | AAB | `mobile/artifacts/investfacil-m13-release.aab` |
-| AAB bytes | 42.087.202 |
-| AAB SHA-256 | `72A8B6AE8476FE634D4F76A58B7F1E2B9FF06A2ACDBE17C1EFB420B9F3066CE3` |
+| AAB bytes | 42.087.178 |
+| AAB SHA-256 | `E726443D780FEDC74A28A6DAA1FDE12A99AC30B9A6F4887CAC8FD8FD9EEFF5DF` |
 | Universal APK | `mobile/artifacts/investfacil-m13-universal-release.apk` |
-| Universal bytes | 59.287.589 |
-| Universal SHA-256 | `D119C3E6DD170A54D1CDFE600526D0EAFBAD9CF84EDA500F1A362A893E12EC02` |
+| Universal bytes | 59.287.593 |
+| Universal SHA-256 | `BFD89E727149E4813DA110FF75256E5B5A45921BB268492EFAE848568D41A72A` |
 | Versão | 1.1.0 / 11 |
 | targetSdk / minSdk | 36 / 24 |
 | Assinatura | CN=Invest Facil; SHA-256 `80:F0:AE:...:FA:55` |
@@ -64,7 +64,7 @@ O AAB **não** foi enviado à Play Store.
 - E2E Playwright: **12/12** (após ajuste de heading duplicado).
 - Mobile: **38/38** + `npx tsc --noEmit`.
 - Contrato frontend/OpenAPI: 69 paths, 35 DTOs mapeados, PASS.
-- CI `main`: **success** (run `46417125843`) após o ajuste de E2E.
+- CI `main`: **success** (run `46418792940`) após o ajuste de E2E.
 - Hardware físico: não testado (ADB lista apenas `emulator-5554`).
 
 ## 6. Status por camada

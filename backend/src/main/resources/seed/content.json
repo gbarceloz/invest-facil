@@ -330,7 +330,7 @@
           "slug": "primeiros-passos",
           "title": "Primeiros passos",
           "description": "Orçamento, reserva de emergência e as decisões que vêm antes de qualquer investimento.",
-          "order": 2,
+          "order": 3,
           "lessons": [
             {
               "slug": "por-que-educacao-financeira",
@@ -425,7 +425,7 @@
           "slug": "entender-o-mercado",
           "title": "Entender o mercado",
           "description": "Inflação, Selic, CDI e uma leitura crítica das notícias e dos números.",
-          "order": 3,
+          "order": 4,
           "lessons": [
             {
               "slug": "inflacao-poder-de-compra",
