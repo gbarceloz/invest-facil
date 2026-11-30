@@ -42,7 +42,7 @@ RECORD_AUDIO e permissões de badge de launchers.
 
 ## 3. Contrato de vídeos (após revisão da aula 07)
 
-`origin/main` recebeu o commit `07fd113` (aula 07 em quatro cenas, revisão v2,
+`origin/main` recebeu os commits `07fd113`/`ee35b2f` (aula 07 em quatro cenas, revisão v3,
 106 s). Website, backend e app foram revalidados:
 
 | Aula | Arquivo | Duração | Range | Poster | VTT |
@@ -53,7 +53,7 @@ RECORD_AUDIO e permissões de badge de launchers.
 | 4 | `o-que-e-inflacao-v5.mp4` | 74 s | 206 | 200 | 200 |
 | 5 | `por-que-100-hoje-nao-vale-o-mesmo-no-futuro-v3.mp4` | 65 s | 206 | 200 | 200 |
 | 6 | `o-que-e-poder-de-compra-v3.mp4` | 67 s | 206 | 200 | 200 |
-| 7 | `o-que-sao-juros-v2.mp4` | 106 s | 206 | 200 | 200 |
+| 7 | `o-que-sao-juros-v3.mp4` | 106 s | 206 | 200 | 200 |
 | 8 | `juros-simples-vs-compostos.mp4` | 87 s | 206 | 200 | 200 |
 
 - `source=EXTERNAL` em todas as respostas.

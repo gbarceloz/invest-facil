@@ -53,7 +53,7 @@
 - [x] Exclusão web `/excluir-conta` testada com conta descartável.
 - [x] Token antigo revogado (401) e login após exclusão (404).
 - [x] 8 vídeos EXTERNAL 200 + Range 206 + poster/VTT 200.
-- [x] Aula 07 atualizada para v2 (106 s) no website/backend; app via API.
+- [x] Aula 07 atualizada para v3 (106 s) no website/backend; app via API.
 - [x] HTTPS App Link da aula abre o player no AVD.
 - [x] Custom scheme e App Links novos no AAB final.
 - [x] Instalação, cold start e smoke final no AVD.
