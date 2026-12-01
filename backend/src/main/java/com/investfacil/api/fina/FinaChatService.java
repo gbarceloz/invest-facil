@@ -120,6 +120,18 @@ public class FinaChatService {
 
         boolean freeProvider = llm.usingFreeProvider();
         String safeTopic = freeProvider ? safeTopicHint(chronological) : "";
+        String memory = "";
+        if (!freeProvider) {
+            List<FinaMessage> recentAll = new ArrayList<>(
+                    messages.findTop12ByUserIdOrderByCreatedAtDesc(userId));
+            java.util.Collections.reverse(recentAll);
+            List<FinaMessage> otherConversations = recentAll.stream()
+                    .filter(message -> !conversation.getId()
+                            .equals(message.getConversationId()))
+                    .filter(message -> !"SYSTEM".equals(message.getRole()))
+                    .toList();
+            memory = prompt.memory(otherConversations);
+        }
         boolean styleOnly = style.level() != FinaStyle.Level.DEFAULT
                 && content.length() < 80;
         boolean hasGrounding = !knowledgeHits.isEmpty() || !safeTopic.isBlank();
@@ -133,6 +145,7 @@ public class FinaChatService {
                     + contextJson
                     + "\n\n" + knowledge.promptContext(content)
                     + "\n\n" + externalPrompt
+                    + (memory.isBlank() ? "" : "\n\n" + memory)
                     + (safeTopic.isBlank() ? ""
                     : "\n\nTÓPICO RECENTE DA CONVERSA (sem dados pessoais): " + safeTopic)
                     + "\n\n" + FinaStyle.instruction(style);

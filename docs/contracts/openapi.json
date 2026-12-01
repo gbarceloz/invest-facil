@@ -3926,6 +3926,9 @@
           "createdAt" : {
             "type" : "string",
             "format" : "date-time"
+          },
+          "intent" : {
+            "type" : "string"
           }
         }
       },
