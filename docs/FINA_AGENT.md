@@ -137,10 +137,22 @@ FINA_OPENAI_API_KEY=...
 FINA_OPENAI_BASE_URL=https://api.openai.com/v1
 FINA_OPENAI_MODEL=gpt-4o-mini
 FINA_TEMPERATURE=0.7
-FINA_MAX_TOKENS=800
+FINA_MAX_TOKENS=1600
 FINA_MAX_HISTORY_MESSAGES=16
 FINA_MAX_INSIGHTS_PER_WEEK=4
+FINA_REQUEST_TIMEOUT_MS=30000
 ```
+
+Para Gemini, use:
+
+```
+FINA_OPENAI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai
+FINA_OPENAI_MODEL=gemini-3.5-flash-lite
+```
+
+O `gemini-3.5-flash` pode ficar lento/estourar o timeout em prompts longos; o
+`gemini-3.5-flash-lite` respondeu em ~2s nos testes de produção. O timeout padrão
+é 30s e o cliente cai no fallback se o provedor não responder.
 
 Sem `FINA_OPENAI_API_KEY`, a Fina usa um provedor público OpenAI-compatible
 (Pollinations) para conversa generativa, com **contexto anonimizado**: sem nome,

@@ -48,6 +48,9 @@ public class FinaFallbackResponder {
             return new Response(howAreYou(), "HOW_ARE_YOU");
         }
         if (isGreeting(text)) {
+            if (isPlayfulGreeting(text)) {
+                return new Response(playfulGreeting(name), "GREETING");
+            }
             return new Response(greeting(context, name), "GREETING");
         }
         if (containsAny(text, "quem e voce", "o que voce faz", "o que voce e",
@@ -171,6 +174,11 @@ public class FinaFallbackResponder {
         return "Oi, " + name + "! Tudo bem? Vi que você já começou a montar sua jornada "
                 + "por aqui. Quer olhar suas metas, a simulação ou alguma dúvida sobre "
                 + "investimentos?";
+    }
+
+    private String playfulGreeting(String name) {
+        return "Oi, " + name + "! Kkkk esse tanto de \"oi\" me pegou. 😄 Tudo bem? "
+                + "Quer falar de alguma coisa ou só dar um alô?";
     }
 
     private String howAreYou() {
@@ -855,8 +863,19 @@ public class FinaFallbackResponder {
     }
 
     private static boolean isGreeting(String text) {
-        return startsWithAny(text, "oi", "ola", "bom dia", "boa tarde", "eai", "e ai",
-                "opa", "hey", "tudo bem");
+        if (startsWithAny(text, "oi", "ola", "bom dia", "boa tarde", "eai", "e ai",
+                "opa", "hey", "tudo bem")) {
+            return true;
+        }
+        String compact = text.replaceAll("[^a-z]", "");
+        return compact.matches("^(oi){2,}$") || compact.matches("^(ola){2,}$")
+                || compact.matches("^o+i+$") || compact.equals("oie")
+                || compact.startsWith("eae") || compact.startsWith("salve");
+    }
+
+    private static boolean isPlayfulGreeting(String text) {
+        String compact = text.replaceAll("[^a-z]", "");
+        return compact.matches("^(oi){2,}$") || compact.matches("^o+i+$");
     }
 
     private static boolean isHowAreYou(String text) {

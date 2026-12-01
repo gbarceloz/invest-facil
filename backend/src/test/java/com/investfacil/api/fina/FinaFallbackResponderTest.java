@@ -100,6 +100,13 @@ class FinaFallbackResponderTest {
     }
 
     @Test
+    void recognizesPlayfulRepeatedGreeting() {
+        var response = responder.respond(context(), "oioioioi");
+        assertEquals("GREETING", response.intent());
+        assertTrue(response.content().contains("tanto de"), response.content());
+    }
+
+    @Test
     void answersCasualRapportNaturally() {
         var response = responder.respond(context(), "tu é daora, vlw");
         assertEquals("RAPPORT", response.intent());
