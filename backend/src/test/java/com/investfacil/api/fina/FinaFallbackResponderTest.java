@@ -100,6 +100,39 @@ class FinaFallbackResponderTest {
     }
 
     @Test
+    void deflectsTechnicalQuestionsAboutItself() {
+        var response = responder.respond(context(),
+                "Como você foi criada? Usou API do ChatGPT ou Gemini?");
+        assertEquals("META", response.intent());
+        assertTrue(response.content().toLowerCase().contains("vou entrar em detalhes"),
+                response.content());
+        assertTrue(!response.content().contains("Gemini"), response.content());
+    }
+
+    @Test
+    void handlesInternetSlangWithHumor() {
+        var response = responder.respond(context(), "quero falar de six seven");
+        assertEquals("BANTER", response.intent());
+        assertTrue(response.content().contains("gíria"), response.content());
+    }
+
+    @Test
+    void handlesResenhaBanter() {
+        var response = responder.respond(context(), "e a resenha?");
+        assertEquals("BANTER", response.intent());
+        assertTrue(response.content().contains("resenha"), response.content());
+    }
+
+    @Test
+    void handlesOtherThingsWithBoundaries() {
+        var response = responder.respond(context(),
+                "Quero falar com você sobre outras coisas, não sobre finanças");
+        assertEquals("BANTER", response.intent());
+        assertTrue(response.content().contains("não sou um amigo de conversa longa"),
+                response.content());
+    }
+
+    @Test
     void recognizesPlayfulRepeatedGreeting() {
         var response = responder.respond(context(), "oioioioi");
         assertEquals("GREETING", response.intent());

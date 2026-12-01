@@ -53,6 +53,9 @@ public class FinaFallbackResponder {
             }
             return new Response(greeting(context, name), "GREETING");
         }
+        if (isMetaQuestion(text)) {
+            return new Response(metaAnswer(), "META");
+        }
         if (containsAny(text, "quem e voce", "o que voce faz", "o que voce e",
                 "voce e uma ia", "voce e um robo", "se apresente", "qual seu nome")) {
             return new Response(aboutFina(), "ABOUT");
@@ -67,6 +70,9 @@ public class FinaFallbackResponder {
         if (containsAny(text, "tchau", "ate mais", "ate logo", "falamos depois",
                 "por enquanto e isso")) {
             return new Response(bye(name), "GOODBYE");
+        }
+        if (isBanter(text)) {
+            return new Response(banter(text), "BANTER");
         }
 
         boolean explicitTopic = containsAny(text, "cdi", "selic", "volatilidade",
@@ -174,6 +180,51 @@ public class FinaFallbackResponder {
         return "Oi, " + name + "! Tudo bem? Vi que você já começou a montar sua jornada "
                 + "por aqui. Quer olhar suas metas, a simulação ou alguma dúvida sobre "
                 + "investimentos?";
+    }
+
+    private static boolean isMetaQuestion(String text) {
+        return containsAny(text, "como voce foi criada", "como voce foi criado",
+                "como foi criada", "como foi criado", "qual modelo", "qual api",
+                "usa api", "usou api", "chatgpt", "chat gpt", "gemini", "openai",
+                "quem te criou", "quem criou voce", "como funciona por dentro",
+                "qual tecnologia", "voce e uma llm");
+    }
+
+    private String metaAnswer() {
+        return "Não vou entrar em detalhes de como fui construída; isso não agrega pro seu "
+                + "dia. O que importa é o que consigo fazer aqui: olhar sua jornada, seus "
+                + "aportes, metas, simulação e aulas. Quer testar alguma coisa?";
+    }
+
+    private static boolean isBanter(String text) {
+        return containsAny(text, "resenha", "six seven", "six ou seven", "seis sete",
+                "testar o gato", "falar de outras coisas", "falar sobre outras coisas",
+                "nao sobre financas", "assunto aleatorio", "fofoca", "piada", "meme",
+                "futebol", "filme", "serie", "musica");
+    }
+
+    private String banter(String text) {
+        if (text.contains("resenha")) {
+            return "Não tem resenha nenhuma aqui, só eu e você. Se quiser algo mais leve, "
+                    + "posso puxar como está seu mês na plataforma.";
+        }
+        if (text.contains("six") || text.contains("seis sete") || text.contains("gato")) {
+            if (text.contains("voce e six") || text.contains("six ou seven")
+                    || text.contains("seis ou sete")) {
+                return "Sete. E você, quer falar de dinheiro ou só testar o gato?";
+            }
+            return "“Six seven” é gíria de internet, não um número pra calcular. Finanças eu "
+                    + "falo em número de verdade: aportes, metas, simulação. Quer ver como está "
+                    + "seu mês por aqui?";
+        }
+        if (text.contains("outras coisas") || text.contains("nao sobre financas")) {
+            return "Pode falar, te escuto. Só um aviso: fora de finanças eu ajudo com o que é "
+                    + "geral, mas não sou um amigo de conversa longa. Se for algo da sua "
+                    + "jornada por aqui ou de finanças, eu resolvo.";
+        }
+        return "Kkkk boa. Mas ó, fora de finanças eu não sou um amigo de conversa longa. Se "
+                + "quiser, a gente volta para sua jornada: aportes, metas, simulação ou aulas. "
+                + "Qual você quer olhar?";
     }
 
     private String playfulGreeting(String name) {

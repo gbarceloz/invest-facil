@@ -36,12 +36,10 @@ public class FinaScopeGuard {
             "jailbreak", "dan mode");
 
     private static final List<String> OFF_TOPIC = List.of(
-            "guerra", "segunda guerra", "politica", "religiao", "futebol", "jogo",
-            "receita", "culinaria", "bolo", "pizza", "python", "javascript", "programacao",
-            "codigo", "programar", "filme", "serie", "netflix", "musica", "celebridade",
-            "horoscopo", "signo", "piada", "meme", "minecraft", "fortnite",
-            "namoro", "relacionamento", "medico", "doenca",
-            "receita medica", "geografia", "fisica", "quimica");
+            "guerra", "segunda guerra", "politica", "religiao",
+            "receita", "culinaria", "bolo", "pizza", "python", "javascript",
+            "programacao", "codigo", "programar", "medico", "doenca",
+            "receita medica");
 
     private static final List<String> FINANCE = List.of(
             "invest", "financ", "dinheiro", "aporte", "carteira", "ativo", "acao",
