@@ -910,6 +910,7 @@ export interface FinaMessage {
   role: "USER" | "ASSISTANT" | "SYSTEM";
   content: string;
   createdAt: string;
+  intent?: string | null;
 }
 
 export interface FinaPreferences {

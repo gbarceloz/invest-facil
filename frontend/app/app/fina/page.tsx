@@ -29,6 +29,13 @@ const SUGGESTIONS = [
   "Me explica CDI de um jeito simples",
 ];
 
+const THINKING_PHRASES = [
+  "Fina está pensando...",
+  "Organizando as ideias...",
+  "Olhando sua jornada...",
+  "Preparando uma resposta...",
+];
+
 type ConversationGroup = {
   label: string;
   items: FinaConversation[];
@@ -171,6 +178,20 @@ function FinaAvatar({ size = 32, pose = "book" }: { size?: number; pose?: "wave"
       <Fina pose={pose} size={size} animated={false} />
     </div>
   );
+}
+
+function poseFor(intent?: string | null): "wave" | "coin" | "jump" | "book" | "run" {
+  const value = intent ?? "";
+  if (value === "GREETING" || value === "HOW_ARE_YOU" || value === "RAPPORT"
+    || value === "THANKS" || value === "GOODBYE" || value === "EMPATHY") {
+    return "wave";
+  }
+  if (value === "CONTRIBUTIONS" || value === "GOALS" || value === "EVOLUTION"
+    || value === "DIVERSIFICATION" || value === "INSIGHT"
+    || value === "RECOMMENDATION") {
+    return "coin";
+  }
+  return "book";
 }
 
 type SidebarProps = {
@@ -344,6 +365,7 @@ export default function FinaPage() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [thinkingIndex, setThinkingIndex] = useState(0);
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const hydrated = useRef(false);
@@ -416,6 +438,17 @@ export default function FinaPage() {
     if (messages.length === 0) return;
     scrollToBottom(true);
   }, [messages, sending, scrollToBottom]);
+
+  useEffect(() => {
+    if (!sending) {
+      setThinkingIndex(0);
+      return;
+    }
+    const timer = window.setInterval(() => {
+      setThinkingIndex((current) => (current + 1) % THINKING_PHRASES.length);
+    }, 2000);
+    return () => window.clearInterval(timer);
+  }, [sending]);
 
   const grouped = useMemo(() => {
     const groups: ConversationGroup[] = [];
@@ -640,7 +673,9 @@ export default function FinaPage() {
                         isUser ? "justify-end" : "items-start justify-start",
                       )}
                     >
-                      {!isUser && <FinaAvatar size={26} />}
+                      {!isUser && (
+                        <FinaAvatar size={26} pose={poseFor(message.intent)} />
+                      )}
                       <div className={cn("min-w-0 max-w-[86%] sm:max-w-[78%]", isUser && "flex flex-col items-end")}>
                         <div
                           className={cn(
@@ -684,7 +719,7 @@ export default function FinaPage() {
             {sending && (
               <div className="mt-5 flex items-start gap-2.5" role="status" aria-label="Fina digitando">
                 <FinaAvatar size={26} pose="book" />
-                <div className="rounded-2xl rounded-tl-md border border-white/[0.07] bg-[#121212] px-4 py-3.5">
+                <div className="flex items-center gap-2.5 rounded-2xl rounded-tl-md border border-white/[0.07] bg-[#121212] px-4 py-3.5">
                   <span className="flex items-center gap-1.5">
                     {[0, 1, 2].map((dot) => (
                       <span
@@ -693,6 +728,9 @@ export default function FinaPage() {
                         style={{ animationDelay: `${dot * 160}ms` }}
                       />
                     ))}
+                  </span>
+                  <span className="text-[11px] text-neutral-500">
+                    {THINKING_PHRASES[thinkingIndex]}
                   </span>
                 </div>
               </div>

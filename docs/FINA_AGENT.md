@@ -157,6 +157,27 @@ Com a chave própria, o `OpenAiCompatibleFinaClient` tem prioridade e recebe o
 contexto completo. O `FinaLlmRouter` escolhe entre chave própria, provedor
 público e fallback.
 
+### Personalidade e memória
+
+A Fina tem uma persona própria, não um tom de atendente:
+
+- calorosa, curiosa, direta e um pouco brincalhona;
+- calma e cética com hype, sem prometer retorno ou prever mercado;
+- tem opiniões e valores (reserva, diversificação, longo prazo), mas não faz
+  recomendação individual;
+- acolhe medo/ansiedade sem julgar;
+- não finge ser humana; se perguntarem, diz que é a Fina, assistente de IA.
+
+O prompt inclui exemplos de voz e uma memória curta das **outras conversas**
+do mesmo usuário (últimas 12 mensagens, trechos de até 240 caracteres). Essa
+memória entra apenas no provedor com chave; o provedor público nunca recebe
+histórico. A Fina não deve inventar memória: só menciona o que está no
+histórico/memória fornecido.
+
+A interface também reage: cada mensagem carrega um `intent`, o avatar muda de
+pose (saudação, explicação, conquista) e o indicador de digitação alterna
+frases como “Fina está pensando...”, “Olhando sua jornada...”.
+
 ### Estilo e adaptação
 
 A Fina detecta pedidos como “explique como se eu fosse uma criança”, “de forma
@@ -219,6 +240,7 @@ atribuição de fontes.
 - `FinaResearchServiceTest` — formatação de fontes externas e detecção de dados atuais.
 - `FinaResponseValidatorTest` — promessas, números precisos e percentuais.
 - `FinaStyleTest` — criança, resumo, detalhado, casual e nível de conhecimento.
+- `FinaPromptBuilderTest` — persona, regras de conversa e memória recente.
 - `FinaLlmRouterTest` — prioridade da chave própria e fallback público.
 - `FinaInsightSchedulerTest` — cadência e idade mínima da conta.
 - `FinaIntegrationTest` — contexto, chat, escopo, isolamento, leitura e preferências.

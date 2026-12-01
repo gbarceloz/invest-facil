@@ -116,7 +116,8 @@ public final class FinaDtos {
             UUID id,
             String role,
             String content,
-            Instant createdAt
+            Instant createdAt,
+            String intent
     ) {
     }
 

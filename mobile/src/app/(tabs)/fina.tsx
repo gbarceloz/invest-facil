@@ -23,6 +23,7 @@ type Message = {
   role: "USER" | "ASSISTANT" | "SYSTEM";
   content: string;
   createdAt?: string;
+  intent?: string | null;
 };
 
 type Conversation = {

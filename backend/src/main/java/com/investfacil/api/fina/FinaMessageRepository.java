@@ -11,5 +11,7 @@ public interface FinaMessageRepository extends JpaRepository<FinaMessage, UUID> 
 
     List<FinaMessage> findTop12ByConversationIdOrderByCreatedAtDesc(UUID conversationId);
 
+    List<FinaMessage> findTop12ByUserIdOrderByCreatedAtDesc(UUID userId);
+
     long countByConversationId(UUID conversationId);
 }

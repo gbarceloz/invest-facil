@@ -183,7 +183,10 @@ public class FinaService {
     }
 
     FinaDtos.MessageView messageView(FinaMessage message) {
+        String intent = message.getMetadata() != null
+                && message.getMetadata().get("intent") instanceof String value
+                ? value : null;
         return new FinaDtos.MessageView(message.getId(), message.getRole(),
-                message.getContent(), message.getCreatedAt());
+                message.getContent(), message.getCreatedAt(), intent);
     }
 }
