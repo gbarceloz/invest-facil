@@ -276,7 +276,7 @@ export default function FinaScreen() {
               </AppText>
               <AppText variant="small" color={palette.textSecondary} style={styles.emptyBody}>
                 Pode me perguntar sobre seus aportes, suas metas, a simulação ou qualquer
-                conceito de investimentos. Sem julgamentos e sem promessas.
+                conceito de investimentos.
               </AppText>
               <View style={styles.suggestions}>
                 {SUGGESTIONS.map((suggestion) => (

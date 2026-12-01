@@ -643,7 +643,7 @@ export default function FinaPage() {
                 </h2>
                 <p className="mt-2 max-w-md text-[13px] leading-6 text-neutral-400">
                   Pode me perguntar sobre seus aportes, suas metas, a simulação ou
-                  qualquer conceito de investimentos. Sem julgamentos e sem promessas.
+                  qualquer conceito de investimentos.
                 </p>
                 <div className="mt-7 flex max-w-lg flex-wrap justify-center gap-2">
                   {SUGGESTIONS.map((suggestion) => (
