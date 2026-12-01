@@ -168,16 +168,18 @@ public class FinaChatService {
             }
         }
 
+        FinaFallbackResponder.Response local = fallback.respond(context, content,
+                chronological, knowledgeHits);
         String response;
         String intent;
         boolean usedLlm;
         if (generated.isPresent()) {
             response = generated.get();
-            intent = "LLM";
+            // O fallback classifica o tópico sem custo de rede; usamos o tópico
+            // para a UI (pose do avatar) e para a memória, não "LLM" genérico.
+            intent = local.intent();
             usedLlm = true;
         } else {
-            FinaFallbackResponder.Response local = fallback.respond(context, content,
-                    chronological, knowledgeHits);
             response = local.content();
             intent = local.intent();
             usedLlm = false;
