@@ -182,10 +182,10 @@ public class AppProperties {
         private String baseUrl = "https://api.openai.com/v1";
         private String model = "gpt-4o-mini";
         private double temperature = 0.7;
-        private int maxTokens = 800;
+        private int maxTokens = 1600;
         private int maxHistoryMessages = 16;
         private int maxInsightsPerWeek = 4;
-        private int requestTimeoutMs = 20_000;
+        private int requestTimeoutMs = 30_000;
         /**
          * Provedor público OpenAI-compatible usado quando não há chave própria.
          * O contexto enviado é anonimizado; pode ser desligado em produção.
