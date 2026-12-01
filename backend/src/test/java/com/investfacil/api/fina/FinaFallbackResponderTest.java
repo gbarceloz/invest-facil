@@ -74,6 +74,19 @@ class FinaFallbackResponderTest {
     }
 
     @Test
+    void explicitConceptWinsOverStyleFollowUp() {
+        FinaMessage previous = new FinaMessage();
+        previous.setRole("ASSISTANT");
+        previous.setContent("Oi! Tudo bem?");
+        previous.setMetadata(Map.of("intent", "GREETING"));
+
+        var response = responder.respond(context(),
+                "Me explica CDI como se eu fosse uma criança", List.of(previous));
+        assertEquals("FIXED_INCOME", response.intent());
+        assertTrue(response.content().contains("empresta R$ 100"), response.content());
+    }
+
+    @Test
     void appliesStyleToPreviousConceptOnFollowUp() {
         FinaMessage previous = new FinaMessage();
         previous.setRole("ASSISTANT");

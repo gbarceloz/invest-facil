@@ -66,12 +66,15 @@ public class FinaFallbackResponder {
             return new Response(bye(name), "GOODBYE");
         }
 
-        if (isFollowUp(text) || (isStyleRequest(text) && lastTopic(history) != null)) {
+        boolean explicitTopic = containsAny(text, "cdi", "selic", "volatilidade",
+                "risco", "diversific", "reserva", "juros", "inflacao", "liquidez",
+                "acao", "acoes", "fii", "bitcoin", "cripto", "blockchain", "fundo",
+                "orcamento", "divida", "cartao", "meta", "aporte", "carteira", "aula");
+        if (!explicitTopic && lastTopic(history) != null
+                && (isFollowUp(text) || isStyleRequest(text))) {
             String topic = lastTopic(history);
-            if (topic != null) {
-                Response followUp = followUp(topic, context, name, style);
-                if (followUp != null) return followUp;
-            }
+            Response followUp = followUp(topic, context, name, style);
+            if (followUp != null) return followUp;
         }
 
         if (containsAny(text, "meta", "objetivo", "aposentadoria", "comprar uma casa",
